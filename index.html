@@ -1097,9 +1097,9 @@ button.btn.success   { background: var(--color-success); }
 /* ───────── Keyboard graphic ───────── */
 .keyboard {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   gap: 4px;
-  flex-wrap: wrap;
   padding: 6px;
   background: rgba(45,27,16,0.7);
   border-radius: 12px;
@@ -1997,10 +1997,10 @@ function onLevelUp() {
   const dino = getDino();
   for (const e of dino.evolutions) {
     if (e.level === gameState.level) {
-      if (e.level === 10) gameState.milestones.hatched = true;
       if (e.level === 30) gameState.milestones.firstEvolution = true;
       if (e.level === 50) gameState.milestones.finalEvolution = true;
-      if (round) round.pendingEvolutions.push(e);
+      // level 10 is revealed by triggerHatch(), so keep it off the round summary
+      if (round && e.level !== 10) round.pendingEvolutions.push(e);
     }
   }
   // phase transition
@@ -2053,8 +2053,8 @@ function nextPendingMilestone() {
 }
 
 function continueAfterRound() {
-  // hatching transition has priority
-  if (gameState.level >= 10 && !gameState.milestones.hatched) {
+  // the egg hatches once the level 10 challenge is passed or skipped
+  if (gameState.level >= 10 && !gameState.milestones.hatched && gameState.milestones.completedLevels.includes(10)) {
     triggerHatch();
     return;
   }
@@ -2377,6 +2377,7 @@ function startIncubation() {
 function cleanupIncubation() {
   if (incRound.spawnTimer) clearInterval(incRound.spawnTimer);
   if (incRound.hpTimer) clearInterval(incRound.hpTimer);
+  for (const p of incRound.predators) clearTimeout(p.arrivalTimer);
   incRound.spawnTimer = null;
   incRound.hpTimer = null;
   incRound.predators = [];
@@ -2527,10 +2528,10 @@ function predatorReachesEgg(p) {
 function onEggFailure() {
   cleanupIncubation();
   typing.stop();
-  if (confirm("Your egg got too cold! Try again?")) {
-    gameState.hp = gameState.maxHp;
-    startIncubation();
-  }
+  const retry = confirm("Your egg got too cold! Try again?");
+  gameState.hp = gameState.maxHp; // reset either way so a saved game never resumes at 0 HP
+  if (retry) startIncubation();
+  else goToTitle();
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -2961,7 +2962,9 @@ function handleMilestoneSuccess() {
     rewardText = "💍 Accessory unlocked: " + ax + "!";
   } else if (reward.type === "evolution") {
     const curEvo = getCurrentEvolution(dino);
-    rewardText = "✨ Power surge for " + curEvo.name + " " + curEvo.emoji + "!";
+    rewardText = level === 10
+      ? "🥚 Your egg is hatching!"
+      : "✨ Power surge for " + curEvo.name + " " + curEvo.emoji + "!";
     if (reward.index === 3) gameState.milestones.finalEvolution = true;
     if (reward.index === 2) gameState.milestones.firstEvolution = true;
     // unlock weapons/armor tiers
@@ -3443,6 +3446,8 @@ function resumeGame() {
   }
   if (gameState.level >= 10 && gameState.milestones.hatched) {
     startFeeding();
+  } else if (gameState.level >= 10) {
+    continueAfterRound(); // left before hatching: go back to the challenge or hatch
   } else {
     startIncubation();
   }
