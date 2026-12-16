@@ -1,0 +1,3556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DinoType — Raise Your Dinosaur!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-sky:        #FFB347;
+  --color-sky-deep:   #E67E22;
+  --color-ground:     #6B4226;
+  --color-panel:      #2D1B10;
+  --color-panel-light:#4A2C1A;
+  --color-text:       #FFF5E1;
+  --color-text-dim:   #C9B9A1;
+  --color-accent:     #E84855;
+  --color-success:    #4CAF50;
+  --color-xp:         #FFD700;
+  --color-hp:         #E84855;
+  --color-warmth:     #FF8C42;
+  --color-hunger:     #8DC63F;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', sans-serif;
+  color: var(--color-text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  background: linear-gradient(180deg, var(--color-sky) 0%, var(--color-sky-deep) 55%, var(--color-ground) 100%);
+  position: relative;
+}
+
+/* Prehistoric background layers */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 200px 80px at 15% 70%, rgba(45, 27, 16, 0.6) 60%, transparent 62%),
+    radial-gradient(ellipse 280px 110px at 85% 75%, rgba(45, 27, 16, 0.6) 60%, transparent 62%),
+    radial-gradient(ellipse 140px 60px at 50% 78%, rgba(45, 27, 16, 0.7) 60%, transparent 62%);
+  z-index: 0;
+}
+
+body::after {
+  content: "🌴       🌿       🦴       🌴       🌿       🦴       🌴       🌿";
+  position: fixed;
+  bottom: 8%;
+  left: 0;
+  width: 200%;
+  font-size: 60px;
+  opacity: 0.25;
+  filter: brightness(0.4);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 0;
+  animation: drift-bg 80s linear infinite;
+}
+
+@keyframes drift-bg {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+h1, h2, h3 { font-family: 'Fredoka One', cursive; font-weight: normal; }
+
+/* ───────── Screen container ───────── */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 20px;
+  z-index: 1;
+  overflow: hidden;
+}
+.screen.active { display: flex; }
+
+/* ───────── Buttons ───────── */
+button.btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: 22px;
+  padding: 14px 32px;
+  border: none;
+  border-radius: 16px;
+  background: var(--color-accent);
+  color: var(--color-text);
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.4), inset 0 -3px 0 rgba(0,0,0,0.2);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.25);
+}
+button.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #f25563;
+}
+button.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.4), inset 0 -3px 0 rgba(0,0,0,0.2);
+}
+button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+button.btn.secondary { background: var(--color-panel-light); }
+button.btn.success   { background: var(--color-success); }
+
+/* ───────── Title screen ───────── */
+#screen-title {
+  justify-content: center;
+}
+#screen-title h1 {
+  font-size: clamp(64px, 14vw, 140px);
+  color: var(--color-text);
+  text-shadow:
+    0 4px 0 var(--color-accent),
+    0 8px 0 rgba(0,0,0,0.4),
+    0 12px 30px rgba(0,0,0,0.5);
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+  animation: title-bounce 3s ease-in-out infinite;
+}
+#screen-title .subtitle {
+  font-size: clamp(18px, 2.4vw, 26px);
+  color: var(--color-text);
+  margin-bottom: 60px;
+  text-align: center;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.4);
+  animation: float-soft 4s ease-in-out infinite;
+}
+#screen-title .title-eggs {
+  font-size: 80px;
+  margin-bottom: 40px;
+  letter-spacing: 30px;
+}
+#screen-title .title-eggs span { display: inline-block; animation: wobble 3s ease-in-out infinite; }
+#screen-title .title-eggs span:nth-child(2) { animation-delay: 0.4s; }
+#screen-title .title-eggs span:nth-child(3) { animation-delay: 0.8s; }
+
+#screen-title .button-row { display: flex; gap: 20px; }
+
+@keyframes title-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* ───────── Egg select screen ───────── */
+#screen-egg-select h2 {
+  font-size: clamp(34px, 5vw, 56px);
+  margin: 10px 0 20px;
+  text-shadow: 0 4px 0 rgba(0,0,0,0.4);
+}
+.egg-grid {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.egg-card {
+  background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel));
+  border-radius: 24px;
+  padding: 20px 18px 18px;
+  width: 240px;
+  box-shadow: 0 8px 0 rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.egg-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 14px 0 rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.1);
+}
+.egg-card .silhouette {
+  position: absolute;
+  top: 18px; right: 14px;
+  font-size: 64px;
+  opacity: 0.18;
+  filter: brightness(0);
+}
+.egg-visual {
+  width: 140px;
+  height: 170px;
+  position: relative;
+  margin-bottom: 12px;
+  animation: wobble 3s ease-in-out infinite;
+}
+.egg-card:hover .egg-visual { animation-duration: 0.8s; filter: drop-shadow(0 0 18px rgba(255,215,100,0.6)); }
+.egg-shape {
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.5), transparent 50%), var(--egg-color);
+  box-shadow: inset -10px -20px 30px rgba(0,0,0,0.3), 0 6px 14px rgba(0,0,0,0.4);
+  position: relative;
+}
+.egg-shape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(120deg, transparent 0 12px, rgba(255,255,255,0.08) 12px 18px);
+  mix-blend-mode: overlay;
+}
+.egg-card h3 {
+  font-size: 28px;
+  margin-bottom: 4px;
+  letter-spacing: 2px;
+}
+.egg-card .type-hint {
+  font-size: 14px;
+  color: var(--color-text-dim);
+  margin-bottom: 10px;
+}
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-size: 12px;
+  margin: 3px 0;
+}
+.stat-row .stat-label { width: 56px; color: var(--color-text-dim); }
+.stat-bar {
+  flex: 1;
+  height: 10px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+.stat-bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-xp), #FF8C42);
+  border-radius: 6px;
+  transition: width 0.6s ease;
+}
+.stat-row .stat-val { width: 28px; text-align: right; font-weight: 700; }
+.egg-card .pick-btn {
+  margin-top: 14px;
+  font-size: 16px;
+  padding: 10px 18px;
+}
+
+/* ───────── Top HUD ───────── */
+.hud {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  background: rgba(45,27,16,0.85);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hud .hud-block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.hud .hud-block.title { font-family: 'Fredoka One', cursive; font-size: 18px; }
+.bar {
+  width: 120px;
+  height: 14px;
+  background: rgba(0,0,0,0.5);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.bar .fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.4s ease;
+}
+.bar.hp .fill      { background: linear-gradient(90deg, #ff7a83, var(--color-hp)); }
+.bar.xp .fill      { background: linear-gradient(90deg, #FFE56C, var(--color-xp)); }
+.bar.warmth .fill  { background: linear-gradient(90deg, #FFE066, var(--color-warmth)); }
+.bar.hunger .fill  { background: linear-gradient(90deg, #C2EE6A, var(--color-hunger)); }
+.hud .icon-btn {
+  background: var(--color-panel-light);
+  color: var(--color-text);
+  border: none;
+  font-size: 20px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+  transition: transform 0.1s;
+}
+.hud .icon-btn:hover { transform: translateY(-1px); }
+.hud .icon-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ───────── Incubation screen ───────── */
+.play-field {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  background: linear-gradient(180deg, rgba(255,179,71,0.05), rgba(107,66,38,0.25));
+  border-radius: 18px;
+  border: 2px solid rgba(45,27,16,0.4);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.warmth-display {
+  width: 60%;
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 10px auto;
+  background: rgba(45,27,16,0.7);
+  border-radius: 12px;
+  font-weight: 700;
+}
+.warmth-display .bar { flex: 1; width: auto; height: 16px; }
+
+.egg-stage {
+  position: relative;
+  width: 200px;
+  height: 240px;
+  margin: 20px auto 0;
+  animation: wobble 3.5s ease-in-out infinite;
+}
+.egg-stage.shaking { animation: hatch-shake 0.3s linear infinite; }
+.egg-stage .egg-shape { width: 100%; height: 100%; }
+.egg-stage.glow .egg-shape { box-shadow: inset -10px -20px 30px rgba(0,0,0,0.3), 0 0 60px 6px rgba(255,180,80,0.7), 0 6px 14px rgba(0,0,0,0.4); animation: crack-glow 2s ease-in-out infinite; }
+.egg-stage svg.cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.egg-stage svg.cracks path {
+  fill: none;
+  stroke: rgba(15,8,3,0.95);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+/* Progressive crack reveal — each level adds one more visible crack */
+.egg-stage[data-cracks="1"] svg.cracks path:nth-child(-n+1) { opacity: 0.5; }
+.egg-stage[data-cracks="2"] svg.cracks path:nth-child(-n+2) { opacity: 0.7; }
+.egg-stage[data-cracks="3"] svg.cracks path:nth-child(-n+3) { opacity: 0.8; }
+.egg-stage[data-cracks="4"] svg.cracks path:nth-child(-n+4) { opacity: 0.9; }
+.egg-stage[data-cracks="5"] svg.cracks path:nth-child(-n+5) { opacity: 1; }
+.egg-stage[data-cracks="6"] svg.cracks path:nth-child(-n+6) { opacity: 1; }
+.egg-stage[data-cracks="7"] svg.cracks path:nth-child(-n+7) { opacity: 1; }
+.egg-stage[data-cracks="8"] svg.cracks path:nth-child(-n+8) { opacity: 1; }
+.egg-stage[data-cracks="9"] svg.cracks path { opacity: 1; }
+
+/* Shake intensifies as egg gets ready to hatch */
+.egg-stage[data-cracks="6"] { animation: wobble 1.2s ease-in-out infinite; }
+.egg-stage[data-cracks="7"] { animation: wobble 0.8s ease-in-out infinite; }
+.egg-stage[data-cracks="8"] { animation: hatch-shake 1.2s ease-in-out infinite; }
+.egg-stage[data-cracks="9"] { animation: hatch-shake 0.5s ease-in-out infinite; }
+
+/* Backward-compat for hatch screen */
+.egg-stage.crack-critical svg.cracks path { opacity: 1; }
+.egg-stage.crack-critical { animation: hatch-shake 0.4s ease-in-out infinite; }
+
+/* Predator track */
+.predator-track {
+  position: absolute;
+  bottom: 70px;
+  left: 0;
+  right: 0;
+  height: 140px;
+  pointer-events: none;
+}
+.predator {
+  position: absolute;
+  bottom: 0;
+  right: -180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: right linear;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+}
+.predator .word-bubble {
+  background: var(--color-text);
+  color: var(--color-panel);
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(20px, 2.4vw, 30px);
+  margin-bottom: 6px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  white-space: nowrap;
+  position: relative;
+  letter-spacing: 1px;
+}
+.predator .word-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top-color: var(--color-text);
+}
+.predator .word-bubble.active { background: var(--color-xp); animation: pulse-active 1.2s ease-in-out infinite; box-shadow: 0 4px 0 rgba(0,0,0,0.5), 0 0 22px rgba(255,215,0,0.7); }
+.predator .word-bubble .typed { color: var(--color-success); }
+.predator .word-bubble .wrong { color: var(--color-accent); background: rgba(232,72,85,0.18); border-radius: 4px; }
+.predator .creature { font-size: clamp(48px, 7vw, 80px); }
+.predator.fleeing { transition: right 0.6s ease-out, transform 0.6s ease-out; transform: scaleX(-1) rotate(15deg); }
+
+@keyframes pulse-active {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
+
+/* ───────── Feeding screen ───────── */
+.feed-field {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  overflow: hidden;
+}
+.dino-anchor {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(80px, 14vw, 160px);
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,0.5));
+  z-index: 2;
+}
+.dino-anchor.eating { animation: nom 0.4s ease-out; }
+.food-item {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
+  pointer-events: none;
+}
+.food-item .creature { font-size: clamp(40px, 5vw, 60px); }
+.food-item .word-bubble {
+  background: var(--color-text);
+  color: var(--color-panel);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(18px, 2.2vw, 26px);
+  margin-bottom: 4px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  white-space: nowrap;
+}
+.food-item.active .word-bubble { background: var(--color-xp); animation: pulse-active 1.2s ease-in-out infinite; }
+.food-item .typed { color: var(--color-success); }
+.food-item .wrong { color: var(--color-accent); background: rgba(232,72,85,0.18); border-radius: 4px; }
+
+/* Hunger display */
+.hunger-display {
+  width: 80%;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 10px auto;
+  background: rgba(45,27,16,0.7);
+  border-radius: 12px;
+  font-weight: 700;
+  z-index: 5;
+}
+.hunger-display .bar { flex: 1; width: auto; height: 16px; }
+
+/* ───────── Hatch screen ───────── */
+#screen-hatch {
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, rgba(255,215,0,0.15), transparent 60%);
+}
+.hatch-area {
+  position: relative;
+  width: 320px;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hatch-area .egg-stage { width: 220px; height: 260px; }
+.hatch-area .baby-reveal {
+  position: absolute;
+  font-size: 180px;
+  opacity: 0;
+  transform: scale(0.2);
+  filter: drop-shadow(0 0 30px rgba(255,215,0,0.9));
+}
+.hatch-area .baby-reveal.show { animation: hatch-burst 0.8s ease-out forwards; }
+@keyframes hatch-burst {
+  0%   { opacity: 0; transform: scale(0.2) rotate(-20deg); }
+  60%  { opacity: 1; transform: scale(1.3) rotate(10deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+#hatch-message {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(28px, 4vw, 44px);
+  margin: 20px 0;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+  text-shadow: 0 4px 0 rgba(0,0,0,0.4);
+}
+#hatch-stats {
+  background: rgba(45,27,16,0.85);
+  padding: 18px 28px;
+  border-radius: 18px;
+  margin: 14px 0;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.6s, transform 0.6s;
+  min-width: 280px;
+}
+#hatch-stats.show { opacity: 1; transform: translateY(0); }
+#hatch-continue { opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+#hatch-continue.show { opacity: 1; pointer-events: auto; }
+
+.flash-overlay {
+  position: fixed;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+.flash-overlay.flash { animation: white-flash 0.6s ease-out; }
+@keyframes white-flash {
+  0%, 100% { opacity: 0; }
+  20%      { opacity: 1; }
+}
+
+/* ───────── Round Summary ───────── */
+#screen-round-summary {
+  background: rgba(0,0,0,0.78);
+  justify-content: center;
+  z-index: 50;
+}
+.summary-card {
+  background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel));
+  border-radius: 24px;
+  padding: 28px 36px;
+  width: min(560px, 92vw);
+  text-align: center;
+  box-shadow: 0 0 60px rgba(255,215,0,0.45), 0 10px 0 rgba(0,0,0,0.4);
+  animation: levelup-burst 0.6s ease-out;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.summary-card h1 {
+  font-size: 36px;
+  color: var(--color-xp);
+  text-shadow: 0 3px 0 rgba(0,0,0,0.5);
+  margin-bottom: 10px;
+}
+.summary-levelup {
+  background: linear-gradient(90deg, rgba(255,215,0,0.3), rgba(255,140,66,0.3));
+  border: 2px solid var(--color-xp);
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin: 10px 0;
+  font-family: 'Fredoka One', cursive;
+  font-size: 22px;
+  color: var(--color-xp);
+  text-shadow: 0 2px 0 rgba(0,0,0,0.4);
+  animation: levelup-burst 0.7s ease-out;
+}
+.summary-evolutions { margin: 8px 0; }
+.summary-evolutions .sum-evo {
+  background: rgba(76,175,80,0.25);
+  border: 2px solid var(--color-success);
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin: 6px 0;
+  font-family: 'Fredoka One', cursive;
+  font-size: 18px;
+  color: var(--color-text);
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.summary-stat {
+  background: rgba(0,0,0,0.4);
+  border-radius: 10px;
+  padding: 10px 6px;
+}
+.summary-stat .label {
+  font-size: 11px;
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.summary-stat .value {
+  font-family: 'Fredoka One', cursive;
+  font-size: 22px;
+  color: var(--color-xp);
+}
+#summary-progress-wrap { margin: 14px 0; }
+
+/* ───────── Profile Select ───────── */
+#screen-profile-select {
+  justify-content: flex-start;
+  padding-top: 40px;
+}
+#screen-profile-select h2 {
+  font-size: clamp(34px, 5vw, 52px);
+  margin-bottom: 20px;
+  text-shadow: 0 4px 0 rgba(0,0,0,0.4);
+}
+.profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(640px, 92vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+.profile-card {
+  background: linear-gradient(90deg, var(--color-panel-light), var(--color-panel));
+  border-radius: 16px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.profile-card:hover { transform: translateY(-2px); border-color: var(--color-xp); }
+.profile-card .p-emoji {
+  font-size: 56px;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,0.4));
+}
+.profile-card .p-info {
+  flex: 1;
+  text-align: left;
+}
+.profile-card .p-name {
+  font-family: 'Fredoka One', cursive;
+  font-size: 22px;
+  margin-bottom: 2px;
+}
+.profile-card .p-meta {
+  font-size: 13px;
+  color: var(--color-text-dim);
+}
+.profile-card .p-actions { display: flex; flex-direction: column; gap: 6px; }
+.profile-card .p-icon-btn {
+  background: rgba(0,0,0,0.4);
+  color: var(--color-text);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.profile-card .p-icon-btn:hover { background: rgba(232,72,85,0.5); }
+.profile-card .p-icon-btn.rename:hover { background: rgba(255,215,0,0.4); }
+.profile-card.empty {
+  cursor: default;
+  text-align: center;
+  justify-content: center;
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+.profile-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* ───────── Milestone screen ───────── */
+#screen-milestone {
+  background: rgba(0,0,0,0.85);
+  justify-content: center;
+  z-index: 40;
+}
+.milestone-card {
+  background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel));
+  border-radius: 24px;
+  padding: 28px 36px;
+  width: min(720px, 92vw);
+  text-align: center;
+  box-shadow: 0 0 60px rgba(255,215,0,0.4), 0 10px 0 rgba(0,0,0,0.4);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.milestone-card h1 {
+  font-size: 32px;
+  color: var(--color-xp);
+  margin-bottom: 8px;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.4);
+}
+.milestone-card .reward-teaser {
+  color: var(--color-text-dim);
+  margin-bottom: 16px;
+}
+.milestone-typing-area {
+  background: rgba(0,0,0,0.4);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 18px 0;
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(22px, 2.6vw, 32px);
+  line-height: 1.5;
+  letter-spacing: 1px;
+  min-height: 100px;
+  text-align: left;
+}
+.char-pending { color: var(--color-text-dim); }
+.char-correct { color: var(--color-success); }
+.char-wrong   { color: var(--color-accent); background: rgba(232,72,85,0.25); border-radius: 4px; }
+.char-cursor  { background: var(--color-xp); color: var(--color-panel); border-radius: 4px; padding: 0 2px; }
+.milestone-stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 12px;
+  margin: 14px 0;
+}
+.milestone-stat {
+  background: rgba(0,0,0,0.4);
+  border-radius: 10px;
+  padding: 10px 16px;
+  flex: 1;
+  text-align: center;
+}
+.milestone-stat .label { font-size: 12px; color: var(--color-text-dim); text-transform: uppercase; letter-spacing: 1px; }
+.milestone-stat .value { font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--color-xp); }
+.milestone-buttons { display: flex; justify-content: center; gap: 16px; margin-top: 14px; }
+
+/* ───────── Stats screen (slide panel) ───────── */
+#screen-stats, #screen-equipment {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: min(440px, 90vw);
+  background: linear-gradient(180deg, var(--color-panel), var(--color-panel-light));
+  z-index: 60;
+  padding: 16px;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0,0,0,0.5);
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+}
+#screen-stats.active, #screen-equipment.active { display: flex; transform: translateX(0); }
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.panel-header h2 { font-size: 28px; }
+.close-btn {
+  background: var(--color-accent);
+  color: var(--color-text);
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.tab-btn {
+  flex: 1;
+  background: rgba(0,0,0,0.4);
+  color: var(--color-text-dim);
+  border: none;
+  padding: 10px 6px;
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  transition: background 0.2s;
+}
+.tab-btn.active { background: rgba(255,215,0,0.25); color: var(--color-xp); }
+.tab-content { display: none; padding: 6px 2px; }
+.tab-content.active { display: block; }
+
+.stat-block {
+  background: rgba(0,0,0,0.35);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.stat-block .stat-row { font-size: 14px; }
+.stat-block h3 { font-size: 18px; color: var(--color-xp); margin-bottom: 8px; }
+
+.record-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.record-row:last-child { border-bottom: none; }
+.record-row .val { color: var(--color-xp); font-weight: 700; }
+
+.milestone-list { list-style: none; padding: 0; }
+.milestone-list li {
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.milestone-list li.done { color: var(--color-success); }
+.milestone-list li.done::before { content: "✅ "; }
+.milestone-list li.pending::before { content: "⬜ "; opacity: 0.5; }
+
+/* ───────── Roadmap (Adventure Path) ───────── */
+#screen-roadmap {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: min(620px, 96vw);
+  background: linear-gradient(180deg, var(--color-panel), var(--color-panel-light));
+  z-index: 60;
+  padding: 16px;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0,0,0,0.5);
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+}
+#screen-roadmap.active { display: flex; transform: translateX(0); }
+
+.roadmap-section { margin-bottom: 18px; }
+.roadmap-section h3 {
+  font-family: 'Fredoka One', cursive;
+  font-size: 20px;
+  color: var(--color-xp);
+  margin-bottom: 10px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid rgba(255,215,0,0.2);
+}
+
+.timeline {
+  position: relative;
+  padding-left: 36px;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--color-xp) 0%, var(--color-accent) 50%, var(--color-panel-light) 100%);
+  border-radius: 2px;
+}
+
+.timeline-node {
+  position: relative;
+  margin-bottom: 14px;
+  background: rgba(0,0,0,0.35);
+  border-radius: 12px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--color-panel-light);
+}
+.timeline-node.unlocked { border-left-color: var(--color-success); background: rgba(76,175,80,0.15); }
+.timeline-node.current  { border-left-color: var(--color-xp); background: rgba(255,215,0,0.18); box-shadow: 0 0 14px rgba(255,215,0,0.3); }
+.timeline-node.locked   { opacity: 0.55; }
+
+.timeline-node::before {
+  content: "";
+  position: absolute;
+  left: -30px;
+  top: 16px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-panel-light);
+  border: 3px solid var(--color-panel);
+  z-index: 1;
+}
+.timeline-node.unlocked::before { background: var(--color-success); }
+.timeline-node.current::before  { background: var(--color-xp); animation: pulse-active 1.4s ease-in-out infinite; }
+
+.timeline-node .node-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.timeline-node .node-head .lvl-badge {
+  background: var(--color-panel);
+  color: var(--color-xp);
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  letter-spacing: 1px;
+}
+.timeline-node .node-emoji { font-size: 24px; }
+.timeline-node .node-desc {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  line-height: 1.4;
+}
+.timeline-node .node-sub {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.timeline-node .node-chip {
+  background: rgba(0,0,0,0.4);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.timeline-node .node-chip.chosen {
+  background: rgba(76,175,80,0.3);
+  border: 1px solid var(--color-success);
+  color: var(--color-text);
+}
+.timeline-node .node-chip.locked { opacity: 0.5; }
+
+.evo-branch {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.evo-branch-card {
+  background: rgba(0,0,0,0.4);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  border: 2px solid transparent;
+}
+.evo-branch-card.chosen { border-color: var(--color-success); background: rgba(76,175,80,0.18); }
+.evo-branch-card .evo-emoji { font-size: 34px; line-height: 1; }
+.evo-branch-card .evo-name { font-family: 'Fredoka One', cursive; font-size: 14px; margin: 4px 0 2px; }
+.evo-branch-card .evo-desc { font-size: 11px; color: var(--color-text-dim); line-height: 1.3; }
+
+.conquest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.conquest-card {
+  background: rgba(0,0,0,0.4);
+  border-radius: 12px;
+  padding: 10px;
+  border: 2px solid rgba(255,255,255,0.06);
+  text-align: center;
+}
+.conquest-card.unlocked { border-color: var(--color-success); background: rgba(76,175,80,0.18); }
+.conquest-card.locked { opacity: 0.55; }
+.conquest-card .c-emoji { font-size: 36px; line-height: 1; }
+.conquest-card .c-name { font-family: 'Fredoka One', cursive; font-size: 14px; margin: 4px 0 2px; }
+.conquest-card .c-meta { font-size: 11px; color: var(--color-text-dim); }
+
+/* ───────── Evolution Choice screen ───────── */
+#screen-evolve-choice {
+  background: rgba(0,0,0,0.85);
+  justify-content: center;
+  z-index: 55;
+}
+.evolve-card {
+  background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel));
+  border-radius: 24px;
+  padding: 26px 32px;
+  width: min(780px, 94vw);
+  text-align: center;
+  box-shadow: 0 0 60px rgba(255,215,0,0.5), 0 10px 0 rgba(0,0,0,0.4);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.evolve-card h1 {
+  font-size: 32px;
+  color: var(--color-xp);
+  margin-bottom: 8px;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.4);
+}
+.evolve-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.evolve-option {
+  background: rgba(0,0,0,0.4);
+  border: 3px solid transparent;
+  border-radius: 18px;
+  padding: 18px 14px;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+.evolve-option:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-xp);
+  background: rgba(255,215,0,0.1);
+}
+.evolve-option .eo-emoji { font-size: 60px; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
+.evolve-option .eo-name { font-family: 'Fredoka One', cursive; font-size: 20px; margin: 8px 0 4px; }
+.evolve-option .eo-desc { font-size: 13px; color: var(--color-text-dim); line-height: 1.4; margin-bottom: 10px; }
+.evolve-option .eo-stats { display: flex; flex-direction: column; gap: 3px; font-size: 11px; text-align: left; }
+
+/* ───────── Equipment screen ───────── */
+.equip-section { margin-bottom: 16px; }
+.equip-section h3 { font-size: 18px; color: var(--color-xp); margin-bottom: 8px; }
+.equip-slot {
+  background: rgba(0,0,0,0.4);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 2px dashed rgba(255,255,255,0.2);
+}
+.equip-slot.filled { border-style: solid; border-color: rgba(255,215,0,0.5); }
+.equip-slot .equipped-name { font-family: 'Fredoka One', cursive; font-size: 16px; }
+.equip-slot .empty { color: var(--color-text-dim); font-style: italic; }
+.equip-cards { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.equip-card {
+  background: var(--color-panel-light);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  min-width: 130px;
+  text-align: left;
+  border: 2px solid transparent;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.equip-card:hover:not(.locked) { transform: translateY(-2px); border-color: var(--color-xp); }
+.equip-card.equipped { border-color: var(--color-success); background: rgba(76,175,80,0.18); }
+.equip-card.locked { opacity: 0.5; cursor: not-allowed; }
+.equip-card .name { font-family: 'Fredoka One', cursive; font-size: 14px; margin-bottom: 2px; }
+.equip-card .bonus { color: var(--color-xp); font-size: 12px; }
+
+/* ───────── Keyboard graphic ───────── */
+.keyboard {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 6px;
+  background: rgba(45,27,16,0.7);
+  border-radius: 12px;
+  margin-top: 6px;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+.keyboard .keyrow { display: flex; gap: 4px; }
+.keyboard .key {
+  width: 34px;
+  height: 34px;
+  background: var(--color-panel-light);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-dim);
+  border-bottom: 3px solid rgba(0,0,0,0.4);
+  text-transform: uppercase;
+  transition: background 0.1s, color 0.1s, transform 0.05s;
+}
+.keyboard .key.homerow { background: rgba(255,215,0,0.18); color: var(--color-xp); border-bottom-color: rgba(255,215,0,0.4); }
+.keyboard .key.flash {
+  background: var(--color-success);
+  color: var(--color-text);
+  transform: translateY(2px);
+}
+
+/* ───────── Float-up XP text ───────── */
+.float-up {
+  position: absolute;
+  font-family: 'Fredoka One', cursive;
+  font-size: 24px;
+  color: var(--color-xp);
+  text-shadow: 0 2px 0 rgba(0,0,0,0.5);
+  pointer-events: none;
+  animation: float-up 1s ease-out forwards;
+  z-index: 100;
+}
+@keyframes float-up {
+  0%   { opacity: 1; transform: translateY(0) scale(0.6); }
+  20%  { opacity: 1; transform: translateY(-10px) scale(1.2); }
+  100% { opacity: 0; transform: translateY(-80px) scale(1); }
+}
+
+/* ───────── Confetti ───────── */
+.confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 9000;
+  animation: confetti-fall 1.6s ease-out forwards;
+}
+@keyframes confetti-fall {
+  0%   { opacity: 1; transform: translate(0,0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(720deg); }
+}
+
+/* ───────── Universal animations ───────── */
+@keyframes wobble {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+@keyframes crack-glow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(255,180,80,0.6)); }
+  50%      { filter: drop-shadow(0 0 24px rgba(255,180,80,1)); }
+}
+@keyframes predator-walk {
+  0%   { transform: translateX(0) rotate(0); }
+  50%  { transform: translateY(-3px) rotate(-2deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+@keyframes nom {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+  40%      { transform: translateX(-50%) translateY(8px) scale(1.05, 0.95); }
+  70%      { transform: translateX(-50%) translateY(-6px) scale(1.1); }
+}
+@keyframes levelup-burst {
+  0%   { transform: scale(0.4); opacity: 0; }
+  60%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes hatch-shake {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20%      { transform: translateX(-8px) rotate(-4deg); }
+  40%      { transform: translateX(8px) rotate(4deg); }
+  60%      { transform: translateX(-8px) rotate(-3deg); }
+  80%      { transform: translateX(8px) rotate(3deg); }
+}
+@keyframes correct-flash {
+  0%, 100% { background: transparent; }
+  50%      { background: rgba(76,175,80,0.35); }
+}
+@keyframes wrong-flash {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-4px); }
+  75%      { transform: translateX(4px); }
+}
+.correct-flash { animation: correct-flash 0.25s ease-out; }
+.wrong-flash   { animation: wrong-flash 0.18s linear; }
+
+/* ───────── Toast ───────── */
+.toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: var(--color-panel);
+  color: var(--color-text);
+  padding: 12px 24px;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+  z-index: 9999;
+  font-weight: 700;
+  border: 2px solid var(--color-xp);
+  transition: transform 0.4s ease;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ───────── Helper ───────── */
+.hidden { display: none !important; }
+
+/* ───────── Responsive tweaks ───────── */
+@media (max-width: 720px) {
+  .egg-card { width: 200px; }
+  .egg-visual { width: 110px; height: 140px; }
+  .hud { font-size: 12px; }
+  .bar { width: 80px; }
+  .keyboard .key { width: 26px; height: 26px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─────────── Screen: Title ─────────── -->
+<div id="screen-title" class="screen active">
+  <div class="title-eggs"><span>🥚</span><span>🥚</span><span>🥚</span></div>
+  <h1>DinoType</h1>
+  <p class="subtitle">Raise Your Dinosaur — One Word at a Time!</p>
+  <div class="button-row">
+    <button class="btn" id="btn-new-game">🌟 New Game</button>
+    <button class="btn secondary" id="btn-continue" disabled>📖 Load Game</button>
+  </div>
+</div>
+
+<!-- ─────────── Screen: Profile Select ─────────── -->
+<div id="screen-profile-select" class="screen">
+  <h2>Choose Your Save</h2>
+  <div class="profile-list" id="profile-list"></div>
+  <div class="profile-actions">
+    <button class="btn secondary" id="profile-back">← Back to Title</button>
+    <button class="btn success" id="profile-new">+ New Save</button>
+  </div>
+</div>
+
+<!-- ─────────── Screen: Egg Select ─────────── -->
+<div id="screen-egg-select" class="screen">
+  <h2>Choose Your Egg!</h2>
+  <div class="egg-grid" id="egg-grid"></div>
+</div>
+
+<!-- ─────────── Screen: Incubation ─────────── -->
+<div id="screen-incubation" class="screen">
+  <div class="hud" id="hud-incubation">
+    <div class="hud-block title">🥚 <span id="inc-level">Lv 1</span></div>
+    <div class="hud-block">⭐ XP <div class="bar xp"><div class="fill" id="inc-xp-fill"></div></div> <span id="inc-xp-text">0/100</span></div>
+    <div class="hud-block">❤️ <div class="bar hp"><div class="fill" id="inc-hp-fill"></div></div> <span id="inc-hp-text">100</span></div>
+    <button class="icon-btn" id="inc-btn-map" title="Adventure Path">🗺️</button>
+    <button class="icon-btn" id="inc-btn-stats" title="Stats">📊</button>
+    <button class="icon-btn" id="inc-btn-equip" title="Equipment" disabled>🗡️</button>
+    <button class="icon-btn" id="inc-btn-title" title="Back to Title">🏠</button>
+  </div>
+  <div class="warmth-display">
+    <span>🔥 Warmth</span>
+    <div class="bar warmth"><div class="fill" id="inc-warmth-fill"></div></div>
+    <span id="inc-warmth-text">0%</span>
+  </div>
+  <div class="play-field" id="inc-play-field">
+    <div class="egg-stage" id="inc-egg" data-cracks="0">
+      <div class="egg-shape" id="inc-egg-shape"></div>
+      <svg class="cracks" viewBox="0 0 100 120" preserveAspectRatio="none">
+        <path d="M50 12 L49 22"           stroke-width="0.8"/>
+        <path d="M49 22 L52 35 L48 46"    stroke-width="0.9"/>
+        <path d="M48 46 L44 58 L50 68"    stroke-width="1.0"/>
+        <path d="M52 35 L62 42 L58 56"    stroke-width="0.9"/>
+        <path d="M50 68 L46 82 L52 96"    stroke-width="1.0"/>
+        <path d="M28 50 L40 58 L36 70"    stroke-width="0.8"/>
+        <path d="M72 48 L62 62 L68 78"    stroke-width="0.9"/>
+        <path d="M40 70 L30 86 L34 100"   stroke-width="0.9"/>
+        <path d="M58 80 L70 92 L66 104"   stroke-width="1.0"/>
+      </svg>
+    </div>
+    <div class="predator-track" id="inc-predator-track"></div>
+  </div>
+  <div class="keyboard" id="kb-incubation"></div>
+</div>
+
+<!-- ─────────── Screen: Hatch ─────────── -->
+<div id="screen-hatch" class="screen">
+  <div class="hatch-area">
+    <div class="egg-stage crack-critical" id="hatch-egg">
+      <div class="egg-shape" id="hatch-egg-shape"></div>
+      <svg class="cracks" viewBox="0 0 100 120" preserveAspectRatio="none">
+        <path d="M50 10 L48 30 L52 50 L46 70" stroke-width="1.2"/>
+        <path d="M48 30 L40 40 L42 55" stroke-width="1.0"/>
+        <path d="M52 50 L60 60 L58 75" stroke-width="1.0"/>
+        <path d="M46 70 L42 85 L48 100" stroke-width="0.9"/>
+        <path d="M30 50 L38 58 L36 70" stroke-width="0.8"/>
+        <path d="M70 45 L62 58 L66 72" stroke-width="0.8"/>
+      </svg>
+    </div>
+    <div class="baby-reveal" id="hatch-baby"></div>
+  </div>
+  <div id="hatch-message"></div>
+  <div id="hatch-stats"></div>
+  <button class="btn success" id="hatch-continue">Let's Find Food! 🍃</button>
+</div>
+
+<!-- ─────────── Screen: Feeding ─────────── -->
+<div id="screen-feeding" class="screen">
+  <div class="hud" id="hud-feeding">
+    <div class="hud-block title"><span id="feed-dino-emoji">🦕</span> <span id="feed-dino-name">Rex</span> <span id="feed-level">Lv 10</span></div>
+    <div class="hud-block">⭐ <div class="bar xp"><div class="fill" id="feed-xp-fill"></div></div> <span id="feed-xp-text">0/1000</span></div>
+    <div class="hud-block">❤️ <div class="bar hp"><div class="fill" id="feed-hp-fill"></div></div> <span id="feed-hp-text">100</span></div>
+    <button class="icon-btn" id="feed-btn-map" title="Adventure Path">🗺️</button>
+    <button class="icon-btn" id="feed-btn-stats" title="Stats">📊</button>
+    <button class="icon-btn" id="feed-btn-equip" title="Equipment" disabled>🗡️</button>
+    <button class="icon-btn" id="feed-btn-title" title="Back to Title">🏠</button>
+  </div>
+  <div class="hunger-display">
+    <span>🍖 Hunger</span>
+    <div class="bar hunger"><div class="fill" id="feed-hunger-fill"></div></div>
+    <span id="feed-hunger-text">0%</span>
+  </div>
+  <div class="play-field feed-field" id="feed-field">
+    <div class="dino-anchor" id="feed-dino">🦕</div>
+  </div>
+  <div class="keyboard" id="kb-feeding"></div>
+</div>
+
+<!-- ─────────── Screen: Round Summary ─────────── -->
+<div id="screen-round-summary" class="screen">
+  <div class="summary-card">
+    <h1 id="summary-title">Round Complete!</h1>
+    <div id="summary-levelup" class="summary-levelup hidden"></div>
+    <div id="summary-evolutions" class="summary-evolutions"></div>
+    <div class="summary-grid">
+      <div class="summary-stat"><div class="label">XP Gained</div><div class="value">+<span id="sum-xp">0</span></div></div>
+      <div class="summary-stat"><div class="label">Level</div><div class="value"><span id="sum-level-before">1</span>→<span id="sum-level-after">1</span></div></div>
+      <div class="summary-stat"><div class="label">Words Typed</div><div class="value" id="sum-words">0</div></div>
+      <div class="summary-stat"><div class="label">Best GWAM</div><div class="value" id="sum-gwam">0</div></div>
+      <div class="summary-stat"><div class="label">Accuracy</div><div class="value"><span id="sum-acc">100</span>%</div></div>
+      <div class="summary-stat"><div class="label">Streak</div><div class="value" id="sum-streak">0</div></div>
+    </div>
+    <div id="summary-progress-wrap">
+      <div style="font-size:13px;color:var(--color-text-dim);margin-bottom:4px;">Progress to Level <span id="sum-next-level">2</span></div>
+      <div class="bar xp" style="width:100%;height:18px;"><div class="fill" id="sum-xp-bar"></div></div>
+      <div style="font-size:12px;color:var(--color-text-dim);margin-top:4px;"><span id="sum-xp-cur">0</span> / <span id="sum-xp-need">100</span> XP</div>
+    </div>
+    <button class="btn success" id="summary-continue">Keep Going! ⏵</button>
+  </div>
+</div>
+
+<!-- ─────────── Screen: Milestone ─────────── -->
+<div id="screen-milestone" class="screen">
+  <div class="milestone-card">
+    <h1>⭐ Milestone Challenge!</h1>
+    <div class="reward-teaser" id="milestone-reward-teaser"></div>
+    <div class="milestone-typing-area" id="milestone-typing-area"></div>
+    <div class="milestone-stats">
+      <div class="milestone-stat"><div class="label">GWAM</div><div class="value" id="milestone-gwam">0</div></div>
+      <div class="milestone-stat"><div class="label">Accuracy</div><div class="value" id="milestone-acc">100%</div></div>
+      <div class="milestone-stat"><div class="label">Time</div><div class="value" id="milestone-time">0s</div></div>
+    </div>
+    <div class="milestone-buttons">
+      <button class="btn secondary" id="milestone-skip">Skip For Now</button>
+      <button class="btn success hidden" id="milestone-retry">Try Again!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── Screen: Stats Panel ─────────── -->
+<div id="screen-stats" class="screen">
+  <div class="panel-header">
+    <h2>Your Dino</h2>
+    <button class="close-btn" id="stats-close">✕</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="dino">Dino</button>
+    <button class="tab-btn" data-tab="stats">Stats</button>
+    <button class="tab-btn" data-tab="records">Records</button>
+    <button class="tab-btn" data-tab="progress">Progress</button>
+  </div>
+  <div class="tab-content active" data-tab="dino" id="stats-tab-dino"></div>
+  <div class="tab-content" data-tab="stats" id="stats-tab-stats"></div>
+  <div class="tab-content" data-tab="records" id="stats-tab-records"></div>
+  <div class="tab-content" data-tab="progress" id="stats-tab-progress"></div>
+</div>
+
+<!-- ─────────── Screen: Equipment Panel ─────────── -->
+<div id="screen-equipment" class="screen">
+  <div class="panel-header">
+    <h2>Equipment</h2>
+    <button class="close-btn" id="equip-close">✕</button>
+  </div>
+  <div id="equip-body"></div>
+</div>
+
+<!-- ─────────── Screen: Adventure Roadmap ─────────── -->
+<div id="screen-roadmap" class="screen">
+  <div class="panel-header">
+    <h2>🗺️ Adventure Path</h2>
+    <button class="close-btn" id="roadmap-close">✕</button>
+  </div>
+  <div id="roadmap-body"></div>
+</div>
+
+<!-- ─────────── Screen: Evolution Choice ─────────── -->
+<div id="screen-evolve-choice" class="screen">
+  <div class="evolve-card">
+    <h1 id="evolve-title">✨ Choose Your Evolution!</h1>
+    <p id="evolve-sub" class="reward-teaser">Your dino is ready to grow stronger. Pick your path:</p>
+    <div class="evolve-options" id="evolve-options"></div>
+  </div>
+</div>
+
+<!-- ─────────── Screen: Title → Adventure Map (back-to-title button from HUD) ─────────── -->
+
+<!-- ─────────── Flash overlay ─────────── -->
+<div class="flash-overlay" id="flash-overlay"></div>
+
+<!-- ─────────── Toast ─────────── -->
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   GAME DATA
+   ────────────────────────────────────────────────────────────────────────── */
+const GAME_DATA = {
+  dinos: {
+    trex: {
+      id: "trex",
+      name: "Rex",
+      fullName: "Tyrannosaurus Rex",
+      type: "Carnivore",
+      typeIcon: "🥩",
+      eggColor: "#C0392B",
+      eggPattern: "crack-red",
+      stats: { power: 5, speed: 2, defense: 1, hp: 3 },
+      description: "A fearsome hunter with the strongest bite ever!",
+      eats: ["bug", "lizard", "fish", "mammal"],
+      eatWords: {
+        bug:    ["bug", "ant", "fly", "grub"],
+        lizard: ["snap", "grab", "hunt", "bite"],
+        fish:   ["fish", "splash", "slurp", "crunch"],
+        mammal: ["chase", "roar", "strike", "feast"]
+      },
+      foodEmoji: { bug: "🐛", lizard: "🦎", fish: "🐟", mammal: "🐀" },
+      evolutions: [
+        { level: 1,  name: "Rex Egg",     emoji: "🥚", cssClass: "evo-egg" },
+        { level: 10, name: "Baby Rex",    emoji: "🦖", cssClass: "evo-baby-trex" },
+        { level: 30, name: "Juvenile Rex",emoji: "🦖", cssClass: "evo-juvenile-trex" },
+        { level: 50, name: "Apex Rex",    emoji: "🦖", cssClass: "evo-apex-trex" }
+      ],
+      facts: [
+        "The T-Rex had the strongest bite of any land animal ever.",
+        "T-Rex arms were tiny but strong enough to lift a person!",
+        "T-Rex could smell things from many miles away.",
+        "Some scientists think T-Rex may have had fluffy feathers.",
+        "A single T-Rex tooth was as long as a big banana.",
+        "T-Rex could run as fast as a car in a school zone.",
+        "The name T-Rex means tyrant lizard king.",
+        "T-Rex babies hatched from eggs just like chickens do.",
+        "T-Rex had tiny arms but very powerful back legs.",
+        "T-Rex eyes faced forward so it could judge distances well."
+      ],
+      equipment: {
+        weapons:     ["Reinforced Jaw", "Spike Tail Club", "Iron Claws"],
+        armor:       ["Scale Armor", "Bone Plate", "Lava Shell"],
+        accessories: ["Hunter's Mark", "Alpha Roar", "Apex Instinct"]
+      },
+      evolutionTree: {
+        baby: { id: "baby-trex", name: "Baby Rex", emoji: "🦖", description: "Tiny but fierce — already roaring!" },
+        juvenile: [
+          { id: "alpha-rex",   name: "Alpha Rex",   emoji: "🦖", description: "Pure power and crushing bite",       stats: { power: 8, speed: 3, defense: 4 } },
+          { id: "stalker-rex", name: "Stalker Rex", emoji: "🦎", description: "Fast and stealthy shadow hunter",     stats: { power: 6, speed: 7, defense: 3 } },
+          { id: "bone-rex",    name: "Bone Rex",    emoji: "🦴", description: "Heavy bone-plated juggernaut",        stats: { power: 7, speed: 2, defense: 7 } }
+        ],
+        apex: {
+          "alpha-rex":   { id: "tyrant-king", name: "Tyrant King",    emoji: "👑", description: "Ruler of every land it walks" },
+          "stalker-rex": { id: "shadow-rex",  name: "Shadow Rex",     emoji: "🌑", description: "Strikes from impossible angles" },
+          "bone-rex":    { id: "iron-titan",  name: "Iron Titan",     emoji: "⚔️", description: "An unbreakable living fortress" }
+        }
+      }
+    },
+    triceratops: {
+      id: "triceratops",
+      name: "Trike",
+      fullName: "Triceratops",
+      type: "Herbivore",
+      typeIcon: "🌿",
+      eggColor: "#27AE60",
+      eggPattern: "crack-green",
+      stats: { power: 3, speed: 2, defense: 5, hp: 4 },
+      description: "A mighty plant-eater armored with three great horns!",
+      eats: ["fern", "bush", "flower", "tree"],
+      eatWords: {
+        fern:   ["fern", "leaf", "snap", "munch"],
+        bush:   ["bush", "stem", "chomp", "graze"],
+        flower: ["bloom", "sniff", "nibble", "taste"],
+        tree:   ["trunk", "bark", "push", "crunch"]
+      },
+      foodEmoji: { fern: "🌿", bush: "🌳", flower: "🌸", tree: "🌲" },
+      evolutions: [
+        { level: 1,  name: "Trike Egg",         emoji: "🥚", cssClass: "evo-egg" },
+        { level: 10, name: "Baby Trike",        emoji: "🦕", cssClass: "evo-baby-trike" },
+        { level: 30, name: "Horned Trike",      emoji: "🦏", cssClass: "evo-juvenile-trike" },
+        { level: 50, name: "Mega Triceratops",  emoji: "🦏", cssClass: "evo-apex-trike" }
+      ],
+      facts: [
+        "Triceratops had three sharp horns and a big frill on its head.",
+        "Triceratops used its horns to fight off hungry T-Rex dinosaurs.",
+        "A grown Triceratops weighed as much as three big elephants.",
+        "Triceratops means three horned face in the Greek language.",
+        "Triceratops traveled in large herds to stay safe together.",
+        "They ate plants, ferns, and low growing trees every single day.",
+        "Triceratops lived at the very end of the dinosaur age on Earth.",
+        "Their frill may have changed colors to talk to other dinosaurs.",
+        "Triceratops horns could grow to be longer than you are tall.",
+        "Baby Triceratops had small nubs where the horns would grow later."
+      ],
+      equipment: {
+        weapons:     ["Sharpened Horns", "Reinforced Frill", "Boulder Stomp"],
+        armor:       ["Fern Weave", "Rock Shell", "Ancient Bark Armor"],
+        accessories: ["Herd Aura", "Growth Spurt", "Iron Will"]
+      },
+      evolutionTree: {
+        baby: { id: "baby-trike", name: "Baby Trike", emoji: "🦕", description: "Three tiny horn nubs — cute but tough!" },
+        juvenile: [
+          { id: "guardian-trike",  name: "Guardian Trike", emoji: "🛡️", description: "Towering defense, herd protector",  stats: { power: 5, speed: 3, defense: 9 } },
+          { id: "charge-trike",    name: "Charge Trike",   emoji: "🐂", description: "Lightning charge and goring horns",  stats: { power: 8, speed: 5, defense: 5 } },
+          { id: "elder-trike",     name: "Elder Trike",    emoji: "🌿", description: "Wise herd leader with mystical aura", stats: { power: 4, speed: 4, defense: 7 } }
+        ],
+        apex: {
+          "guardian-trike": { id: "fortress-rex",  name: "Fortress Trike", emoji: "🏰", description: "A walking castle nothing can break" },
+          "charge-trike":   { id: "thunder-bull",  name: "Thunder Bull",   emoji: "⚡", description: "An unstoppable wall of horn and bone" },
+          "elder-trike":    { id: "ancient-sage",  name: "Ancient Sage",   emoji: "🌳", description: "Wise leader of all herbivores" }
+        }
+      }
+    },
+    pterodactyl: {
+      id: "pterodactyl",
+      name: "Pterry",
+      fullName: "Pterodactyl",
+      type: "Flyer",
+      typeIcon: "💨",
+      eggColor: "#2980B9",
+      eggPattern: "crack-blue",
+      stats: { power: 2, speed: 5, defense: 1, hp: 2 },
+      description: "A speedy flyer that swoops and soars through the sky!",
+      eats: ["bug", "dragonfly", "fish", "crab"],
+      eatWords: {
+        bug:       ["bug", "zip", "snap", "quick"],
+        dragonfly: ["dart", "swoop", "catch", "fast"],
+        fish:      ["skim", "dive", "splash", "grab"],
+        crab:      ["peck", "crack", "snatch", "flip"]
+      },
+      foodEmoji: { bug: "🐛", dragonfly: "🦗", fish: "🐟", crab: "🦀" },
+      evolutions: [
+        { level: 1,  name: "Pterry Egg",    emoji: "🥚", cssClass: "evo-egg" },
+        { level: 10, name: "Baby Pterry",   emoji: "🐣", cssClass: "evo-baby-ptery" },
+        { level: 30, name: "Swift Pterry",  emoji: "🦅", cssClass: "evo-juvenile-ptery" },
+        { level: 50, name: "Quetzalcoatlus",emoji: "🦅", cssClass: "evo-apex-ptery" }
+      ],
+      facts: [
+        "Pterodactyl was not a dinosaur but a flying reptile called a pterosaur.",
+        "Their wings were made of thin skin stretched between long fingers.",
+        "Some pterodactyls were as large as a small airplane in real life.",
+        "Pterodactyls caught slippery fish by skimming low over the water.",
+        "Pterodactyl means winged finger in the ancient Greek language.",
+        "They soared high in the sky using warm rising air currents to glide.",
+        "Pterodactyls had excellent eyesight to spot fish from up high.",
+        "They lived at the same time as the biggest dinosaurs on Earth.",
+        "Pterodactyls had hollow bones to stay light enough to fly.",
+        "Some pterodactyls had long crests on their heads for showing off."
+      ],
+      equipment: {
+        weapons:     ["Steel Beak", "Wing Blades", "Sonic Screech"],
+        armor:       ["Feather Shield", "Wind Cloak", "Crystal Wings"],
+        accessories: ["Tailwind", "Eagle Eye", "Updraft"]
+      },
+      evolutionTree: {
+        baby: { id: "baby-ptery", name: "Baby Pterry", emoji: "🐣", description: "Tiny wings, big dreams of soaring!" },
+        juvenile: [
+          { id: "swift-ptery", name: "Swift Pterry", emoji: "🦅", description: "Pure speed, an aerial blur",          stats: { power: 4, speed: 9, defense: 2 } },
+          { id: "storm-ptery", name: "Storm Pterry", emoji: "⛈️", description: "Master of wind and lightning",         stats: { power: 6, speed: 6, defense: 4 } },
+          { id: "diver-ptery", name: "Diver Pterry", emoji: "🪶", description: "A devastating diving predator",       stats: { power: 8, speed: 5, defense: 3 } }
+        ],
+        apex: {
+          "swift-ptery": { id: "sky-king",    name: "Sky King",       emoji: "👑", description: "Fastest creature ever to fly" },
+          "storm-ptery": { id: "stormlord",   name: "Stormlord",      emoji: "⚡", description: "Commands lightning and thunder" },
+          "diver-ptery": { id: "death-dive",  name: "Death Diver",    emoji: "🌪️", description: "Strikes from the sun like a meteor" }
+        }
+      }
+    }
+  },
+
+  // ─── Conquest regions (unlock at level 50+) ──────────────────────────────
+  conquests: [
+    { id: "fern-forest",     name: "Fern Forest",      emoji: "🌲", unlockLevel: 50,  description: "Tame the ancient ferns of the lowland valleys" },
+    { id: "lava-mountain",   name: "Lava Mountain",    emoji: "🌋", unlockLevel: 55,  description: "Climb the smoking peak and rule its slopes" },
+    { id: "deep-jungle",     name: "Deep Jungle",      emoji: "🌴", unlockLevel: 60,  description: "Conquer the tangled vines of the wildest jungle" },
+    { id: "frozen-tundra",   name: "Frozen Tundra",    emoji: "❄️", unlockLevel: 65,  description: "Survive and thrive on the great ice plains" },
+    { id: "stormy-coast",    name: "Stormy Coast",     emoji: "🌊", unlockLevel: 70,  description: "Master the crashing waves of the stormy shore" },
+    { id: "ancient-canyon",  name: "Ancient Canyon",   emoji: "🏜️", unlockLevel: 75,  description: "Cross the bone-white canyon of lost giants" },
+    { id: "shadow-swamp",    name: "Shadow Swamp",     emoji: "🦠", unlockLevel: 80,  description: "Brave the venomous mists of the dark marsh" },
+    { id: "skyborne-isles",  name: "Skyborne Isles",   emoji: "☁️", unlockLevel: 90,  description: "Soar to the floating lands above the clouds" },
+    { id: "meteor-crater",   name: "Meteor Crater",    emoji: "☄️", unlockLevel: 100, description: "Face the great extinction at the world's edge" }
+  ],
+
+  wordLists: {
+    1: ["a","s","d","f","a","s","d","f","a","s","d","f","j","k","l","j","k","l"],
+    2: ["as","ad","df","fj","jk","kl","ls","sf","sd","fa","jl","lk"],
+    3: ["ask","sad","fall","all","fad","lass","flask","glad","flag","jazz"],
+    4: ["cat","dog","run","big","hot","sun","bat","fox","jam","lip","map","nap"],
+    5: ["jump","play","fast","find","claw","roar","hunt","growl","snap","dash"],
+    6: ["stomp","scale","crest","armor","rider","claws","fangs","teeth","wings","shell"],
+    7: ["fossil","jungle","hunter","lizard","volcano","ancient","reptile","feather"],
+    8: ["the big dino ran fast","jump over the log now","find the hidden egg here"],
+    9: []
+  },
+
+  predators: [
+    { name: "Raptor",    emoji: "🦎", speed: "slow",    startLevel: 1 },
+    { name: "Snake",     emoji: "🐍", speed: "medium",  startLevel: 3 },
+    { name: "Scorpion",  emoji: "🦂", speed: "medium",  startLevel: 5 },
+    { name: "Carnotaur", emoji: "🦖", speed: "fast",    startLevel: 7 }
+  ],
+
+  // Quadratic curve so leveling stays meaningful:
+  // L1=130, L2=320, L3=570, L4=880, L5=1250, L6=1680, L7=2170, L8=2720, L9=3330
+  // Cumulative to L5 ~3150 (about 100-150 words), L9 ~13,000 (longer climb to hatch)
+  xpToLevel(level) { return level * 100 + level * level * 30; },
+
+  equipmentBonuses: {
+    "Reinforced Jaw":     { xpMult: 0.15 },
+    "Spike Tail Club":    { xpMult: 0.20 },
+    "Iron Claws":         { xpMult: 0.25 },
+    "Sharpened Horns":    { xpMult: 0.15 },
+    "Reinforced Frill":   { xpMult: 0.20 },
+    "Boulder Stomp":      { xpMult: 0.25 },
+    "Steel Beak":         { xpMult: 0.15 },
+    "Wing Blades":        { xpMult: 0.20 },
+    "Sonic Screech":      { xpMult: 0.25 },
+    "Scale Armor":        { damageReduction: 0.10 },
+    "Bone Plate":         { damageReduction: 0.20 },
+    "Lava Shell":         { damageReduction: 0.30 },
+    "Fern Weave":         { damageReduction: 0.10 },
+    "Rock Shell":         { damageReduction: 0.20 },
+    "Ancient Bark Armor": { damageReduction: 0.30 },
+    "Feather Shield":     { damageReduction: 0.10 },
+    "Wind Cloak":         { damageReduction: 0.20 },
+    "Crystal Wings":      { damageReduction: 0.30 },
+    "Hunter's Mark":      { streakXPMult: 2.0 },
+    "Alpha Roar":         { predatorPause: true },
+    "Apex Instinct":      { xpMult: 0.20 },
+    "Herd Aura":          { accuracyForgiveness: 5 },
+    "Growth Spurt":       { xpMult: 0.15 },
+    "Iron Will":          { damageReduction: 0.10 },
+    "Tailwind":           { gwamThresholdReduction: 5 },
+    "Eagle Eye":          { accuracyBonusThresholdReduction: 10 },
+    "Updraft":            { xpMult: 0.15 }
+  },
+
+  milestoneRewards: {
+    5:  { type: "decoration", name: "Cozy Nest" },
+    10: { type: "evolution",  index: 1, name: "Baby Form" },
+    15: { type: "weapon",     name: "first weapon" },
+    20: { type: "armor",      name: "first armor" },
+    25: { type: "accessory",  name: "accessory slot" },
+    30: { type: "evolution",  index: 2, name: "Juvenile Evolution" },
+    40: { type: "evolution_chunk", name: "stage 3 power" },
+    50: { type: "evolution",  index: 3, name: "FINAL EVOLUTION" }
+  }
+};
+
+/* ────────────────────────────────────────────────────────────────────────────
+   STATE
+   ────────────────────────────────────────────────────────────────────────── */
+let gameState = createInitialState();
+
+function createInitialState() {
+  return {
+    selectedDino: null,
+    phase: "egg",
+    level: 1,
+    xp: 0,
+    hp: 100,
+    maxHp: 100,
+    warmth: 0,
+    hunger: 0,
+    feedRounds: 0,
+    session: {
+      startTime: null,
+      wordsTyped: 0,
+      correctChars: 0,
+      totalChars: 0,
+      streak: 0,
+      gwam: 0,
+      accuracy: 100
+    },
+    stats: {
+      totalWordsTyped: 0,
+      bestGwam: 0,
+      averageAccuracy: 100,
+      totalXPEarned: 0
+    },
+    equipment: { weapon: null, armor: null, accessory: null },
+    unlockedEquipment: [],
+    milestones: {
+      hatched: false,
+      firstWeapon: false,
+      firstArmor: false,
+      firstEvolution: false,
+      finalEvolution: false,
+      completedLevels: []
+    },
+    evolutionPath: { juvenile: null, apex: null },
+    conqueredRegions: []
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   SAVE / LOAD — Multi-profile system
+   ────────────────────────────────────────────────────────────────────────── */
+const PROFILES_KEY = "dinoType_profiles_v2";
+const ACTIVE_KEY   = "dinoType_active_v2";
+const LEGACY_KEY   = "dinoType_save";
+
+function getProfiles() {
+  try { return JSON.parse(localStorage.getItem(PROFILES_KEY) || "{}"); }
+  catch (e) { return {}; }
+}
+function setProfiles(p) {
+  try { localStorage.setItem(PROFILES_KEY, JSON.stringify(p)); }
+  catch (e) { console.warn("profiles save failed", e); }
+}
+function getActiveProfileId() { return localStorage.getItem(ACTIVE_KEY); }
+function setActiveProfileId(id) {
+  if (id) localStorage.setItem(ACTIVE_KEY, id);
+  else localStorage.removeItem(ACTIVE_KEY);
+}
+
+function migrateLegacySave() {
+  const old = localStorage.getItem(LEGACY_KEY);
+  if (!old) return;
+  try {
+    const data = JSON.parse(old);
+    const id = "legacy_" + Date.now();
+    const profiles = getProfiles();
+    profiles[id] = { name: "Save 1", gameState: data, lastPlayed: Date.now() };
+    setProfiles(profiles);
+    localStorage.removeItem(LEGACY_KEY);
+  } catch (e) { localStorage.removeItem(LEGACY_KEY); }
+}
+
+function saveGame() {
+  const id = getActiveProfileId();
+  if (!id || !gameState.selectedDino) return;
+  const profiles = getProfiles();
+  const existing = profiles[id] || {};
+  profiles[id] = {
+    name: existing.name || autoSaveName(profiles),
+    gameState: gameState,
+    lastPlayed: Date.now()
+  };
+  setProfiles(profiles);
+}
+
+function loadProfile(id) {
+  const profiles = getProfiles();
+  const p = profiles[id];
+  if (!p || !p.gameState) return false;
+  gameState = Object.assign(createInitialState(), p.gameState);
+  if (!gameState.milestones.completedLevels) gameState.milestones.completedLevels = [];
+  setActiveProfileId(id);
+  return true;
+}
+
+function createNewProfile(name) {
+  const id = "p" + Date.now() + Math.floor(Math.random()*1000);
+  const profiles = getProfiles();
+  gameState = createInitialState();
+  profiles[id] = {
+    name: name || autoSaveName(profiles),
+    gameState: gameState,
+    lastPlayed: Date.now()
+  };
+  setProfiles(profiles);
+  setActiveProfileId(id);
+  return id;
+}
+
+function autoSaveName(profiles) {
+  let n = Object.keys(profiles || getProfiles()).length + 1;
+  let name = "Save " + n;
+  const names = new Set(Object.values(profiles || getProfiles()).map(p => p.name));
+  while (names.has(name)) { n++; name = "Save " + n; }
+  return name;
+}
+
+function deleteProfile(id) {
+  const profiles = getProfiles();
+  delete profiles[id];
+  setProfiles(profiles);
+  if (getActiveProfileId() === id) setActiveProfileId(null);
+}
+
+function renameProfile(id, name) {
+  const profiles = getProfiles();
+  if (!profiles[id]) return;
+  profiles[id].name = (name || "").trim().slice(0, 24) || profiles[id].name;
+  setProfiles(profiles);
+}
+
+function hasAnyProfile() { return Object.keys(getProfiles()).length > 0; }
+
+// auto-save every 60s
+setInterval(() => { if (gameState.selectedDino) saveGame(); }, 60000);
+
+/* ────────────────────────────────────────────────────────────────────────────
+   AUDIO (Web Audio API)
+   ────────────────────────────────────────────────────────────────────────── */
+let audioCtx = null;
+function ensureAudio() {
+  if (audioCtx) return audioCtx;
+  try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+  catch (e) { audioCtx = null; }
+  return audioCtx;
+}
+function tone(freq, duration, type = "sine", gain = 0.1, when = 0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.value = gain;
+    osc.connect(g); g.connect(ctx.destination);
+    const t0 = ctx.currentTime + when;
+    osc.start(t0);
+    g.gain.setValueAtTime(gain, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+    osc.stop(t0 + duration + 0.02);
+  } catch(e) {}
+}
+function playTick()    { tone(820, 0.05, "sine", 0.08); }
+function playWrong()   { tone(180, 0.12, "sawtooth", 0.10); }
+function playLevelUp() {
+  [261.6, 329.6, 392.0, 523.2].forEach((f,i) => tone(f, 0.12, "triangle", 0.10, i*0.10));
+}
+function playHatch() {
+  const ctx = ensureAudio(); if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    g.gain.value = 0.12;
+    osc.frequency.setValueAtTime(200, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.8);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start();
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+    osc.stop(ctx.currentTime + 0.95);
+  } catch(e) {}
+}
+function playNom() {
+  tone(400, 0.06, "square", 0.08);
+  tone(300, 0.06, "square", 0.08, 0.07);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   SCREEN MANAGEMENT
+   ────────────────────────────────────────────────────────────────────────── */
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  const el = document.getElementById(id);
+  if (el) el.classList.add("active");
+  activeScreen = id;
+}
+let activeScreen = "screen-title";
+
+function toast(msg, ms = 2400) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   UTILITY
+   ────────────────────────────────────────────────────────────────────────── */
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function getDino() { return GAME_DATA.dinos[gameState.selectedDino]; }
+
+function getCurrentEvolution(dino) {
+  const lvl = gameState.level;
+  const tree = dino.evolutionTree;
+  if (lvl < 10) return dino.evolutions[0];
+  if (lvl < 30) return tree && tree.baby
+    ? { name: tree.baby.name, emoji: tree.baby.emoji, level: 10 }
+    : dino.evolutions[1];
+  // Juvenile / apex paths depend on player's chosen branch
+  const chosenJuvId = gameState.evolutionPath && gameState.evolutionPath.juvenile;
+  if (lvl < 50) {
+    if (chosenJuvId && tree && tree.juvenile) {
+      const j = tree.juvenile.find(x => x.id === chosenJuvId);
+      if (j) return { name: j.name, emoji: j.emoji, level: 30 };
+    }
+    return dino.evolutions[2];
+  }
+  // Level 50+ — apex
+  if (chosenJuvId && tree && tree.apex && tree.apex[chosenJuvId]) {
+    const a = tree.apex[chosenJuvId];
+    return { name: a.name, emoji: a.emoji, level: 50 };
+  }
+  return dino.evolutions[3];
+}
+
+function getEquippedWeaponXPBonus() {
+  const w = gameState.equipment.weapon;
+  if (!w) return 0;
+  const b = GAME_DATA.equipmentBonuses[w];
+  return b && b.xpMult ? b.xpMult : 0;
+}
+function getEquippedAccessoryXPBonus() {
+  const a = gameState.equipment.accessory;
+  if (!a) return 0;
+  const b = GAME_DATA.equipmentBonuses[a];
+  return b && b.xpMult ? b.xpMult : 0;
+}
+function getEquippedArmorReduction() {
+  const a = gameState.equipment.armor;
+  if (!a) return 0;
+  const b = GAME_DATA.equipmentBonuses[a];
+  return b && b.damageReduction ? b.damageReduction : 0;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   XP / LEVEL
+   ────────────────────────────────────────────────────────────────────────── */
+function calculateXP(gwam, accuracy, wordLength, streak) {
+  const base = wordLength * 2;
+  const gwamBonus = Math.floor(gwam / 10);
+  let accMult = 1.0;
+  if (accuracy >= 95) accMult = 2.0;
+  else if (accuracy >= 85) accMult = 1.5;
+  else if (accuracy >= 75) accMult = 1.2;
+  const weaponBonus = getEquippedWeaponXPBonus();
+  const accyBonus = getEquippedAccessoryXPBonus();
+  let streakBonus = 0;
+  if (streak > 0 && streak % 10 === 0) streakBonus = 50;
+  return Math.round((base + gwamBonus) * (accMult + weaponBonus + accyBonus)) + streakBonus;
+}
+
+function awardXP(amount, anchorEl) {
+  gameState.xp += amount;
+  gameState.stats.totalXPEarned += amount;
+  if (round) round.xpEarned += amount;
+  if (anchorEl) showFloatUp("+" + amount + " XP", anchorEl);
+  while (gameState.xp >= GAME_DATA.xpToLevel(gameState.level)) {
+    gameState.xp -= GAME_DATA.xpToLevel(gameState.level);
+    gameState.level++;
+    onLevelUp();
+  }
+  updateHud();
+  saveGame();
+}
+
+function onLevelUp() {
+  playLevelUp();
+  if (round) round.levelsGained.push(gameState.level);
+  const dino = getDino();
+  for (const e of dino.evolutions) {
+    if (e.level === gameState.level) {
+      if (e.level === 10) gameState.milestones.hatched = true;
+      if (e.level === 30) gameState.milestones.firstEvolution = true;
+      if (e.level === 50) gameState.milestones.finalEvolution = true;
+      if (round) round.pendingEvolutions.push(e);
+    }
+  }
+  // phase transition
+  if (gameState.level >= 20 && gameState.phase === "feeding") {
+    gameState.phase = "growing";
+  }
+  // unlock equipment button
+  if (gameState.level >= 20) {
+    const incEq = document.getElementById("inc-btn-equip");
+    const feedEq = document.getElementById("feed-btn-equip");
+    if (incEq) incEq.disabled = false;
+    if (feedEq) feedEq.disabled = false;
+  }
+  saveGame();
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   ROUND TRACKING
+   ────────────────────────────────────────────────────────────────────────── */
+let round = null;
+function resetRound() {
+  round = {
+    startLevel: gameState.level,
+    startXP: gameState.xp,
+    xpEarned: 0,
+    wordsTyped: 0,
+    bestGwam: 0,
+    accSum: 0,
+    accCount: 0,
+    levelsGained: [],
+    pendingEvolutions: []
+  };
+}
+function trackWord(gwam, accuracy) {
+  if (!round) return;
+  round.wordsTyped++;
+  if (gwam > round.bestGwam) round.bestGwam = gwam;
+  round.accSum += accuracy;
+  round.accCount++;
+}
+
+function nextPendingMilestone() {
+  const lvls = Object.keys(GAME_DATA.milestoneRewards).map(Number).sort((a,b) => a - b);
+  for (const lvl of lvls) {
+    if (gameState.level >= lvl && !gameState.milestones.completedLevels.includes(lvl)) {
+      return lvl;
+    }
+  }
+  return null;
+}
+
+function continueAfterRound() {
+  // hatching transition has priority
+  if (gameState.level >= 10 && !gameState.milestones.hatched) {
+    triggerHatch();
+    return;
+  }
+  // evolution choice at level 30 (Eevee-style branching path)
+  if (maybeOfferEvolutionChoice()) return;
+  const lvl = nextPendingMilestone();
+  if (lvl !== null) {
+    triggerMilestone(lvl);
+    return;
+  }
+  resumeGameplay();
+}
+
+function resumeGameplay() {
+  if (gameState.milestones.hatched) startFeeding();
+  else startIncubation();
+}
+
+function showRoundSummary(phase) {
+  typing.stop();
+  const acc = round.accCount ? Math.round(round.accSum / round.accCount) : 100;
+  const xpNeed = GAME_DATA.xpToLevel(gameState.level);
+  const xpPct = Math.floor((gameState.xp / xpNeed) * 100);
+  document.getElementById("summary-title").textContent = phase === "incubation" ? "🔥 Egg Warmed!" : "🍖 Belly Full!";
+  document.getElementById("sum-xp").textContent = round.xpEarned;
+  document.getElementById("sum-level-before").textContent = round.startLevel;
+  document.getElementById("sum-level-after").textContent = gameState.level;
+  document.getElementById("sum-words").textContent = round.wordsTyped;
+  document.getElementById("sum-gwam").textContent = round.bestGwam;
+  document.getElementById("sum-acc").textContent = acc;
+  document.getElementById("sum-streak").textContent = gameState.session.streak;
+  document.getElementById("sum-next-level").textContent = gameState.level + 1;
+  document.getElementById("sum-xp-cur").textContent = gameState.xp;
+  document.getElementById("sum-xp-need").textContent = xpNeed;
+  document.getElementById("sum-xp-bar").style.width = xpPct + "%";
+
+  const lu = document.getElementById("summary-levelup");
+  if (round.levelsGained.length > 0) {
+    lu.classList.remove("hidden");
+    lu.textContent = "⭐ LEVEL UP! Reached Level " + gameState.level + " (+" + round.levelsGained.length + ")";
+  } else {
+    lu.classList.add("hidden");
+  }
+
+  const evoEl = document.getElementById("summary-evolutions");
+  if (round.pendingEvolutions.length > 0) {
+    evoEl.innerHTML = round.pendingEvolutions.map(e => `<div class="sum-evo">✨ Evolved into ${e.name} ${e.emoji}</div>`).join("");
+  } else {
+    evoEl.innerHTML = "";
+  }
+
+  showScreen("screen-round-summary");
+}
+
+document.addEventListener("DOMContentLoaded", () => {});
+// Continue button (wired once)
+function wireSummaryContinue() {
+  const btn = document.getElementById("summary-continue");
+  if (!btn) return;
+  btn.onclick = () => continueAfterRound();
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   HUD UPDATE
+   ────────────────────────────────────────────────────────────────────────── */
+function updateHud() {
+  const xpNeed = GAME_DATA.xpToLevel(gameState.level);
+  const xpPct = clamp((gameState.xp / xpNeed) * 100, 0, 100);
+  const hpPct = clamp((gameState.hp / gameState.maxHp) * 100, 0, 100);
+  // incubation
+  document.getElementById("inc-level").textContent = "Lv " + gameState.level;
+  document.getElementById("inc-xp-fill").style.width = xpPct + "%";
+  document.getElementById("inc-xp-text").textContent = gameState.xp + "/" + xpNeed;
+  document.getElementById("inc-hp-fill").style.width = hpPct + "%";
+  document.getElementById("inc-hp-text").textContent = Math.floor(gameState.hp);
+  document.getElementById("inc-warmth-fill").style.width = gameState.warmth + "%";
+  document.getElementById("inc-warmth-text").textContent = Math.floor(gameState.warmth) + "%";
+  // feeding
+  document.getElementById("feed-level").textContent = "Lv " + gameState.level;
+  document.getElementById("feed-xp-fill").style.width = xpPct + "%";
+  document.getElementById("feed-xp-text").textContent = gameState.xp + "/" + xpNeed;
+  document.getElementById("feed-hp-fill").style.width = hpPct + "%";
+  document.getElementById("feed-hp-text").textContent = Math.floor(gameState.hp);
+  document.getElementById("feed-hunger-fill").style.width = gameState.hunger + "%";
+  document.getElementById("feed-hunger-text").textContent = Math.floor(gameState.hunger) + "%";
+  if (gameState.selectedDino) {
+    const dino = getDino();
+    const evo = getCurrentEvolution(dino);
+    document.getElementById("feed-dino-name").textContent = gameState.milestones.hatched ? dino.name : "???";
+    document.getElementById("feed-dino-emoji").textContent = evo.emoji;
+    document.getElementById("feed-dino").textContent = evo.emoji;
+  }
+  // update egg crack count (per-level progression, 0-9)
+  const eggStage = document.getElementById("inc-egg");
+  if (eggStage) {
+    const cracks = Math.max(0, Math.min(9, gameState.level - 1));
+    eggStage.setAttribute("data-cracks", String(cracks));
+    eggStage.classList.toggle("glow", cracks >= 4);
+    const shape = document.getElementById("inc-egg-shape");
+    if (shape && gameState.selectedDino) shape.style.setProperty("--egg-color", getDino().eggColor);
+    const hatchShape = document.getElementById("hatch-egg-shape");
+    if (hatchShape && gameState.selectedDino) hatchShape.style.setProperty("--egg-color", getDino().eggColor);
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   FLOAT-UP TEXT
+   ────────────────────────────────────────────────────────────────────────── */
+function showFloatUp(text, anchorEl) {
+  const r = anchorEl.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "float-up";
+  el.textContent = text;
+  el.style.left = (r.left + r.width / 2 - 30) + "px";
+  el.style.top = (r.top) + "px";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   CONFETTI
+   ────────────────────────────────────────────────────────────────────────── */
+function confettiBurst(centerX, centerY, count = 40) {
+  const colors = ["#FFD700","#E84855","#4CAF50","#FFB347","#2980B9","#FFF5E1"];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.style.background = pick(colors);
+    p.style.left = centerX + "px";
+    p.style.top = centerY + "px";
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 150 + Math.random() * 250;
+    p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+    p.style.setProperty("--dy", (Math.sin(angle) * dist + 200) + "px");
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1700);
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   KEYBOARD GRAPHIC
+   ────────────────────────────────────────────────────────────────────────── */
+const HOMEROW = ["a","s","d","f","j","k","l",";"];
+function buildKeyboard(containerId) {
+  const rows = ["qwertyuiop", "asdfghjkl;", "zxcvbnm"];
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = "";
+  rows.forEach(r => {
+    const rowEl = document.createElement("div");
+    rowEl.className = "keyrow";
+    for (const ch of r) {
+      const k = document.createElement("div");
+      k.className = "key" + (HOMEROW.includes(ch) ? " homerow" : "");
+      k.dataset.key = ch;
+      k.textContent = ch;
+      rowEl.appendChild(k);
+    }
+    c.appendChild(rowEl);
+  });
+}
+function flashKey(ch) {
+  const lc = ch.toLowerCase();
+  document.querySelectorAll('.keyboard .key[data-key="' + lc + '"]').forEach(k => {
+    k.classList.add("flash");
+    setTimeout(() => k.classList.remove("flash"), 180);
+  });
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   TYPING ENGINE
+   ────────────────────────────────────────────────────────────────────────── */
+const typing = {
+  active: false,
+  target: "",         // the active target word/sentence
+  typedIndex: 0,
+  errors: 0,
+  startTime: null,
+  onCorrect: null,    // (char) =>
+  onWrong:   null,    // (char) =>
+  onComplete: null,   // (timeMs, totalChars, errors) =>
+  inactivityTimer: null,
+  resetInactivity() {
+    if (typing.inactivityTimer) clearTimeout(typing.inactivityTimer);
+    typing.inactivityTimer = setTimeout(() => {
+      // gently pulse first letter; managed by milestone/active target visual classes
+      const evt = new CustomEvent("typing-inactive");
+      document.dispatchEvent(evt);
+    }, 15000);
+  },
+  setTarget(t) {
+    typing.target = t;
+    typing.typedIndex = 0;
+    typing.errors = 0;
+    typing.startTime = null;
+    typing.resetInactivity();
+  },
+  start() {
+    typing.active = true;
+    typing.resetInactivity();
+  },
+  stop() {
+    typing.active = false;
+    if (typing.inactivityTimer) clearTimeout(typing.inactivityTimer);
+  }
+};
+
+document.addEventListener("keydown", (e) => {
+  if (!typing.active) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (["Tab","CapsLock","Escape","Shift","Control","Alt","Meta","Enter","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
+
+  if (e.key === "Backspace") {
+    e.preventDefault();
+    if (typing.typedIndex > 0) typing.typedIndex--;
+    if (typing.onCorrect) typing.onCorrect(null);
+    typing.resetInactivity();
+    return;
+  }
+  if (e.key.length !== 1) return;
+  if (typing.typedIndex >= typing.target.length) return;
+  e.preventDefault();
+  if (!typing.startTime) typing.startTime = performance.now();
+  const expected = typing.target.charAt(typing.typedIndex);
+  if (e.key.toLowerCase() === expected.toLowerCase()) {
+    typing.typedIndex++;
+    playTick();
+    flashKey(expected);
+    if (typing.onCorrect) typing.onCorrect(expected);
+    if (typing.typedIndex >= typing.target.length) {
+      const elapsed = performance.now() - typing.startTime;
+      const ttotal = typing.target.length;
+      const ec = typing.errors;
+      if (typing.onComplete) typing.onComplete(elapsed, ttotal, ec);
+    }
+  } else {
+    typing.errors++;
+    playWrong();
+    if (typing.onWrong) typing.onWrong(e.key);
+  }
+  typing.resetInactivity();
+});
+
+/* ────────────────────────────────────────────────────────────────────────────
+   EGG SELECT
+   ────────────────────────────────────────────────────────────────────────── */
+function renderEggSelect() {
+  const grid = document.getElementById("egg-grid");
+  grid.innerHTML = "";
+  Object.values(GAME_DATA.dinos).forEach(dino => {
+    const card = document.createElement("div");
+    card.className = "egg-card";
+    card.innerHTML = `
+      <div class="silhouette">${dino.evolutions[3].emoji}</div>
+      <div class="egg-visual"><div class="egg-shape" style="--egg-color:${dino.eggColor}"></div></div>
+      <h3>???</h3>
+      <div class="type-hint">${dino.typeIcon} ${dino.type}</div>
+      <div style="width:100%;margin:6px 0 0;">
+        ${renderStatBar("Power",   dino.stats.power)}
+        ${renderStatBar("Speed",   dino.stats.speed)}
+        ${renderStatBar("Defense", dino.stats.defense)}
+        ${renderStatBar("HP",      dino.stats.hp)}
+      </div>
+      <button class="btn pick-btn">Pick This Egg</button>
+    `;
+    card.addEventListener("click", () => selectEgg(dino.id));
+    grid.appendChild(card);
+  });
+}
+function renderStatBar(label, value) {
+  const pct = (value / 5) * 100;
+  return `<div class="stat-row">
+    <div class="stat-label">${label}</div>
+    <div class="stat-bar"><div class="fill" style="width:${pct}%"></div></div>
+    <div class="stat-val">${value}/5</div>
+  </div>`;
+}
+
+function selectEgg(id) {
+  ensureAudio();
+  gameState.selectedDino = id;
+  const dino = getDino();
+  gameState.maxHp = 80 + dino.stats.hp * 10;
+  gameState.hp = gameState.maxHp;
+  saveGame();
+  startIncubation();
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   INCUBATION (Egg phase)
+   ────────────────────────────────────────────────────────────────────────── */
+let incRound = {
+  predators: [],
+  spawnTimer: null,
+  warmthTimer: null,
+  hpTimer: null,
+  wordsTyped: 0,
+  activeId: null
+};
+
+function startIncubation() {
+  showScreen("screen-incubation");
+  buildKeyboard("kb-incubation");
+  resetRound();
+  updateHud();
+  GAME_DATA.wordLists[9] = [getDino().facts[0], ...GAME_DATA.wordLists[8]];
+  cleanupIncubation();
+  pickIncubationTarget();
+  typing.start();
+  incRound.spawnTimer = setInterval(spawnPredator, 4500);
+  incRound.hpTimer = setInterval(() => {
+    if (gameState.hp < gameState.maxHp) {
+      gameState.hp = Math.min(gameState.maxHp, gameState.hp + 1);
+      updateHud();
+    }
+  }, 3000);
+  setTimeout(spawnPredator, 500);
+}
+
+function cleanupIncubation() {
+  if (incRound.spawnTimer) clearInterval(incRound.spawnTimer);
+  if (incRound.hpTimer) clearInterval(incRound.hpTimer);
+  incRound.spawnTimer = null;
+  incRound.hpTimer = null;
+  incRound.predators = [];
+  incRound.activeId = null;
+  const track = document.getElementById("inc-predator-track");
+  if (track) track.innerHTML = "";
+}
+
+function pickIncubationTarget() {
+  // pick word based on level
+  let list = GAME_DATA.wordLists[Math.min(gameState.level, 9)];
+  if (!list || list.length === 0) list = GAME_DATA.wordLists[8];
+  const word = pick(list);
+  typing.setTarget(word);
+}
+
+function spawnPredator() {
+  if (activeScreen !== "screen-incubation") return;
+  if (incRound.predators.length >= 2) return;
+  // pick predator allowed at this level
+  const pool = GAME_DATA.predators.filter(p => p.startLevel <= gameState.level);
+  const pdef = pick(pool);
+  const id = "p" + Date.now() + Math.floor(Math.random()*1000);
+  // pick a word for this predator
+  let list = GAME_DATA.wordLists[Math.min(gameState.level, 9)];
+  if (!list || list.length === 0) list = GAME_DATA.wordLists[8];
+  const word = pick(list);
+  const speedMs = pdef.speed === "slow" ? 12000 : pdef.speed === "medium" ? 9000 : 6500;
+
+  const track = document.getElementById("inc-predator-track");
+  const el = document.createElement("div");
+  el.className = "predator";
+  el.dataset.id = id;
+  el.style.bottom = (10 + Math.random() * 20) + "px";
+  el.style.right = "-180px";
+  el.innerHTML = `
+    <div class="word-bubble"></div>
+    <div class="creature">${pdef.emoji}</div>
+  `;
+  track.appendChild(el);
+  // animation
+  requestAnimationFrame(() => {
+    el.style.transition = "right " + speedMs + "ms linear";
+    el.style.right = "calc(50% - 100px)"; // ends near egg
+  });
+  const predator = { id, el, word, typedIndex: 0, errors: 0, startTime: null, speedMs, arrivalTimer: null };
+  predator.arrivalTimer = setTimeout(() => predatorReachesEgg(predator), speedMs);
+  incRound.predators.push(predator);
+  if (!incRound.activeId) setActivePredator(predator.id);
+  renderPredatorWords();
+}
+
+function setActivePredator(id) {
+  incRound.activeId = id;
+  const p = incRound.predators.find(x => x.id === id);
+  if (!p) return;
+  typing.setTarget(p.word);
+  typing.typedIndex = p.typedIndex;
+  typing.errors = p.errors;
+  typing.startTime = p.startTime;
+  typing.onCorrect = (ch) => {
+    p.typedIndex = typing.typedIndex;
+    p.startTime = typing.startTime;
+    renderPredatorWords();
+  };
+  typing.onWrong = (ch) => {
+    p.errors = typing.errors;
+    const el = p.el.querySelector(".word-bubble");
+    el.classList.add("wrong-flash");
+    setTimeout(() => el.classList.remove("wrong-flash"), 200);
+  };
+  typing.onComplete = (elapsedMs, totalChars, errors) => {
+    onIncubationWordComplete(p, elapsedMs, totalChars, errors);
+  };
+  renderPredatorWords();
+}
+
+function renderPredatorWords() {
+  for (const p of incRound.predators) {
+    const bubble = p.el.querySelector(".word-bubble");
+    const typed = p.word.slice(0, p.typedIndex);
+    const rest = p.word.slice(p.typedIndex);
+    bubble.innerHTML = `<span class="typed">${typed}</span><span>${rest}</span>`;
+    bubble.classList.toggle("active", p.id === incRound.activeId);
+  }
+}
+
+function onIncubationWordComplete(p, elapsedMs, totalChars, errors) {
+  // flee
+  if (p.arrivalTimer) clearTimeout(p.arrivalTimer);
+  p.el.classList.add("fleeing");
+  p.el.style.transition = "right 0.6s ease-out";
+  p.el.style.right = "120%";
+  setTimeout(() => p.el.remove(), 700);
+  incRound.predators = incRound.predators.filter(x => x.id !== p.id);
+  // GWAM and XP
+  const minutes = Math.max(0.0001, elapsedMs / 60000);
+  const gwam = Math.round((totalChars / 5) / minutes);
+  const accuracy = Math.round(((totalChars) / (totalChars + errors)) * 100);
+  gameState.session.streak = errors === 0 ? gameState.session.streak + 1 : 0;
+  gameState.session.gwam = gwam;
+  gameState.session.accuracy = accuracy;
+  gameState.stats.totalWordsTyped += 1;
+  if (gwam > gameState.stats.bestGwam) gameState.stats.bestGwam = gwam;
+  gameState.stats.averageAccuracy = Math.round((gameState.stats.averageAccuracy * 0.9) + (accuracy * 0.1));
+  trackWord(gwam, accuracy);
+  // award xp
+  const xp = calculateXP(gwam, accuracy, totalChars, gameState.session.streak);
+  awardXP(xp, p.el);
+  // warmth
+  incRound.wordsTyped++;
+  if (incRound.wordsTyped % 3 === 0) {
+    gameState.warmth = Math.min(100, gameState.warmth + 12);
+    if (gameState.warmth >= 100) {
+      gameState.warmth = 0;
+      awardXP(20, document.getElementById("inc-warmth-text"));
+      updateHud();
+      cleanupIncubation();
+      showRoundSummary("incubation");
+      return;
+    }
+  }
+  updateHud();
+  if (incRound.predators.length > 0) setActivePredator(incRound.predators[0].id);
+  else { incRound.activeId = null; typing.onComplete = null; pickIncubationTarget(); }
+}
+
+function predatorReachesEgg(p) {
+  // remove
+  p.el.remove();
+  incRound.predators = incRound.predators.filter(x => x.id !== p.id);
+  const dmg = Math.round(15 * (1 - getEquippedArmorReduction()));
+  gameState.hp = Math.max(0, gameState.hp - dmg);
+  toast("⚠️ " + p.word + " reached the egg! -" + dmg + " HP");
+  // flash egg
+  const egg = document.getElementById("inc-egg");
+  egg.classList.add("wrong-flash");
+  setTimeout(() => egg.classList.remove("wrong-flash"), 220);
+  updateHud();
+  if (gameState.hp <= 0) onEggFailure();
+  // reassign active if needed
+  if (incRound.activeId === p.id) {
+    if (incRound.predators.length > 0) setActivePredator(incRound.predators[0].id);
+    else { incRound.activeId = null; pickIncubationTarget(); }
+  }
+}
+
+function onEggFailure() {
+  cleanupIncubation();
+  typing.stop();
+  if (confirm("Your egg got too cold! Try again?")) {
+    gameState.hp = gameState.maxHp;
+    startIncubation();
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   HATCHING SEQUENCE
+   ────────────────────────────────────────────────────────────────────────── */
+function triggerHatch() {
+  cleanupIncubation();
+  typing.stop();
+  const dino = getDino();
+  document.getElementById("hatch-egg-shape").style.setProperty("--egg-color", dino.eggColor);
+  const baby = document.getElementById("hatch-baby");
+  const msg = document.getElementById("hatch-message");
+  const stats = document.getElementById("hatch-stats");
+  const cont = document.getElementById("hatch-continue");
+  baby.textContent = dino.evolutions[1].emoji;
+  baby.classList.remove("show");
+  msg.textContent = "";
+  msg.style.opacity = "0";
+  stats.classList.remove("show");
+  cont.classList.remove("show");
+  showScreen("screen-hatch");
+
+  const eggEl = document.getElementById("hatch-egg");
+  eggEl.classList.add("shaking");
+
+  setTimeout(() => {
+    eggEl.style.opacity = "0";
+    const flash = document.getElementById("flash-overlay");
+    flash.classList.add("flash");
+    setTimeout(() => flash.classList.remove("flash"), 600);
+    playHatch();
+  }, 1800);
+
+  setTimeout(() => {
+    baby.classList.add("show");
+    const r = baby.getBoundingClientRect();
+    confettiBurst(r.left + r.width/2, r.top + r.height/2, 60);
+  }, 2100);
+
+  setTimeout(() => {
+    msg.textContent = "Your " + dino.fullName + " has hatched! 🎉";
+    msg.style.opacity = "1";
+  }, 2900);
+
+  setTimeout(() => {
+    stats.innerHTML = `
+      <h3 style="text-align:center;margin-bottom:10px;">${dino.name} the ${dino.fullName}</h3>
+      <div style="text-align:center;color:var(--color-text-dim);margin-bottom:10px;">${dino.description}</div>
+      ${renderStatBar("Power",   dino.stats.power)}
+      ${renderStatBar("Speed",   dino.stats.speed)}
+      ${renderStatBar("Defense", dino.stats.defense)}
+      ${renderStatBar("HP",      dino.stats.hp)}
+    `;
+    stats.classList.add("show");
+  }, 3800);
+
+  setTimeout(() => {
+    cont.classList.add("show");
+  }, 5300);
+
+  gameState.milestones.hatched = true;
+  if (gameState.level < 10) gameState.level = 10;
+  if (!gameState.milestones.completedLevels.includes(10)) gameState.milestones.completedLevels.push(10);
+  gameState.phase = "feeding";
+  gameState.xp = 0;
+  saveGame();
+
+  cont.onclick = () => {
+    eggEl.style.opacity = "1";
+    eggEl.classList.remove("shaking");
+    startFeeding();
+  };
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   FEEDING (Levels 10-19)
+   ────────────────────────────────────────────────────────────────────────── */
+let feedRound = {
+  foods: [],
+  spawnTimer: null,
+  driftTimer: null,
+  activeId: null
+};
+
+function startFeeding() {
+  showScreen("screen-feeding");
+  buildKeyboard("kb-feeding");
+  resetRound();
+  cleanupFeed();
+  gameState.hunger = 0;
+  updateHud();
+  typing.start();
+  feedRound.spawnTimer = setInterval(spawnFood, 2800);
+  feedRound.driftTimer = setInterval(driftFoods, 50);
+  setTimeout(spawnFood, 400);
+}
+
+function cleanupFeed() {
+  if (feedRound.spawnTimer) clearInterval(feedRound.spawnTimer);
+  if (feedRound.driftTimer) clearInterval(feedRound.driftTimer);
+  feedRound.spawnTimer = null;
+  feedRound.driftTimer = null;
+  feedRound.foods = [];
+  feedRound.activeId = null;
+  document.querySelectorAll("#feed-field .food-item").forEach(el => el.remove());
+}
+
+function spawnFood() {
+  if (activeScreen !== "screen-feeding") return;
+  if (feedRound.foods.length >= 3) return;
+  const dino = getDino();
+  const foodType = pick(dino.eats);
+  let word = pick(dino.eatWords[foodType]);
+  // word length tier
+  if (gameState.level >= 13 && gameState.level <= 15) {
+    const tier = dino.eatWords[foodType].filter(w => w.length >= 4 && w.length <= 5);
+    if (tier.length) word = pick(tier);
+  } else if (gameState.level >= 16) {
+    const tier = dino.eatWords[foodType].filter(w => w.length >= 5);
+    if (tier.length) word = pick(tier);
+  }
+  const emoji = dino.foodEmoji[foodType] || "🍃";
+  const id = "f" + Date.now() + Math.floor(Math.random()*1000);
+  const field = document.getElementById("feed-field");
+  const fieldRect = field.getBoundingClientRect();
+  const fromLeft = Math.random() < 0.5;
+  const startX = fromLeft ? -100 : fieldRect.width + 20;
+  const startY = 40 + Math.random() * (fieldRect.height * 0.55);
+
+  const el = document.createElement("div");
+  el.className = "food-item";
+  el.dataset.id = id;
+  el.style.left = startX + "px";
+  el.style.top = startY + "px";
+  el.innerHTML = `<div class="word-bubble"></div><div class="creature">${emoji}</div>`;
+  field.appendChild(el);
+
+  const food = {
+    id, el, word, typedIndex: 0, errors: 0, startTime: null,
+    x: startX, y: startY,
+    targetX: fieldRect.width / 2 - 30,
+    targetY: fieldRect.height - 140,
+    speed: 0.4 + Math.random() * 0.3 + Math.min(0.6, gameState.level * 0.02)
+  };
+  feedRound.foods.push(food);
+  if (!feedRound.activeId) setActiveFood(id);
+  renderFoodWords();
+}
+
+function driftFoods() {
+  const field = document.getElementById("feed-field");
+  if (!field) return;
+  const fieldRect = field.getBoundingClientRect();
+  for (const f of [...feedRound.foods]) {
+    const dx = f.targetX - f.x;
+    const dy = f.targetY - f.y;
+    const d = Math.sqrt(dx*dx + dy*dy);
+    if (d < 30) { foodReachedDino(f); continue; }
+    const step = f.speed;
+    f.x += (dx / d) * step;
+    f.y += (dy / d) * step;
+    f.el.style.left = f.x + "px";
+    f.el.style.top = f.y + "px";
+  }
+}
+
+function setActiveFood(id) {
+  feedRound.activeId = id;
+  const f = feedRound.foods.find(x => x.id === id);
+  if (!f) return;
+  typing.setTarget(f.word);
+  typing.typedIndex = f.typedIndex;
+  typing.errors = f.errors;
+  typing.startTime = f.startTime;
+  typing.onCorrect = (ch) => {
+    f.typedIndex = typing.typedIndex;
+    f.startTime = typing.startTime;
+    renderFoodWords();
+  };
+  typing.onWrong = () => {
+    f.errors = typing.errors;
+    const el = f.el.querySelector(".word-bubble");
+    el.classList.add("wrong-flash");
+    setTimeout(() => el.classList.remove("wrong-flash"), 200);
+  };
+  typing.onComplete = (elapsedMs, totalChars, errors) => onFoodEaten(f, elapsedMs, totalChars, errors);
+  renderFoodWords();
+}
+
+function renderFoodWords() {
+  for (const f of feedRound.foods) {
+    const bubble = f.el.querySelector(".word-bubble");
+    const typed = f.word.slice(0, f.typedIndex);
+    const rest = f.word.slice(f.typedIndex);
+    bubble.innerHTML = `<span class="typed">${typed}</span><span>${rest}</span>`;
+    f.el.classList.toggle("active", f.id === feedRound.activeId);
+  }
+}
+
+function onFoodEaten(f, elapsedMs, totalChars, errors) {
+  const dinoEl = document.getElementById("feed-dino");
+  dinoEl.classList.remove("eating");
+  void dinoEl.offsetWidth;
+  dinoEl.classList.add("eating");
+  playNom();
+  f.el.remove();
+  feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
+  const minutes = Math.max(0.0001, elapsedMs / 60000);
+  const gwam = Math.round((totalChars / 5) / minutes);
+  const accuracy = Math.round((totalChars / (totalChars + errors)) * 100);
+  gameState.session.streak = errors === 0 ? gameState.session.streak + 1 : 0;
+  gameState.session.gwam = gwam;
+  gameState.session.accuracy = accuracy;
+  gameState.stats.totalWordsTyped += 1;
+  if (gwam > gameState.stats.bestGwam) gameState.stats.bestGwam = gwam;
+  gameState.stats.averageAccuracy = Math.round((gameState.stats.averageAccuracy * 0.9) + (accuracy * 0.1));
+  trackWord(gwam, accuracy);
+  const xp = calculateXP(gwam, accuracy, totalChars, gameState.session.streak);
+  awardXP(xp, dinoEl);
+  gameState.hunger = Math.min(100, gameState.hunger + 18);
+  if (gameState.hunger >= 100) {
+    gameState.hunger = 0;
+    gameState.feedRounds = (gameState.feedRounds || 0) + 1;
+    awardXP(30, document.getElementById("feed-hunger-text"));
+    updateHud();
+    cleanupFeed();
+    showRoundSummary("feeding");
+    return;
+  }
+  updateHud();
+  if (feedRound.foods.length > 0) setActiveFood(feedRound.foods[0].id);
+  else { feedRound.activeId = null; typing.onComplete = null; typing.setTarget(""); }
+}
+
+function foodReachedDino(f) {
+  f.el.remove();
+  feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
+  gameState.hunger = Math.max(0, gameState.hunger - 8);
+  updateHud();
+  if (feedRound.activeId === f.id) {
+    if (feedRound.foods.length > 0) setActiveFood(feedRound.foods[0].id);
+    else { feedRound.activeId = null; typing.setTarget(""); }
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   MILESTONE CHALLENGES
+   ────────────────────────────────────────────────────────────────────────── */
+let milestone = {
+  level: null,
+  target: "",
+  typedIndex: 0,
+  errors: 0,
+  startTime: null,
+  timer: null,
+  challengeType: null,
+  goal: null,
+  reward: null,
+  resolved: false
+};
+
+function triggerMilestone(level) {
+  const reward = GAME_DATA.milestoneRewards[level];
+  if (!reward) return;
+  milestone.level = level;
+  milestone.reward = reward;
+  milestone.resolved = false;
+  // determine target text
+  const dino = getDino();
+  let target = "";
+  let rewardText = "";
+  switch (level) {
+    case 5:
+      target = generateHomerowSprint(60);
+      rewardText = "Complete a homerow sprint to earn a Cozy Nest! 🪺";
+      break;
+    case 10:
+      target = dino.facts[0];
+      rewardText = "Type this fact to hatch your egg!";
+      break;
+    case 15:
+      target = dino.facts[0] + " " + dino.facts[1];
+      rewardText = "Type this paragraph to earn your first weapon! 🗡️";
+      break;
+    case 20:
+      target = dino.facts[2] + " " + dino.facts[3];
+      rewardText = "Hit 85%+ accuracy to earn your first armor! 🛡️";
+      break;
+    case 25:
+      target = dino.facts[0] + " " + dino.facts[1] + " " + dino.facts[2];
+      rewardText = "Type three facts to unlock your accessory slot! 💍";
+      break;
+    case 30:
+      target = dino.facts[4] + " " + dino.facts[5];
+      rewardText = "Hit 20+ GWAM to evolve to Juvenile form! ⚡";
+      break;
+    case 40:
+      target = dino.facts.slice(0, 6).join(" ");
+      rewardText = "Type 50+ words at 30+ GWAM to grow stronger! 💪";
+      break;
+    case 50:
+      target = dino.facts.join(" ");
+      rewardText = "Hit 90%+ accuracy for the FINAL EVOLUTION! 👑";
+      break;
+    default:
+      target = dino.facts[0];
+      rewardText = "Complete the challenge!";
+  }
+  milestone.target = target;
+  milestone.challengeType = level;
+  document.getElementById("milestone-reward-teaser").textContent = rewardText;
+  document.getElementById("milestone-retry").classList.add("hidden");
+  document.getElementById("milestone-skip").classList.remove("hidden");
+  startMilestoneTyping();
+  showScreen("screen-milestone");
+}
+
+function generateHomerowSprint(n) {
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    s += HOMEROW[Math.floor(Math.random() * HOMEROW.length)];
+    if ((i + 1) % 4 === 0 && i !== n - 1) s += " ";
+  }
+  return s;
+}
+
+function startMilestoneTyping() {
+  milestone.typedIndex = 0;
+  milestone.errors = 0;
+  milestone.startTime = null;
+  renderMilestone();
+  typing.setTarget(milestone.target);
+  typing.typedIndex = 0;
+  typing.errors = 0;
+  typing.startTime = null;
+  typing.onCorrect = () => { milestone.typedIndex = typing.typedIndex; renderMilestone(); };
+  typing.onWrong = () => {
+    milestone.errors = typing.errors;
+    const ta = document.getElementById("milestone-typing-area");
+    ta.classList.add("wrong-flash");
+    setTimeout(() => ta.classList.remove("wrong-flash"), 200);
+    renderMilestone();
+  };
+  typing.onComplete = (elapsedMs, totalChars, errors) => finishMilestone(elapsedMs, totalChars, errors);
+  typing.start();
+  // start stats timer
+  if (milestone.timer) clearInterval(milestone.timer);
+  milestone.timer = setInterval(updateMilestoneStats, 250);
+}
+
+function renderMilestone() {
+  const ta = document.getElementById("milestone-typing-area");
+  const t = milestone.target;
+  let html = "";
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    const safe = ch === " " ? "&nbsp;" : ch.replace(/</g,"&lt;");
+    if (i < milestone.typedIndex) html += `<span class="char-correct">${safe}</span>`;
+    else if (i === milestone.typedIndex) html += `<span class="char-cursor">${safe}</span>`;
+    else html += `<span class="char-pending">${safe}</span>`;
+  }
+  ta.innerHTML = html;
+  updateMilestoneStats();
+}
+function updateMilestoneStats() {
+  let elapsed = 0;
+  if (milestone.startTime) elapsed = (performance.now() - milestone.startTime) / 1000;
+  document.getElementById("milestone-time").textContent = elapsed.toFixed(1) + "s";
+  const minutes = Math.max(0.0001, elapsed / 60);
+  const chars = milestone.typedIndex;
+  const gwam = elapsed > 0 ? Math.round((chars / 5) / minutes) : 0;
+  document.getElementById("milestone-gwam").textContent = gwam;
+  const acc = (chars + milestone.errors) > 0
+    ? Math.round((chars / (chars + milestone.errors)) * 100)
+    : 100;
+  document.getElementById("milestone-acc").textContent = acc + "%";
+}
+
+function finishMilestone(elapsedMs, totalChars, errors) {
+  if (milestone.timer) { clearInterval(milestone.timer); milestone.timer = null; }
+  typing.stop();
+  const minutes = Math.max(0.0001, elapsedMs / 60000);
+  const gwam = Math.round((totalChars / 5) / minutes);
+  const accuracy = Math.round((totalChars / (totalChars + errors)) * 100);
+  const level = milestone.challengeType;
+  let success = true;
+  let failMsg = "";
+  switch (level) {
+    case 5:  success = accuracy >= 80; failMsg = "Try again — keep your fingers on the homerow!"; break;
+    case 10: success = errors === 0;   failMsg = "So close! You need a perfect type to hatch."; break;
+    case 15: success = errors === 0;   failMsg = "Type the whole paragraph without mistakes!"; break;
+    case 20: success = accuracy >= 85; failMsg = "Aim for 85% accuracy or better!"; break;
+    case 25: success = errors <= 3 && accuracy >= 80; failMsg = "Almost! Try for fewer mistakes."; break;
+    case 30: success = gwam >= 20;     failMsg = "Speed up! You need 20+ GWAM."; break;
+    case 40: success = gwam >= 30;     failMsg = "Even faster! Aim for 30+ GWAM."; break;
+    case 50: success = accuracy >= 90; failMsg = "Almost perfect! 90%+ accuracy needed."; break;
+    default: success = errors === 0;
+  }
+  if (success) handleMilestoneSuccess();
+  else handleMilestoneFail(failMsg);
+}
+
+function handleMilestoneSuccess() {
+  milestone.resolved = true;
+  const level = milestone.challengeType;
+  const reward = milestone.reward;
+  if (!gameState.milestones.completedLevels.includes(level)) {
+    gameState.milestones.completedLevels.push(level);
+  }
+  let rewardText = "🎉 Challenge Complete!";
+  const dino = getDino();
+  if (reward.type === "weapon") {
+    const w = dino.equipment.weapons[0];
+    if (!gameState.unlockedEquipment.includes(w)) gameState.unlockedEquipment.push(w);
+    if (!gameState.equipment.weapon) gameState.equipment.weapon = w;
+    gameState.milestones.firstWeapon = true;
+    rewardText = "🗡️ Weapon unlocked: " + w + "!";
+  } else if (reward.type === "armor") {
+    const a = dino.equipment.armor[0];
+    if (!gameState.unlockedEquipment.includes(a)) gameState.unlockedEquipment.push(a);
+    if (!gameState.equipment.armor) gameState.equipment.armor = a;
+    gameState.milestones.firstArmor = true;
+    rewardText = "🛡️ Armor unlocked: " + a + "!";
+  } else if (reward.type === "accessory") {
+    const ax = dino.equipment.accessories[0];
+    if (!gameState.unlockedEquipment.includes(ax)) gameState.unlockedEquipment.push(ax);
+    if (!gameState.equipment.accessory) gameState.equipment.accessory = ax;
+    rewardText = "💍 Accessory unlocked: " + ax + "!";
+  } else if (reward.type === "evolution") {
+    const curEvo = getCurrentEvolution(dino);
+    rewardText = "✨ Power surge for " + curEvo.name + " " + curEvo.emoji + "!";
+    if (reward.index === 3) gameState.milestones.finalEvolution = true;
+    if (reward.index === 2) gameState.milestones.firstEvolution = true;
+    // unlock weapons/armor tiers
+    if (reward.index >= 2) {
+      const w2 = dino.equipment.weapons[1];
+      const a2 = dino.equipment.armor[1];
+      if (w2 && !gameState.unlockedEquipment.includes(w2)) gameState.unlockedEquipment.push(w2);
+      if (a2 && !gameState.unlockedEquipment.includes(a2)) gameState.unlockedEquipment.push(a2);
+    }
+    if (reward.index === 3) {
+      const w3 = dino.equipment.weapons[2];
+      const a3 = dino.equipment.armor[2];
+      const ax2 = dino.equipment.accessories[2];
+      [w3, a3, ax2].forEach(x => { if (x && !gameState.unlockedEquipment.includes(x)) gameState.unlockedEquipment.push(x); });
+    }
+  } else if (reward.type === "decoration") {
+    rewardText = "🪺 " + reward.name + " added to your nest!";
+  } else if (reward.type === "evolution_chunk") {
+    const w3 = dino.equipment.weapons[2];
+    if (w3 && !gameState.unlockedEquipment.includes(w3)) gameState.unlockedEquipment.push(w3);
+    rewardText = "💪 " + reward.name + " — top weapon unlocked!";
+  }
+  toast(rewardText, 3500);
+  playLevelUp();
+  saveGame();
+  setTimeout(() => {
+    if (level === 10 && !gameState.milestones.hatched) triggerHatch();
+    else continueAfterRound();
+  }, 1400);
+}
+
+function handleMilestoneFail(msg) {
+  document.getElementById("milestone-reward-teaser").textContent = msg + " You can keep trying — no penalty!";
+  document.getElementById("milestone-retry").classList.remove("hidden");
+  typing.stop();
+}
+
+document.getElementById("milestone-retry").addEventListener("click", () => {
+  document.getElementById("milestone-retry").classList.add("hidden");
+  document.getElementById("milestone-reward-teaser").textContent = "Try again — you've got this!";
+  startMilestoneTyping();
+});
+document.getElementById("milestone-skip").addEventListener("click", () => {
+  typing.stop();
+  if (milestone.timer) clearInterval(milestone.timer);
+  // Mark as completed (no reward) so it doesn't auto-trigger again
+  const level = milestone.challengeType;
+  if (level && !gameState.milestones.completedLevels.includes(level)) {
+    gameState.milestones.completedLevels.push(level);
+    saveGame();
+  }
+  continueAfterRound();
+});
+
+/* ────────────────────────────────────────────────────────────────────────────
+   STATS PANEL
+   ────────────────────────────────────────────────────────────────────────── */
+function openStats() {
+  renderStatsPanel();
+  document.getElementById("screen-stats").classList.add("active");
+}
+function closeStats() {
+  document.getElementById("screen-stats").classList.remove("active");
+}
+
+function renderStatsPanel() {
+  if (!gameState.selectedDino) return;
+  const dino = getDino();
+  const evo = getCurrentEvolution(dino);
+  const nameDisplay = gameState.milestones.hatched ? dino.name + " the " + dino.fullName : "Mystery Egg";
+
+  document.getElementById("stats-tab-dino").innerHTML = `
+    <div class="stat-block" style="text-align:center;">
+      <div style="font-size:120px;line-height:1;">${evo.emoji}</div>
+      <h3 style="margin-top:10px;">${nameDisplay}</h3>
+      <div style="color:var(--color-text-dim);">${dino.typeIcon} ${dino.type} · ${evo.name}</div>
+      <div style="margin-top:10px;color:var(--color-text-dim);font-style:italic;">${gameState.milestones.hatched ? dino.description : "What could be inside?"}</div>
+    </div>
+  `;
+
+  const wxp = getEquippedWeaponXPBonus();
+  const axp = getEquippedAccessoryXPBonus();
+  const arm = getEquippedArmorReduction();
+  document.getElementById("stats-tab-stats").innerHTML = `
+    <div class="stat-block">
+      <h3>Base Stats</h3>
+      ${renderStatBar("Power",   dino.stats.power)}
+      ${renderStatBar("Speed",   dino.stats.speed)}
+      ${renderStatBar("Defense", dino.stats.defense)}
+      ${renderStatBar("HP",      dino.stats.hp)}
+    </div>
+    <div class="stat-block">
+      <h3>Equipment Bonuses</h3>
+      <div class="record-row"><span>Weapon XP Bonus</span><span class="val">+${Math.round(wxp*100)}%</span></div>
+      <div class="record-row"><span>Accessory XP Bonus</span><span class="val">+${Math.round(axp*100)}%</span></div>
+      <div class="record-row"><span>Damage Reduction</span><span class="val">${Math.round(arm*100)}%</span></div>
+    </div>
+  `;
+
+  document.getElementById("stats-tab-records").innerHTML = `
+    <div class="stat-block">
+      <h3>Your Records</h3>
+      <div class="record-row"><span>Best GWAM</span><span class="val">${gameState.stats.bestGwam}</span></div>
+      <div class="record-row"><span>Average Accuracy</span><span class="val">${gameState.stats.averageAccuracy}%</span></div>
+      <div class="record-row"><span>Total Words Typed</span><span class="val">${gameState.stats.totalWordsTyped}</span></div>
+      <div class="record-row"><span>Total XP Earned</span><span class="val">${gameState.stats.totalXPEarned}</span></div>
+      <div class="record-row"><span>Current Streak</span><span class="val">${gameState.session.streak}</span></div>
+    </div>
+  `;
+
+  const ms = gameState.milestones;
+  const completed = ms.completedLevels || [];
+  const items = [
+    { key: 5,  label: "Lv 5 — Homerow Sprint" },
+    { key: 10, label: "Lv 10 — Hatch!" },
+    { key: 15, label: "Lv 15 — First Weapon" },
+    { key: 20, label: "Lv 20 — First Armor" },
+    { key: 25, label: "Lv 25 — Accessory Unlock" },
+    { key: 30, label: "Lv 30 — Juvenile Evolution" },
+    { key: 40, label: "Lv 40 — Power Up" },
+    { key: 50, label: "Lv 50 — Final Form" }
+  ];
+  const xpNeed = GAME_DATA.xpToLevel(gameState.level);
+  const xpPct = Math.floor((gameState.xp / xpNeed) * 100);
+  document.getElementById("stats-tab-progress").innerHTML = `
+    <div class="stat-block">
+      <h3>Level ${gameState.level} (${xpPct}% to next)</h3>
+      <div class="bar xp" style="width:100%;height:18px;"><div class="fill" style="width:${xpPct}%"></div></div>
+    </div>
+    <div class="stat-block">
+      <h3>Milestones</h3>
+      <ul class="milestone-list">
+        ${items.map(i => `<li class="${completed.includes(i.key) ? 'done' : 'pending'}">${i.label}</li>`).join("")}
+      </ul>
+    </div>
+  `;
+}
+
+document.getElementById("stats-close").addEventListener("click", closeStats);
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelector('.tab-content[data-tab="' + btn.dataset.tab + '"]').classList.add("active");
+  });
+});
+
+/* ────────────────────────────────────────────────────────────────────────────
+   EQUIPMENT PANEL
+   ────────────────────────────────────────────────────────────────────────── */
+function openEquip() {
+  renderEquipPanel();
+  document.getElementById("screen-equipment").classList.add("active");
+}
+function closeEquip() {
+  document.getElementById("screen-equipment").classList.remove("active");
+}
+document.getElementById("equip-close").addEventListener("click", closeEquip);
+
+function renderEquipPanel() {
+  if (!gameState.selectedDino) return;
+  const dino = getDino();
+  const eq = gameState.equipment;
+  const unlocked = gameState.unlockedEquipment;
+  const body = document.getElementById("equip-body");
+
+  function section(title, items, slotKey, unlockLevels) {
+    const equipped = eq[slotKey];
+    const slot = `
+      <div class="equip-slot ${equipped ? 'filled' : ''}">
+        <div class="equipped-name">${equipped || '<span class="empty">Empty Slot</span>'}</div>
+        ${equipped ? `<button class="btn secondary" style="font-size:13px;padding:6px 12px;" data-unequip="${slotKey}">Unequip</button>` : ''}
+      </div>
+    `;
+    const cards = items.map((it, i) => {
+      const isUnlocked = unlocked.includes(it);
+      const isEquipped = equipped === it;
+      const bonusObj = GAME_DATA.equipmentBonuses[it] || {};
+      const bonusStr = describeBonus(bonusObj);
+      const unlockLvl = unlockLevels[i] || "?";
+      if (!isUnlocked) {
+        return `<div class="equip-card locked">
+          <div class="name">🔒 ${it}</div>
+          <div class="bonus">Earn at Lv ${unlockLvl} milestone</div>
+        </div>`;
+      }
+      return `<div class="equip-card ${isEquipped ? 'equipped' : ''}" data-equip="${slotKey}" data-name="${it}">
+        <div class="name">${it}</div>
+        <div class="bonus">${bonusStr}</div>
+      </div>`;
+    }).join("");
+    return `<div class="equip-section">
+      <h3>${title}</h3>
+      ${slot}
+      <div class="equip-cards">${cards}</div>
+    </div>`;
+  }
+
+  body.innerHTML =
+    section("🗡️ Weapon",     dino.equipment.weapons,     "weapon",    [15, 30, 50]) +
+    section("🛡️ Armor",      dino.equipment.armor,       "armor",     [20, 30, 50]) +
+    section("💍 Accessory", dino.equipment.accessories, "accessory", [25, 30, 50]);
+
+  body.querySelectorAll("[data-equip]").forEach(c => {
+    c.addEventListener("click", () => {
+      const slot = c.dataset.equip;
+      const name = c.dataset.name;
+      gameState.equipment[slot] = name;
+      saveGame();
+      renderEquipPanel();
+      toast("Equipped: " + name);
+    });
+  });
+  body.querySelectorAll("[data-unequip]").forEach(b => {
+    b.addEventListener("click", () => {
+      gameState.equipment[b.dataset.unequip] = null;
+      saveGame();
+      renderEquipPanel();
+    });
+  });
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   ROADMAP / ADVENTURE PATH
+   ────────────────────────────────────────────────────────────────────────── */
+function openRoadmap() {
+  renderRoadmap();
+  document.getElementById("screen-roadmap").classList.add("active");
+}
+function closeRoadmap() { document.getElementById("screen-roadmap").classList.remove("active"); }
+
+function renderRoadmap() {
+  if (!gameState.selectedDino) return;
+  const dino = getDino();
+  const lvl = gameState.level;
+  const tree = dino.evolutionTree;
+  const chosenJuv = gameState.evolutionPath ? gameState.evolutionPath.juvenile : null;
+  const chosenApex = gameState.evolutionPath ? gameState.evolutionPath.apex : null;
+
+  const nodeClass = (forLevel) => {
+    if (lvl >= forLevel) return "unlocked";
+    if (forLevel - lvl <= 3) return "current";
+    return "locked";
+  };
+  const lvlBadge = (n) => `<span class="lvl-badge">LV ${n}</span>`;
+
+  // Build timeline nodes
+  const nodes = [];
+
+  // Egg phase
+  nodes.push(`
+    <div class="timeline-node ${lvl < 10 ? 'current' : 'unlocked'}">
+      <div class="node-head">${lvlBadge("1-9")} <span class="node-emoji">🥚</span> Egg — Hatching Journey</div>
+      <div class="node-desc">Each level adds a new crack to the egg. Type words to warm and protect it from predators.</div>
+    </div>
+  `);
+
+  // Hatching at level 10
+  nodes.push(`
+    <div class="timeline-node ${gameState.milestones.hatched ? 'unlocked' : (lvl >= 9 ? 'current' : 'locked')}">
+      <div class="node-head">${lvlBadge(10)} <span class="node-emoji">✨</span> Hatch! → ${escapeHTML(tree.baby.name)} ${tree.baby.emoji}</div>
+      <div class="node-desc">${escapeHTML(tree.baby.description)}</div>
+    </div>
+  `);
+
+  // Equipment milestones
+  nodes.push(`
+    <div class="timeline-node ${nodeClass(15)}">
+      <div class="node-head">${lvlBadge(15)} <span class="node-emoji">🗡️</span> First Weapon Unlock</div>
+      <div class="node-desc">Type a dino-fact paragraph perfectly to earn:</div>
+      <div class="node-sub">
+        ${dino.equipment.weapons.map((w,i) => `<div class="node-chip ${gameState.unlockedEquipment.includes(w) ? 'chosen' : 'locked'}">${w}</div>`).join("")}
+      </div>
+    </div>
+  `);
+
+  nodes.push(`
+    <div class="timeline-node ${nodeClass(20)}">
+      <div class="node-head">${lvlBadge(20)} <span class="node-emoji">🛡️</span> First Armor + Equipment Slot</div>
+      <div class="node-desc">Reach 85%+ accuracy to earn:</div>
+      <div class="node-sub">
+        ${dino.equipment.armor.map(a => `<div class="node-chip ${gameState.unlockedEquipment.includes(a) ? 'chosen' : 'locked'}">${a}</div>`).join("")}
+      </div>
+    </div>
+  `);
+
+  nodes.push(`
+    <div class="timeline-node ${nodeClass(25)}">
+      <div class="node-head">${lvlBadge(25)} <span class="node-emoji">💍</span> Accessory Slot</div>
+      <div class="node-desc">Type three dino facts back to back:</div>
+      <div class="node-sub">
+        ${dino.equipment.accessories.map(a => `<div class="node-chip ${gameState.unlockedEquipment.includes(a) ? 'chosen' : 'locked'}">${a}</div>`).join("")}
+      </div>
+    </div>
+  `);
+
+  // Level 30 — juvenile choice
+  nodes.push(`
+    <div class="timeline-node ${nodeClass(30)}">
+      <div class="node-head">${lvlBadge(30)} <span class="node-emoji">⚡</span> Juvenile Evolution — Choose Your Path!</div>
+      <div class="node-desc">At Level 30 your dino chooses one of three forms. Each path leads to a different apex form at Level 50.</div>
+      <div class="evo-branch">
+        ${tree.juvenile.map(j => `
+          <div class="evo-branch-card ${chosenJuv === j.id ? 'chosen' : ''}">
+            <div class="evo-emoji">${j.emoji}</div>
+            <div class="evo-name">${escapeHTML(j.name)}</div>
+            <div class="evo-desc">${escapeHTML(j.description)}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `);
+
+  // Level 50 — apex
+  nodes.push(`
+    <div class="timeline-node ${nodeClass(50)}">
+      <div class="node-head">${lvlBadge(50)} <span class="node-emoji">👑</span> Final Evolution — Apex Form</div>
+      <div class="node-desc">Your apex form depends on which juvenile path you chose at Level 30.</div>
+      <div class="evo-branch">
+        ${tree.juvenile.map(j => {
+          const apex = tree.apex[j.id];
+          if (!apex) return "";
+          const isChosen = chosenApex === apex.id;
+          const isDimmed = chosenJuv && chosenJuv !== j.id;
+          return `<div class="evo-branch-card ${isChosen ? 'chosen' : ''}" style="${isDimmed ? 'opacity:0.4;' : ''}">
+            <div class="evo-emoji">${apex.emoji}</div>
+            <div class="evo-name">${escapeHTML(apex.name)}</div>
+            <div class="evo-desc">${escapeHTML(apex.description)}</div>
+            <div style="font-size:10px;color:var(--color-text-dim);margin-top:4px;">via ${escapeHTML(j.name)}</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+  `);
+
+  // Conquests
+  const conquestsHtml = `
+    <div class="roadmap-section">
+      <h3>🗺️ Conquests (Lv 50+)</h3>
+      <div style="font-size:13px;color:var(--color-text-dim);margin-bottom:8px;">
+        Once fully evolved, your dino sets out to conquer distant lands!
+      </div>
+      <div class="conquest-grid">
+        ${GAME_DATA.conquests.map(c => {
+          const unlocked = lvl >= c.unlockLevel;
+          const conquered = gameState.conqueredRegions && gameState.conqueredRegions.includes(c.id);
+          return `<div class="conquest-card ${unlocked ? (conquered ? 'unlocked' : '') : 'locked'}">
+            <div class="c-emoji">${c.emoji}</div>
+            <div class="c-name">${conquered ? '✅ ' : ''}${escapeHTML(c.name)}</div>
+            <div class="c-meta">${unlocked ? (conquered ? 'Conquered!' : 'Available') : 'Unlocks at Lv ' + c.unlockLevel}</div>
+            <div style="font-size:11px;color:var(--color-text-dim);margin-top:4px;">${escapeHTML(c.description)}</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("roadmap-body").innerHTML = `
+    <div class="roadmap-section">
+      <div style="text-align:center;font-size:13px;color:var(--color-text-dim);margin-bottom:10px;">
+        You are at <span style="color:var(--color-xp);font-weight:700;">Level ${lvl}</span>.
+        Future stages are shown grayed out — earn them by typing!
+      </div>
+      <div class="timeline">${nodes.join("")}</div>
+    </div>
+    ${conquestsHtml}
+  `;
+}
+
+document.getElementById("roadmap-close").addEventListener("click", closeRoadmap);
+
+/* ────────────────────────────────────────────────────────────────────────────
+   EVOLUTION CHOICE (Level 30)
+   ────────────────────────────────────────────────────────────────────────── */
+function maybeOfferEvolutionChoice() {
+  if (gameState.level < 30) return false;
+  if (gameState.evolutionPath && gameState.evolutionPath.juvenile) return false;
+  showEvolutionChoice();
+  return true;
+}
+
+function showEvolutionChoice() {
+  const dino = getDino();
+  const tree = dino.evolutionTree;
+  document.getElementById("evolve-title").textContent = "✨ Choose Your Evolution!";
+  document.getElementById("evolve-sub").textContent = dino.name + " is ready to grow up. Pick a path — this stays for your whole adventure!";
+  const opts = document.getElementById("evolve-options");
+  opts.innerHTML = tree.juvenile.map(j => `
+    <div class="evolve-option" data-evo="${j.id}">
+      <div class="eo-emoji">${j.emoji}</div>
+      <div class="eo-name">${escapeHTML(j.name)}</div>
+      <div class="eo-desc">${escapeHTML(j.description)}</div>
+      <div class="eo-stats">
+        ${renderStatBar("Power",   Math.min(5, Math.round(j.stats.power / 2)))}
+        ${renderStatBar("Speed",   Math.min(5, Math.round(j.stats.speed / 2)))}
+        ${renderStatBar("Defense", Math.min(5, Math.round(j.stats.defense / 2)))}
+      </div>
+    </div>
+  `).join("");
+  opts.querySelectorAll("[data-evo]").forEach(el => {
+    el.addEventListener("click", () => {
+      const id = el.dataset.evo;
+      gameState.evolutionPath.juvenile = id;
+      // also pre-assign apex
+      const apex = tree.apex[id];
+      if (apex) gameState.evolutionPath.apex = apex.id;
+      // unlock the relevant juvenile equipment tier
+      const w2 = dino.equipment.weapons[1];
+      const a2 = dino.equipment.armor[1];
+      if (w2 && !gameState.unlockedEquipment.includes(w2)) gameState.unlockedEquipment.push(w2);
+      if (a2 && !gameState.unlockedEquipment.includes(a2)) gameState.unlockedEquipment.push(a2);
+      saveGame();
+      playLevelUp();
+      toast("You evolved into " + tree.juvenile.find(j=>j.id===id).name + "! ✨", 3500);
+      continueAfterRound();
+    });
+  });
+  showScreen("screen-evolve-choice");
+}
+
+function describeBonus(b) {
+  if (!b) return "";
+  if (b.xpMult)          return "+" + Math.round(b.xpMult * 100) + "% XP";
+  if (b.damageReduction) return "-" + Math.round(b.damageReduction * 100) + "% damage";
+  if (b.streakXPMult)    return "Streak XP boost";
+  if (b.predatorPause)   return "Pause predators";
+  if (b.accuracyForgiveness) return "+5% accuracy forgiveness";
+  if (b.gwamThresholdReduction) return "-5 GWAM threshold";
+  if (b.accuracyBonusThresholdReduction) return "-10% accuracy threshold";
+  return "Special";
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   BUTTON WIRING
+   ────────────────────────────────────────────────────────────────────────── */
+document.getElementById("btn-new-game").addEventListener("click", () => {
+  ensureAudio();
+  createNewProfile();
+  renderEggSelect();
+  showScreen("screen-egg-select");
+});
+document.getElementById("btn-continue").addEventListener("click", () => {
+  ensureAudio();
+  renderProfileSelect();
+  showScreen("screen-profile-select");
+});
+document.getElementById("profile-back").addEventListener("click", () => showScreen("screen-title"));
+document.getElementById("profile-new").addEventListener("click", () => {
+  ensureAudio();
+  createNewProfile();
+  renderEggSelect();
+  showScreen("screen-egg-select");
+});
+
+document.getElementById("inc-btn-stats").addEventListener("click", openStats);
+document.getElementById("feed-btn-stats").addEventListener("click", openStats);
+document.getElementById("inc-btn-equip").addEventListener("click", () => { if (gameState.level >= 20) openEquip(); });
+document.getElementById("feed-btn-equip").addEventListener("click", () => { if (gameState.level >= 20) openEquip(); });
+document.getElementById("inc-btn-map").addEventListener("click", openRoadmap);
+document.getElementById("feed-btn-map").addEventListener("click", openRoadmap);
+document.getElementById("inc-btn-title").addEventListener("click", goToTitle);
+document.getElementById("feed-btn-title").addEventListener("click", goToTitle);
+
+function goToTitle() {
+  saveGame();
+  typing.stop();
+  cleanupIncubation();
+  cleanupFeed();
+  document.getElementById("btn-continue").disabled = !hasAnyProfile();
+  showScreen("screen-title");
+}
+
+function resumeGame() {
+  if (!gameState.selectedDino) {
+    renderEggSelect();
+    showScreen("screen-egg-select");
+    return;
+  }
+  if (gameState.level >= 10 && gameState.milestones.hatched) {
+    startFeeding();
+  } else {
+    startIncubation();
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   PROFILE SELECT RENDERER
+   ────────────────────────────────────────────────────────────────────────── */
+function renderProfileSelect() {
+  const list = document.getElementById("profile-list");
+  const profiles = getProfiles();
+  const entries = Object.entries(profiles).sort((a,b) => (b[1].lastPlayed || 0) - (a[1].lastPlayed || 0));
+  if (entries.length === 0) {
+    list.innerHTML = `<div class="profile-card empty">No saves yet — click "+ New Save" below to begin!</div>`;
+    return;
+  }
+  list.innerHTML = entries.map(([id, p]) => {
+    const gs = p.gameState || {};
+    const dinoId = gs.selectedDino;
+    const dino = dinoId ? GAME_DATA.dinos[dinoId] : null;
+    let emoji = "🥚";
+    if (dino) {
+      let evo = dino.evolutions[0];
+      for (const e of dino.evolutions) if ((gs.level || 1) >= e.level) evo = e;
+      emoji = evo.emoji;
+    }
+    const lvl = gs.level || 1;
+    const dinoName = dino ? (gs.milestones && gs.milestones.hatched ? dino.name : "???") : "New egg";
+    const ago = formatTimeAgo(p.lastPlayed || Date.now());
+    return `<div class="profile-card" data-id="${id}">
+      <div class="p-emoji">${emoji}</div>
+      <div class="p-info">
+        <div class="p-name">${escapeHTML(p.name)}</div>
+        <div class="p-meta">${dinoName} · Lv ${lvl} · ${ago}</div>
+      </div>
+      <div class="p-actions">
+        <button class="p-icon-btn rename" data-rename="${id}" title="Rename">✏️</button>
+        <button class="p-icon-btn" data-delete="${id}" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }).join("");
+  // wire load / rename / delete
+  list.querySelectorAll(".profile-card[data-id]").forEach(card => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("[data-rename]") || e.target.closest("[data-delete]")) return;
+      const id = card.dataset.id;
+      if (loadProfile(id)) resumeGame();
+    });
+  });
+  list.querySelectorAll("[data-rename]").forEach(b => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const id = b.dataset.rename;
+      const current = (getProfiles()[id] || {}).name || "";
+      const name = prompt("Rename save:", current);
+      if (name && name.trim()) { renameProfile(id, name); renderProfileSelect(); }
+    });
+  });
+  list.querySelectorAll("[data-delete]").forEach(b => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const id = b.dataset.delete;
+      const name = (getProfiles()[id] || {}).name || "this save";
+      if (confirm("Delete \"" + name + "\"? This can't be undone!")) {
+        deleteProfile(id);
+        renderProfileSelect();
+      }
+    });
+  });
+}
+
+function formatTimeAgo(ts) {
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + "m ago";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + "h ago";
+  const d = Math.floor(h / 24);
+  return d + "d ago";
+}
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   INACTIVITY HINT
+   ────────────────────────────────────────────────────────────────────────── */
+document.addEventListener("typing-inactive", () => {
+  // pulse first letter of active word — find active bubble
+  const bubbles = document.querySelectorAll(".word-bubble.active span:nth-child(2)");
+  bubbles.forEach(b => {
+    b.style.animation = "pulse-active 0.6s ease-in-out 3";
+    setTimeout(() => { b.style.animation = ""; }, 1900);
+  });
+});
+
+/* ────────────────────────────────────────────────────────────────────────────
+   INIT
+   ────────────────────────────────────────────────────────────────────────── */
+function init() {
+  migrateLegacySave();
+  renderEggSelect();
+  document.getElementById("btn-continue").disabled = !hasAnyProfile();
+  document.getElementById("summary-continue").addEventListener("click", () => continueAfterRound());
+  showScreen("screen-title");
+}
+init();
+</script>
+</body>
+</html>
