@@ -3040,7 +3040,6 @@ let milestone = {
   target: "",
   typedIndex: 0,
   errors: 0,
-  startTime: null,
   timer: null,
   challengeType: null,
   goal: null,
@@ -3117,9 +3116,8 @@ function generateHomerowSprint(n) {
 function startMilestoneTyping() {
   milestone.typedIndex = 0;
   milestone.errors = 0;
-  milestone.startTime = null;
+  typing.setTarget(milestone.target); // also resets the clock
   renderMilestone();
-  typing.setTarget(milestone.target);
   typing.typedIndex = 0;
   typing.errors = 0;
   typing.startTime = null;
@@ -3156,11 +3154,12 @@ function renderMilestone() {
 }
 function updateMilestoneStats() {
   let elapsed = 0;
-  if (milestone.startTime) elapsed = (performance.now() - milestone.startTime) / 1000;
+  if (typing.startTime) elapsed = (performance.now() - typing.startTime) / 1000;
   document.getElementById("milestone-time").textContent = elapsed.toFixed(1) + "s";
   const minutes = Math.max(0.0001, elapsed / 60);
   const chars = milestone.typedIndex;
-  const gwam = elapsed > 0 ? Math.round((chars / 5) / minutes) : 0;
+  // wait 2 seconds so the first few keys don't show a wild number
+  const gwam = elapsed >= 2 ? Math.round((chars / 5) / minutes) : 0;
   document.getElementById("milestone-gwam").textContent = gwam;
   const acc = (chars + milestone.errors) > 0
     ? Math.round((chars / (chars + milestone.errors)) * 100)
@@ -3169,6 +3168,7 @@ function updateMilestoneStats() {
 }
 
 function finishMilestone(elapsedMs, totalChars, errors) {
+  updateMilestoneStats(); // leave the final numbers showing
   if (milestone.timer) { clearInterval(milestone.timer); milestone.timer = null; }
   typing.stop();
   const minutes = Math.max(0.0001, elapsedMs / 60000);
