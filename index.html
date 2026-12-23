@@ -1931,6 +1931,8 @@ function loadProfile(id) {
   if (!p || !p.gameState) return false;
   gameState = Object.assign(createInitialState(), p.gameState);
   if (!gameState.milestones.completedLevels) gameState.milestones.completedLevels = [];
+  // older versions recorded impossible speeds for one-letter words
+  if (gameState.stats.bestGwam > MAX_WORD_GWAM) gameState.stats.bestGwam = 0;
   setActiveProfileId(id);
   return true;
 }
@@ -2101,6 +2103,15 @@ function getEquippedArmorReduction() {
 /* ────────────────────────────────────────────────────────────────────────────
    XP / LEVEL
    ────────────────────────────────────────────────────────────────────────── */
+// Speed for one word. The clock starts on the first key, so only the letters after it are timed.
+// One or two letters are too quick to measure and count as 0 (no speed bonus, no record).
+const MAX_WORD_GWAM = 100;
+function wordGwam(chars, elapsedMs) {
+  if (chars < 3) return 0;
+  const minutes = Math.max(1, elapsedMs) / 60000;
+  return Math.min(MAX_WORD_GWAM, Math.round(((chars - 1) / 5) / minutes));
+}
+
 function calculateXP(gwam, accuracy, wordLength, streak) {
   const base = wordLength * 2;
   const gwamBonus = Math.floor(gwam / 10);
@@ -2221,7 +2232,7 @@ function showRoundSummary(phase) {
   document.getElementById("sum-level-before").textContent = round.startLevel;
   document.getElementById("sum-level-after").textContent = gameState.level;
   document.getElementById("sum-words").textContent = round.wordsTyped;
-  document.getElementById("sum-gwam").textContent = round.bestGwam;
+  document.getElementById("sum-gwam").textContent = round.bestGwam || "–";
   document.getElementById("sum-acc").textContent = acc;
   document.getElementById("sum-streak").textContent = gameState.session.streak;
   document.getElementById("sum-next-level").textContent = gameState.level + 1;
@@ -2720,8 +2731,7 @@ function onIncubationWordComplete(p, elapsedMs, totalChars, errors) {
   setTimeout(() => p.el.remove(), 700);
   incRound.predators = incRound.predators.filter(x => x.id !== p.id);
   // GWAM and XP
-  const minutes = Math.max(0.0001, elapsedMs / 60000);
-  const gwam = Math.round((totalChars / 5) / minutes);
+  const gwam = wordGwam(totalChars, elapsedMs);
   const accuracy = Math.round(((totalChars) / (totalChars + errors)) * 100);
   gameState.session.streak = errors === 0 ? gameState.session.streak + 1 : 0;
   gameState.session.gwam = gwam;
@@ -2985,8 +2995,7 @@ function onFoodEaten(f, elapsedMs, totalChars, errors) {
   playNom();
   f.el.remove();
   feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
-  const minutes = Math.max(0.0001, elapsedMs / 60000);
-  const gwam = Math.round((totalChars / 5) / minutes);
+  const gwam = wordGwam(totalChars, elapsedMs);
   const accuracy = Math.round((totalChars / (totalChars + errors)) * 100);
   gameState.session.streak = errors === 0 ? gameState.session.streak + 1 : 0;
   gameState.session.gwam = gwam;
@@ -3316,7 +3325,7 @@ function renderStatsPanel() {
   document.getElementById("stats-tab-records").innerHTML = `
     <div class="stat-block">
       <h3>Your Records</h3>
-      <div class="record-row"><span>Best GWAM</span><span class="val">${gameState.stats.bestGwam}</span></div>
+      <div class="record-row"><span>Best GWAM</span><span class="val">${gameState.stats.bestGwam || "–"}</span></div>
       <div class="record-row"><span>Average Accuracy</span><span class="val">${gameState.stats.averageAccuracy}%</span></div>
       <div class="record-row"><span>Total Words Typed</span><span class="val">${gameState.stats.totalWordsTyped}</span></div>
       <div class="record-row"><span>Total XP Earned</span><span class="val">${gameState.stats.totalXPEarned}</span></div>
