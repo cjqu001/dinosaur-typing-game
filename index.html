@@ -598,7 +598,174 @@ button.btn.success   { background: var(--color-success); }
 .predator .word-bubble .typed { color: var(--color-success); }
 .predator .word-bubble .wrong { color: var(--color-accent); background: rgba(232,72,85,0.18); border-radius: 4px; }
 .predator .creature { font-size: clamp(48px, 7vw, 80px); }
-.predator.fleeing { transition: right 0.6s ease-out, transform 0.6s ease-out; transform: scaleX(-1) rotate(15deg); }
+.predator .word-bubble { max-width: 420px; }
+.predator { animation: fade-in 0.4s ease-out; }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ───────── Attacking critters ─────────
+   .creature is the body as a whole (flinch, leap, run away); .critter inside it is the walk */
+.creature { position: relative; line-height: 1; }
+.creature.attacker { will-change: transform; }
+.critter { display: block; transform-origin: 50% 90%; will-change: transform; }
+.critter-lizard   { animation: walk-lizard 0.5s ease-in-out infinite; transform-origin: 50% 50%; }
+.critter-snake    { animation: walk-snake 0.9s ease-in-out infinite; }
+.critter-scorpion { animation: walk-scorpion 0.36s linear infinite; }
+.critter-trex     { animation: walk-trex 0.7s ease-in-out infinite; }
+.close .critter-lizard   { animation-duration: 0.28s; }
+.close .critter-snake    { animation-duration: 0.5s; }
+.close .critter-scorpion { animation-duration: 0.2s; }
+.close .critter-trex     { animation-duration: 0.42s; }
+/* they grow with the level (--size), and giants are bigger still */
+.predator .creature.attacker { font-size: calc(clamp(48px, 7vw, 76px) * var(--size, 1)); }
+.food-item.enemy .creature.attacker { font-size: calc(clamp(48px, 7vw, 76px) * var(--size, 1)); }
+.critter { position: relative; }
+.critter .pic { display: block; }
+/* glowing eyes, placed over the eyes in each picture */
+.critter .eyes { position: absolute; inset: 0; opacity: 0; filter: drop-shadow(0 0 0.05em #FF2A00) drop-shadow(0 0 0.1em #FF2A00); }
+.critter .eyes::before, .critter .eyes::after {
+  content: ""; position: absolute; width: 0.13em; height: 0.09em; margin: -0.045em 0 0 -0.065em;
+  background: radial-gradient(circle at 50% 60%, #FFF3A0 0 22%, #FF3B00 45%);
+  clip-path: polygon(0 0, 100% 45%, 100% 100%, 20% 100%); /* slanted: angry */
+  left: var(--ex1); top: var(--ey);
+}
+.critter .eyes::after { left: var(--ex2); clip-path: polygon(100% 0, 0 45%, 0 100%, 80% 100%); }
+.critter-lizard   { --ex1: 30%; --ex2: 42%; --ey: 20%; }
+.critter-snake    { --ex1: 73%; --ex2: 73%; --ey: 15%; }
+.critter-scorpion { --ex1: 42%; --ex2: 57%; --ey: 63%; }
+.critter-trex     { --ex1: 28%; --ex2: 28%; --ey: 19%; }
+.critter-snake .eyes::after, .critter-trex .eyes::after { display: none; } /* seen from the side */
+.scary .eyes { opacity: 1; }
+.scary .critter .pic { filter: brightness(0.82) saturate(1.35) contrast(1.15); }
+.fierce .critter .pic { filter: hue-rotate(-95deg) brightness(0.78) saturate(1.5) contrast(1.2); }
+.giant .critter .pic { filter: hue-rotate(150deg) brightness(0.62) saturate(1.5) contrast(1.3) drop-shadow(0 0 0.06em #FF3B00); }
+.giant .critter { animation-duration: 1.3s; }
+.giant.close .critter { animation-duration: 0.8s; }
+.giant .creature.hit { animation-name: giant-hit; }
+.giant.stagger .creature { animation: giant-stagger 0.5s ease-out; }
+.quick .critter { animation-duration: 0.2s; }
+.quick .critter .pic { filter: hue-rotate(-60deg) saturate(1.6) brightness(1.05) drop-shadow(0.12em 0 0 rgba(255,215,0,0.45)) drop-shadow(0.12em 0 0 rgba(255,215,0,0.25)); }
+.quick .word-bubble::before {
+  content: "⇧ Shift +"; margin-right: 8px; padding: 2px 8px; border-radius: 8px;
+  background: var(--color-panel); color: var(--color-xp); font-size: 0.7em; letter-spacing: 0; vertical-align: middle;
+}
+.giant-hp { display: flex; gap: 5px; margin-bottom: 5px; padding: 4px 6px; border-radius: 8px; background: rgba(45,27,16,0.85); }
+.giant-hp i { width: 26px; height: 10px; border-radius: 4px; background: var(--color-hp); transition: background 0.3s; }
+.giant-hp i.lost { background: rgba(255,245,225,0.2); }
+.attacking .giant-hp, .fleeing .giant-hp { visibility: hidden; }
+.rumble { animation: rumble 0.5s linear; }
+/* shadow on the ground, and dust kicked up behind */
+.attacker::before {
+  content: ""; position: absolute; z-index: -1;
+  left: 8%; right: 8%; bottom: -0.03em; height: 0.18em;
+  border-radius: 50%; background: rgba(0,0,0,0.35);
+}
+.attacker::after {
+  content: ""; position: absolute;
+  right: -0.12em; bottom: 0; width: 0.2em; height: 0.2em;
+  border-radius: 50%; background: rgba(255,232,196,0.75);
+  box-shadow: 0.2em -0.05em 0 -0.03em rgba(255,232,196,0.6), 0.12em -0.16em 0 -0.05em rgba(255,232,196,0.5);
+  animation: dust 0.7s ease-out infinite;
+}
+.close .word-bubble { box-shadow: 0 4px 0 rgba(0,0,0,0.5), 0 0 0 4px var(--color-accent), 0 0 20px rgba(232,72,85,0.9) !important; }
+.creature.hit { animation: critter-hit 0.18s ease-out; }
+.frozen .critter, .frozen .creature::after { animation-play-state: paused; }
+.frozen .creature { filter: saturate(0.5) brightness(1.15); }
+.attacking .word-bubble, .fleeing .word-bubble { visibility: hidden; }
+.attacking .creature { animation: critter-leap 0.75s both; }
+.fleeing .creature { animation: critter-flee 0.4s ease-in-out infinite; }
+.fleeing .critter { animation-duration: 0.18s; }
+.startled .creature { animation: critter-startle 0.25s ease-out; }
+.startled .word-bubble { visibility: hidden; }
+.startled .creature::after {
+  content: "!"; right: auto; left: 38%; bottom: 95%; width: auto; height: auto; background: none; box-shadow: none; animation: none;
+  font-family: 'Fredoka', cursive; font-weight: 600; font-size: 0.7em; color: var(--color-xp); -webkit-text-stroke: 1px var(--color-panel);
+}
+.egg-stage.struck, .dino-pic.struck { animation: struck 0.45s ease-out; }
+.bite-burst {
+  position: fixed; z-index: 50; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none;
+  display: grid; place-items: center; font-size: 46px;
+  animation: bite-burst 0.45s ease-out both;
+}
+.bite-burst::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-xp);
+  clip-path: polygon(50% 0, 61% 28%, 85% 15%, 74% 40%, 100% 50%, 74% 61%, 85% 85%, 61% 73%, 50% 100%, 39% 73%, 15% 85%, 26% 61%, 0 50%, 26% 40%, 15% 15%, 39% 28%);
+}
+.bite-burst.blocked::before { background: #8FD3FF; }
+
+@keyframes walk-lizard {
+  0%, 100% { transform: rotate(-78deg) skewX(9deg); }
+  50%      { transform: rotate(-54deg) skewX(-9deg); }
+}
+@keyframes walk-snake {
+  0%, 100% { transform: scale(1, 1) skewX(0); }
+  30%      { transform: scale(1.14, 0.88) skewX(7deg); }
+  70%      { transform: scale(0.92, 1.08) skewX(-7deg); }
+}
+@keyframes walk-scorpion {
+  0%, 100% { transform: translate(0, 0) rotate(5deg); }
+  25%      { transform: translate(-2px, -4px) rotate(9deg); }
+  50%      { transform: translate(0, 0) rotate(-1deg); }
+  75%      { transform: translate(2px, -4px) rotate(-5deg); }
+}
+@keyframes walk-trex {
+  0%, 50%, 100% { transform: translateY(0) rotate(0) scale(1.06, 0.94); }
+  25%           { transform: translateY(-9px) rotate(-7deg) scale(0.97, 1.04); }
+  75%           { transform: translateY(-9px) rotate(5deg) scale(0.97, 1.04); }
+}
+@keyframes dust {
+  0%   { transform: translate(0, 0) scale(0.4); opacity: 0.9; }
+  100% { transform: translate(0.45em, -0.2em) scale(1.3); opacity: 0; }
+}
+@keyframes critter-hit {
+  0%   { transform: translateX(0); filter: brightness(1); }
+  40%  { transform: translateX(9px) rotate(6deg); filter: brightness(1.7); }
+  100% { transform: translateX(0); filter: brightness(1); }
+}
+@keyframes giant-hit {
+  0%, 100% { transform: translateX(0); filter: brightness(1); }
+  40%      { transform: translateX(4px); filter: brightness(1.6); }
+}
+@keyframes giant-stagger {
+  0%   { transform: translateX(0); filter: brightness(2.2); }
+  30%  { transform: translateX(26px) rotate(14deg); filter: brightness(1.5); }
+  100% { transform: translateX(0) rotate(0); filter: brightness(1); }
+}
+@keyframes rumble {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 3px); } 40% { transform: translate(4px, -3px); }
+  60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); }
+}
+/* crouch, leap at the target (--leap is how far away it is), bite, bounce off */
+@keyframes critter-leap {
+  0%   { transform: translate(0, 0); animation-timing-function: ease-out; }
+  28%  { transform: translate(16px, 4px) rotate(9deg) scale(1.12, 0.82); animation-timing-function: ease-in; }
+  45%  { transform: translate(calc(var(--leap, 70px) * -0.6), -46px) rotate(-14deg) scale(0.96, 1.1); }
+  58%  { transform: translate(calc(var(--leap, 70px) * -1), -8px) rotate(-24deg) scale(1.2); }
+  66%  { transform: translate(calc(var(--leap, 70px) * -1), -4px) rotate(-10deg) scale(1.2, 0.95); }
+  100% { transform: translate(calc(var(--leap, 70px) * -0.35), 0) rotate(0) scale(1); }
+}
+@keyframes critter-startle {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-26px) scale(0.92, 1.16); }
+}
+@keyframes critter-flee {
+  0%, 100% { transform: scaleX(-1) translateY(0) rotate(-6deg); }
+  50%      { transform: scaleX(-1) translateY(-16px) rotate(8deg); }
+}
+@keyframes struck {
+  0%, 100% { transform: translateX(0) rotate(0); filter: brightness(1); }
+  15%      { transform: translateX(-16px) rotate(-9deg); filter: brightness(1.7); }
+  45%      { transform: translateX(9px) rotate(5deg); }
+  70%      { transform: translateX(-5px) rotate(-3deg); }
+}
+@keyframes bite-burst {
+  0%   { transform: scale(0.2) rotate(-20deg); opacity: 1; }
+  45%  { transform: scale(1.1) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1.3) rotate(12deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .critter, .attacker::after, .creature.hit, .rumble { animation: none; }
+}
 
 @keyframes pulse-active {
   0%, 100% { transform: scale(1); }
@@ -658,10 +825,8 @@ button.btn.success   { background: var(--color-success); }
 }
 .food-item .creature { font-size: clamp(40px, 5vw, 60px); }
 .food-item.enemy { z-index: 4; }
-.food-item.enemy .creature { font-size: clamp(52px, 7vw, 76px); }
 .food-item.enemy .word-bubble { border: 3px solid var(--color-accent); white-space: nowrap; }
-.food-item.enemy.fleeing { transition: left 0.6s ease-in, transform 0.6s ease-out; transform: scaleX(-1) rotate(15deg); }
-.food-item.enemy.fleeing .word-bubble { visibility: hidden; }
+.food-item.enemy.fleeing { transition: left 0.7s ease-in; }
 .food-item .word-bubble {
   background: var(--color-text);
   color: var(--color-panel);
@@ -1337,6 +1502,7 @@ button.btn.success   { background: var(--color-success); }
   transition: background 0.1s, color 0.1s, transform 0.05s;
 }
 .keyboard .key.space { width: 190px; height: 20px; }
+.keyboard .key.shift { width: 62px; font-size: 12px; text-transform: none; }
 .keyboard .key.homerow { background: rgba(255,215,0,0.18); color: var(--color-xp); }
 .keyboard .key.next {
   background: var(--finger);
@@ -1396,11 +1562,6 @@ button.btn.success   { background: var(--color-success); }
 @keyframes crack-glow {
   0%, 100% { filter: drop-shadow(0 0 8px rgba(255,180,80,0.6)); }
   50%      { filter: drop-shadow(0 0 24px rgba(255,180,80,1)); }
-}
-@keyframes predator-walk {
-  0%   { transform: translateX(0) rotate(0); }
-  50%  { transform: translateY(-3px) rotate(-2deg); }
-  100% { transform: translateX(0) rotate(0); }
 }
 @keyframes nom {
   0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
@@ -1884,10 +2045,9 @@ const GAME_DATA = {
     { name: "Carnotaur", emoji: "🦖", speed: "fast",    startLevel: 7 }
   ],
 
-  // Quadratic curve so leveling stays meaningful:
-  // L1=130, L2=320, L3=570, L4=880, L5=1250, L6=1680, L7=2170, L8=2720, L9=3330
-  // Cumulative to L5 ~3150 (about 100-150 words), L9 ~13,000 (longer climb to hatch)
-  xpToLevel(level) { return level * 100 + level * level * 30; },
+  // Climbs quickly up to the hatch at level 10 (L1=130, L5=1250, L9=3330; about 13,000 in all),
+  // then gently: about 15 minutes a level at 12 words a minute.
+  xpToLevel(level) { return level < 10 ? level * 100 + level * level * 30 : 2800 + level * 60; },
 
   equipmentBonuses: {
     "Reinforced Jaw":     { xpMult: 0.15 },
@@ -1965,6 +2125,7 @@ function createInitialState() {
     equipment: { weapon: null, armor: null, accessory: null },
     unlockedEquipment: [],
     decorations: [],
+    fasterLevels: true,   // saved after leveling past 10 was sped up
     keyStats: {},   // per key: { hits, misses, trouble } — see recordKey()
     milestones: {
       hatched: false,
@@ -2035,6 +2196,11 @@ function loadProfile(id) {
   // older versions had no nest to show, and never unlocked the second accessory
   if (!p.gameState.decorations) gameState.decorations = gameState.milestones.completedLevels.includes(5) ? ["Cozy Nest"] : [];
   if (getDino() && gameState.evolutionPath && gameState.evolutionPath.juvenile) unlockTier(getDino(), 1, ["accessories"]);
+  // leveling past 10 used to need far more XP: keep the same share of the bar, so nothing jumps
+  if (!p.gameState.fasterLevels && gameState.level >= 10) {
+    const oldNeed = gameState.level * 100 + gameState.level * gameState.level * 30;
+    gameState.xp = Math.floor(Math.min(0.99, gameState.xp / oldNeed) * GAME_DATA.xpToLevel(gameState.level));
+  }
   // older versions recorded impossible speeds for one-letter words
   if (gameState.stats.bestGwam > MAX_WORD_GWAM) gameState.stats.bestGwam = 0;
   setActiveProfileId(id);
@@ -2129,6 +2295,7 @@ function playHatch() {
     osc.stop(ctx.currentTime + 0.95);
   } catch(e) {}
 }
+function playGrowl()   { tone(95, 0.5, "sawtooth", 0.10); tone(70, 0.6, "sawtooth", 0.10, 0.12); }
 function playNom() {
   tone(400, 0.06, "square", 0.08);
   tone(300, 0.06, "square", 0.08, 0.07);
@@ -2173,6 +2340,129 @@ function picTag(name) { return `<i class="pic pic-${name}" aria-hidden="true"></
 function pic(emoji) {
   const name = PICS[emoji.replace("\ufe0f", "")];
   return name ? picTag(name) : emoji;
+}
+/* Three kinds of attacker, on the egg screen and again from level 20:
+   normal  one word
+   giant   slow, with health: every word (or letter, early on) knocks some off
+   quick   a capital letter or two, typed with Shift */
+const DAMAGE_TIMES = { normal: 1, giant: 1.5, quick: 1 };
+let lastKind = "normal";
+function planAttack(normalWord) {
+  const level = gameState.level, lists = GAME_DATA.wordLists;
+  const roll = Math.random();
+  let kind = "normal";
+  if (level >= 2 && roll < 0.2) kind = "giant";
+  else if (level >= 4 && roll < 0.4) kind = "quick";
+  if (kind === lastKind) kind = "normal"; // never two giants or two quick ones in a row
+  lastKind = kind;
+  if (kind === "giant") {
+    const list = lists[level < 10 ? Math.max(1, level - 2) : level < 35 ? 4 : 5];
+    const count = level < 4 || level >= 35 ? 4 : 3;
+    const parts = [];
+    while (parts.length < count) {
+      const w = pick(list);
+      if (!parts.includes(w)) parts.push(w);
+    }
+    return { kind, word: parts[0], parts: parts.slice(1) };
+  }
+  if (kind === "quick") {
+    const letters = level < 6 ? "ASDFJKL" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const count = level < 7 ? 1 : level < 35 ? 2 : 3;
+    let word = "";
+    while (word.length < count) {
+      const c = letters[Math.floor(Math.random() * letters.length)];
+      if (!word.includes(c)) word += c;
+    }
+    return { kind, word, parts: [] };
+  }
+  return { kind, word: normalWord, parts: [] };
+}
+// How much typing an attacker still needs, in letters. Shift and starting a new word both take a moment.
+function lettersLeft(a) {
+  return (a.word.length - a.typedIndex) * (a.kind === "quick" ? 2 : 1) + a.parts.reduce((n, w) => n + w.length + 1, 0);
+}
+function dressAttacker(el, plan) {
+  const level = gameState.level;
+  const size = (1 + Math.min(0.55, level * 0.02)) * (plan.kind === "giant" ? 1.5 : plan.kind === "quick" ? 0.85 : 1);
+  el.style.setProperty("--size", size.toFixed(2));
+  el.classList.add(plan.kind);
+  if (level >= 5 || plan.kind === "giant") el.classList.add("scary");
+  if (level >= 25) el.classList.add("fierce");
+}
+function announceAttacker(plan, name, field) {
+  const seen = gameState.milestones;
+  if (plan.kind === "giant") {
+    playGrowl();
+    field.classList.add("rumble");
+    setTimeout(() => field.classList.remove("rumble"), 500);
+    if (!seen.giantSeen) toast("👹 A giant " + name + "! Keep typing until its health is gone.", 4500);
+    seen.giantSeen = true;
+  } else if (plan.kind === "quick") {
+    if (!seen.quickSeen) toast("⚡ A quick one! Hold Shift, then press the letter.", 4500);
+    seen.quickSeen = true;
+  }
+}
+// One word done. A giant with health left staggers and brings up its next word.
+function knockGiant(a) {
+  if (!a.parts.length) return false;
+  a.word = a.parts.shift();
+  a.typedIndex = 0; a.errors = 0; a.startTime = null;
+  a.el.querySelectorAll(".giant-hp i")[a.parts.length + 1].classList.add("lost");
+  a.el.classList.add("stagger");
+  setTimeout(() => a.el.classList.remove("stagger"), 500);
+  playGrowl();
+  return true;
+}
+const beatBonus = (a) => a.kind === "giant" ? 25 : a.kind === "quick" ? 10 : 0;
+
+// An attacker's picture, wrapped so its walk, flinches and leaps can run together
+function critterHTML(emoji, plan) {
+  const hp = plan.parts.length ? `<div class="giant-hp">${"<i></i>".repeat(plan.parts.length + 1)}</div>` : "";
+  return `${hp}<div class="word-bubble"></div><div class="creature attacker"><span class="critter critter-${PICS[emoji]}">${pic(emoji)}<span class="eyes"></span></span></div>`;
+}
+function critterFlinch(el) {
+  const c = el.querySelector(".creature");
+  c.classList.remove("hit");
+  void c.offsetWidth; // restart the animation
+  c.classList.add("hit");
+}
+// Jump with fright, turn round and run back the way it came. `side` is the style property that places it.
+function critterFlee(el, side, offscreen) {
+  el.style.transition = "none";
+  el.style[side] = getComputedStyle(el)[side]; // stop here first
+  el.classList.remove("active", "close", "frozen");
+  el.classList.add("startled");
+  setTimeout(() => {
+    el.classList.remove("startled", "attacking");
+    el.classList.add("fleeing");
+    el.style.transition = side + " 0.7s ease-in";
+    el.style[side] = offscreen;
+  }, 250);
+  setTimeout(() => el.remove(), 1000);
+}
+// Leap at the target, bite, then run off
+function critterAttack(el, targetSelector, side, offscreen, blocked) {
+  const from = el.querySelector(".creature").getBoundingClientRect();
+  const to = document.querySelector(targetSelector).getBoundingClientRect();
+  const leap = (from.left + from.width / 2) - (to.left + to.width / 2) - to.width * 0.3 - from.width * 0.35;
+  el.style.setProperty("--leap", Math.max(20, leap) + "px");
+  el.classList.remove("active", "close", "frozen");
+  el.classList.add("attacking");
+  setTimeout(() => {
+    const target = document.querySelector(targetSelector); // the dino is redrawn whenever its health changes
+    if (target) {
+      target.classList.add("struck");
+      setTimeout(() => target.classList.remove("struck"), 450);
+    }
+    const burst = document.createElement("div");
+    burst.className = "bite-burst" + (blocked ? " blocked" : "");
+    burst.innerHTML = blocked ? pic("🛡️") : "";
+    burst.style.left = (to.left + to.width * 0.75) + "px";
+    burst.style.top = (to.top + to.height * 0.6) + "px";
+    document.body.appendChild(burst);
+    setTimeout(() => burst.remove(), 450);
+  }, 430);
+  setTimeout(() => critterFlee(el, side, offscreen), 750);
 }
 // The dino itself, plus a small badge for the evolution path it chose (shield, crown, ...)
 const DINO_EMOJI = ["🦖", "🦕", "🦏", "🐣", "🦅"];
@@ -2315,7 +2605,7 @@ function resetRound() {
   };
 }
 // Records, streak and XP for one finished word
-function scoreWord(elapsedMs, totalChars, errors, anchorEl) {
+function scoreWord(elapsedMs, totalChars, errors, anchorEl, bonus = 0) {
   const gwam = wordGwam(totalChars, elapsedMs);
   const accuracy = Math.round((totalChars / (totalChars + errors)) * 100);
   gameState.session.streak = errors === 0 ? gameState.session.streak + 1 : 0;
@@ -2325,7 +2615,7 @@ function scoreWord(elapsedMs, totalChars, errors, anchorEl) {
   if (gwam > gameState.stats.bestGwam) gameState.stats.bestGwam = gwam;
   gameState.stats.averageAccuracy = Math.round((gameState.stats.averageAccuracy * 0.9) + (accuracy * 0.1));
   trackWord(gwam, accuracy);
-  awardXP(calculateXP(gwam, accuracy, totalChars, gameState.session.streak), anchorEl);
+  awardXP(calculateXP(gwam, accuracy, totalChars, gameState.session.streak) + bonus, anchorEl);
 }
 function trackWord(gwam, accuracy) {
   if (!round) return;
@@ -2533,16 +2823,24 @@ function handHTML(side) {
 function updateFingerGuide() {
   const ch = typing.target.charAt(typing.typedIndex).toLowerCase();
   const finger = ch ? fingerFor(ch) : null;
+  // Shift is held by the pinky of the other hand
+  const shiftSide = typing.shift && finger ? (finger.id.startsWith("left") ? "right" : "left") : null;
   document.querySelectorAll(".keyboard").forEach(kb => {
     let shown = false; // some keys, like "-", aren't drawn on the keyboard
     kb.querySelectorAll(".key").forEach(k => {
+      if (k.dataset.shift) { k.classList.toggle("next", k.dataset.shift === shiftSide); return; }
       const isNext = k.dataset.key === ch;
       k.classList.toggle("next", isNext);
       if (isNext) shown = true;
     });
-    kb.querySelectorAll("[data-finger]").forEach(f => f.classList.toggle("lit", !!finger && f.dataset.finger === finger.id));
+    kb.querySelectorAll("[data-finger]").forEach(f => f.classList.toggle("lit", (!!finger && f.dataset.finger === finger.id) || (!!shiftSide && f.dataset.finger === shiftSide + "-pinky")));
     kb.querySelectorAll(".hand").forEach(h => {
       const used = !!finger && (finger.id === "thumb" || finger.id.startsWith(h.dataset.side));
+      if (h.dataset.side === shiftSide) {
+        h.style.setProperty("--finger", fingerFor("a").color);
+        h.querySelector(".finger-name").textContent = "Hold Shift";
+        return;
+      }
       h.style.setProperty("--finger", used ? finger.color : "transparent");
       h.querySelector(".finger-name").textContent = used ? finger.name + (shown ? "" : ": " + ch) : "";
     });
@@ -2555,9 +2853,18 @@ function buildKeyboard(containerId) {
   if (!kb) return;
   kb.innerHTML = handHTML("left") + '<div class="keyrows"></div>' + handHTML("right");
   const c = kb.querySelector(".keyrows");
+  const shiftKey = side => {
+    const k = document.createElement("div");
+    k.className = "key shift";
+    k.dataset.shift = side;
+    k.style.setProperty("--finger", fingerFor("a").color);
+    k.textContent = "⇧ Shift";
+    return k;
+  };
   rows.forEach(r => {
     const rowEl = document.createElement("div");
     rowEl.className = "keyrow";
+    if (r[0] === "z") rowEl.appendChild(shiftKey("left"));
     for (const ch of r) {
       const k = document.createElement("div");
       k.className = "key" + (HOMEROW.includes(ch) ? " homerow" : "") + (ch === " " ? " space" : "");
@@ -2566,6 +2873,7 @@ function buildKeyboard(containerId) {
       k.textContent = ch;
       rowEl.appendChild(k);
     }
+    if (r[0] === "z") rowEl.appendChild(shiftKey("right"));
     c.appendChild(rowEl);
   });
 }
@@ -2627,6 +2935,7 @@ const typing = {
   target: "",         // the active target word/sentence
   typedIndex: 0,
   errors: 0,
+  shift: false,       // true when the letters must be typed with Shift held
   scoredIndex: -1,    // last position counted in keyStats, so each letter counts once
   startTime: null,
   onCorrect: null,    // (char) =>
@@ -2641,8 +2950,9 @@ const typing = {
       document.dispatchEvent(evt);
     }, 15000);
   },
-  setTarget(t) {
+  setTarget(t, shift = false) {
     typing.target = t;
+    typing.shift = shift;
     typing.typedIndex = 0;
     typing.errors = 0;
     typing.scoredIndex = -1;
@@ -2679,6 +2989,12 @@ document.addEventListener("keydown", (e) => {
   if (!typing.startTime) typing.startTime = performance.now();
   const expected = typing.target.charAt(typing.typedIndex);
   const hit = e.key.toLowerCase() === expected.toLowerCase();
+  if (hit && typing.shift && !e.shiftKey) { // right letter, just missing Shift: a nudge, not a mistake
+    playWrong();
+    if (typing.onWrong) typing.onWrong(e.key);
+    typing.resetInactivity();
+    return;
+  }
   // a held-down key repeats, which isn't a real mistake
   if (typing.typedIndex > typing.scoredIndex && (hit || !e.repeat)) {
     typing.scoredIndex = typing.typedIndex;
@@ -2809,43 +3125,56 @@ function spawnPredator() {
   // pick a word for this predator
   let list = GAME_DATA.wordLists[Math.min(gameState.level, 9)];
   if (!list || list.length === 0) list = GAME_DATA.wordLists[8];
-  const word = pickForPractice([list, easierWords()]) || pick(list);
-  const speedMs = pdef.speed === "slow" ? 12000 : pdef.speed === "medium" ? 9000 : 6500;
+  const plan = planAttack(pickForPractice([list, easierWords()]) || pick(list));
+  // Long words and sentences get enough time for a child typing 8 words a minute,
+  // counting whatever is left of the word ahead in line
+  // (a quick one goes next, so it only waits for the word being typed)
+  const lettersAhead = plan.kind === "quick" ? (typing.typedIndex ? typing.target.length - typing.typedIndex : 0)
+    : incRound.predators.reduce((n, p) => n + lettersLeft(p), 0);
+  const typingMs = 3000 + (lettersAhead + lettersLeft({ ...plan, typedIndex: 0 })) * 1500;
+  const walkMs = pdef.speed === "slow" ? 12000 : pdef.speed === "medium" ? 9000 : 6500;
+  const speedMs = plan.kind === "giant" ? Math.max(15000, typingMs) : plan.kind === "quick" ? Math.max(5500, typingMs) : Math.max(walkMs, typingMs);
 
   const track = document.getElementById("inc-predator-track");
   const el = document.createElement("div");
   el.className = "predator";
   el.dataset.id = id;
   el.style.bottom = (10 + Math.random() * 20) + "px";
-  el.style.right = "-180px";
-  el.innerHTML = `
-    <div class="word-bubble"></div>
-    <div class="creature">${pic(pdef.emoji)}</div>
-  `;
+  el.innerHTML = critterHTML(pdef.emoji, plan);
+  dressAttacker(el, plan);
+  // measured with its longest word, so the box never changes size
+  el.querySelector(".word-bubble").textContent = [plan.word, ...plan.parts].reduce((a, w) => w.length > a.length ? w : a);
   track.appendChild(el);
-  // animation
-  requestAnimationFrame(() => {
-    el.style.transition = "right " + speedMs + "ms linear";
-    el.style.right = "calc(50% - 100px)"; // ends near egg
-  });
-  const predator = { id, el, word, typedIndex: 0, errors: 0, startTime: null, speedMs, arrivalTimer: null };
+  // start at the edge and stop beside the egg, however wide the word is
+  const width = Math.ceil(el.getBoundingClientRect().width) + 1, trackWidth = track.clientWidth;
+  const stopLeft = Math.min(trackWidth / 2 + Math.max(60, 130 - width / 2), trackWidth - width - 8);
+  el.style.width = width + "px";
+  el.style.right = -Math.min(width + 20, 130) + "px"; // long sentences start mostly in view, ready to read
+  void el.offsetWidth; // place it at the start before the walk begins
+  el.style.transition = "right " + speedMs + "ms linear";
+  el.style.right = (trackWidth - width - stopLeft) + "px";
+  const predator = { id, el, ...plan, name: pdef.name, typedIndex: 0, errors: 0, startTime: null, speedMs, arrivalTimer: null };
   predator.arrivalTimer = setTimeout(() => predatorReachesEgg(predator), speedMs);
+  setTimeout(() => { if (incRound.predators.includes(predator)) el.classList.add("close"); }, speedMs * 0.7);
   incRound.predators.push(predator);
-  if (!incRound.activeId) setActivePredator(predator.id);
+  // a quick one goes first, unless a word is already half typed
+  if (!incRound.activeId || (plan.kind === "quick" && typing.typedIndex === 0)) setActivePredator(predator.id);
   renderPredatorWords();
+  announceAttacker(plan, pdef.name, track.parentElement);
 }
 
 function setActivePredator(id) {
   incRound.activeId = id;
   const p = incRound.predators.find(x => x.id === id);
   if (!p) return;
-  typing.setTarget(p.word);
+  typing.setTarget(p.word, p.kind === "quick");
   typing.typedIndex = p.typedIndex;
   typing.errors = p.errors;
   typing.startTime = p.startTime;
   typing.onCorrect = (ch) => {
     p.typedIndex = typing.typedIndex;
     p.startTime = typing.startTime;
+    if (ch) critterFlinch(p.el);
     renderPredatorWords();
   };
   typing.onWrong = (ch) => {
@@ -2871,14 +3200,13 @@ function renderPredatorWords() {
 }
 
 function onIncubationWordComplete(p, elapsedMs, totalChars, errors) {
-  // flee
-  if (p.arrivalTimer) clearTimeout(p.arrivalTimer);
-  p.el.classList.add("fleeing");
-  p.el.style.transition = "right 0.6s ease-out";
-  p.el.style.right = "120%";
-  setTimeout(() => p.el.remove(), 700);
-  incRound.predators = incRound.predators.filter(x => x.id !== p.id);
-  scoreWord(elapsedMs, totalChars, errors, p.el);
+  const standing = knockGiant(p);
+  if (!standing) {
+    if (p.arrivalTimer) clearTimeout(p.arrivalTimer);
+    critterFlee(p.el, "right", "-50%");
+    incRound.predators = incRound.predators.filter(x => x.id !== p.id);
+  }
+  scoreWord(elapsedMs, totalChars, errors, p.el, standing ? 0 : beatBonus(p));
   // warmth
   incRound.wordsTyped++;
   if (incRound.wordsTyped % 3 === 0) {
@@ -2893,21 +3221,17 @@ function onIncubationWordComplete(p, elapsedMs, totalChars, errors) {
     }
   }
   updateHud();
-  if (incRound.predators.length > 0) setActivePredator(incRound.predators[0].id);
+  const next = incRound.predators.find(x => x.kind === "quick") || (standing ? p : incRound.predators[0]);
+  if (next) setActivePredator(next.id);
   else { incRound.activeId = null; typing.onComplete = null; typing.setTarget(""); }
 }
 
 function predatorReachesEgg(p) {
-  // remove
-  p.el.remove();
   incRound.predators = incRound.predators.filter(x => x.id !== p.id);
-  const dmg = Math.round(15 * (1 - getDamageReduction()));
+  const dmg = Math.round(15 * DAMAGE_TIMES[p.kind] * (1 - getDamageReduction()));
   gameState.hp = Math.max(0, gameState.hp - dmg);
-  toast("⚠️ " + p.word + " reached the egg! -" + dmg + " HP");
-  // flash egg
-  const egg = document.getElementById("inc-egg");
-  egg.classList.add("wrong-flash");
-  setTimeout(() => egg.classList.remove("wrong-flash"), 220);
+  toast("⚠️ " + (p.kind === "giant" ? "Giant " : "") + p.name + " reached the egg! -" + dmg + " HP");
+  critterAttack(p.el, "#inc-egg", "right", "-50%", false);
   updateHud();
   if (gameState.hp <= 0) onEggFailure();
   // reassign active if needed
@@ -3106,24 +3430,28 @@ function spawnEnemy() {
   const pdef = pick(pool);
   const lists = GAME_DATA.wordLists;
   const words = gameState.level < 35 ? [...lists[6], ...lists[7]] : [...lists[7], ...lists[8]];
-  const word = pickForPractice([words]) || pick(words);
+  const plan = planAttack(pickForPractice([words]) || pick(words));
   const width = document.getElementById("feed-field").getBoundingClientRect().width;
   const el = document.createElement("div");
   el.className = "food-item enemy";
   el.style.bottom = "20px";
   el.style.left = (width + 20) + "px";
-  el.innerHTML = `<div class="word-bubble"></div><div class="creature">${pic(pdef.emoji)}</div>`;
+  el.innerHTML = critterHTML(pdef.emoji, plan);
+  dressAttacker(el, plan);
   document.getElementById("feed-field").appendChild(el);
   const startX = width + 20, targetX = width / 2 + 75;
-  const travelMs = 8000 + word.length * 900; // longer words get more time
+  // longer words get more time
+  const travelMs = plan.kind === "giant" ? 14000 + lettersLeft({ ...plan, typedIndex: 0 }) * 1100
+    : plan.kind === "quick" ? 6000 + plan.word.length * 1500 : 8000 + plan.word.length * 900;
   feedRound.foods.push({
-    id: "e" + Date.now(), el, word, enemy: true, name: pdef.name,
+    id: "e" + Date.now(), el, ...plan, enemy: true, name: pdef.name,
     typedIndex: 0, errors: 0, startTime: null,
     x: startX, targetX, speed: (startX - targetX) / (travelMs / 50),
     inView: false, frozenUntil: 0
   });
   if (!feedRound.activeId) setNextFood();
   renderFoodWords();
+  announceAttacker(plan, pdef.name, document.getElementById("feed-field"));
   if (!gameState.milestones.enemiesSeen) {
     gameState.milestones.enemiesSeen = true;
     toast("⚠️ Enemies are back! Type their word to scare them off.", 4500);
@@ -3141,37 +3469,37 @@ function moveEnemy(f, fieldWidth, pace) {
     // switch to the enemy now, unless a word is already half typed
     if (feedRound.activeId !== f.id && typing.typedIndex === 0) setActiveFood(f.id);
   }
+  f.el.classList.toggle("frozen", now < f.frozenUntil);
   if (now < f.frozenUntil) return;
   f.x -= f.speed * pace;
+  if (f.x < f.targetX + (fieldWidth / 2) * 0.25) f.el.classList.add("close");
   f.el.style.left = f.x + "px";
   if (f.x <= f.targetX) enemyReachesDino(f);
 }
 
 function onEnemyScared(f, elapsedMs, totalChars, errors) {
+  if (knockGiant(f)) {
+    scoreWord(elapsedMs, totalChars, errors, f.el);
+    setActiveFood(f.id);
+    return;
+  }
   feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
   feedRound.nextEnemyAt = performance.now() + 9000;
-  scoreWord(elapsedMs, totalChars, errors, f.el);
-  f.el.classList.remove("active");
-  f.el.classList.add("fleeing");
-  f.el.style.left = "110%";
-  setTimeout(() => f.el.remove(), 700);
+  scoreWord(elapsedMs, totalChars, errors, f.el, beatBonus(f));
+  critterFlee(f.el, "left", "110%");
   setNextFood();
 }
 
 function enemyReachesDino(f) {
-  f.el.remove();
   feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
   feedRound.nextEnemyAt = performance.now() + 9000;
   const dino = getDino();
-  const damage = Math.round(ENEMY_DAMAGE * (1 - getDamageReduction()));
-  const blocked = ENEMY_DAMAGE - damage;
+  const fullDamage = ENEMY_DAMAGE * DAMAGE_TIMES[f.kind];
+  const damage = Math.round(fullDamage * (1 - getDamageReduction()));
+  const blocked = fullDamage - damage;
   gameState.hp = Math.max(0, gameState.hp - damage);
-  toast(f.name + " got " + dino.name + "! -" + damage + " HP" + (blocked ? " 🛡️ " + blocked + " blocked" : ""));
-  const body = document.querySelector("#feed-dino .dino-pic");
-  if (body) {
-    body.classList.add("wrong-flash");
-    setTimeout(() => body.classList.remove("wrong-flash"), 220);
-  }
+  toast((f.kind === "giant" ? "Giant " : "") + f.name + " got " + dino.name + "! -" + damage + " HP" + (blocked ? " 🛡️ " + blocked + " blocked" : ""));
+  critterAttack(f.el, "#feed-dino .dino-pic", "left", "110%", blocked > 0);
   updateHud();
   if (gameState.hp <= 0) { dinoRests(); return; }
   if (feedRound.activeId === f.id) setNextFood();
@@ -3218,13 +3546,14 @@ function setActiveFood(id) {
   feedRound.activeId = id;
   const f = feedRound.foods.find(x => x.id === id);
   if (!f) return;
-  typing.setTarget(f.word);
+  typing.setTarget(f.word, f.kind === "quick");
   typing.typedIndex = f.typedIndex;
   typing.errors = f.errors;
   typing.startTime = f.startTime;
   typing.onCorrect = (ch) => {
     f.typedIndex = typing.typedIndex;
     f.startTime = typing.startTime;
+    if (ch && f.enemy) critterFlinch(f.el);
     renderFoodWords();
   };
   typing.onWrong = () => {
