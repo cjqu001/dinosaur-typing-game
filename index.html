@@ -1392,6 +1392,17 @@ button.btn.success   { background: var(--color-success); }
 .conquest-card .btn { font-size: 16px; padding: 8px 14px; margin-top: 8px; }
 .icon-btn.has-battle { animation: pulse-active 1.2s ease-in-out infinite; box-shadow: 0 0 0 3px var(--color-xp), 0 0 18px rgba(255,215,0,0.8); }
 
+/* ───────── Pause ───────── */
+.pause-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: rgba(20,10,5,0.8); }
+.pause-overlay.hidden { display: none; }
+.pause-overlay .card { background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel)); border-radius: 24px; padding: 28px 40px; width: min(460px, 92vw); text-align: center; box-shadow: 0 0 50px rgba(255,215,0,0.35), 0 10px 0 rgba(0,0,0,0.4); }
+.pause-overlay h1 { font-size: 40px; color: var(--color-xp); }
+.pause-overlay p { font-size: 19px; margin: 10px 0 18px; }
+.pause-overlay .btn { display: block; width: 100%; margin-top: 14px; }
+.pause-overlay .hint { font-size: 14px; color: var(--color-text-dim); margin: 16px 0 0; }
+.all-frozen :is(#screen-incubation, #screen-feeding, #screen-battle) :is(*, *::before, *::after) { animation-play-state: paused !important; }
+.battle-buttons { flex: none; display: flex; flex-direction: column; gap: 10px; }
+
 /* ───────── Boss battle ───────── */
 .battle-bars { width: 100%; max-width: 1100px; display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
 .battle-side { align-self: stretch; flex: 1; background: rgba(45,27,16,0.88); border-radius: 14px; padding: 8px 14px; }
@@ -1401,7 +1412,7 @@ button.btn.success   { background: var(--color-success); }
 .battle-side .bar.charge { height: 9px; flex: 1; width: auto; }
 .bar.charge .fill { background: linear-gradient(90deg, #FFB347, #E84855); transition: none; }
 .bar.charge.full .fill { animation: pulse-bright 0.35s linear infinite; }
-#battle-leave { flex: none; font-size: 16px; padding: 10px 14px; }
+.battle-buttons .btn { font-size: 15px; padding: 6px 12px; box-shadow: 0 3px 0 rgba(0,0,0,0.4); }
 .arena { max-width: 1100px; }
 .arena-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .firefly { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #F6FF9E; box-shadow: 0 0 12px 4px rgba(230,255,120,0.7); animation: firefly 5s ease-in-out infinite; }
@@ -1746,6 +1757,7 @@ button.btn.success   { background: var(--color-success); }
     <button class="icon-btn" id="inc-btn-map" title="Adventure Path">🗺️</button>
     <button class="icon-btn" id="inc-btn-stats" title="Stats">📊</button>
     <button class="icon-btn" id="inc-btn-equip" title="Equipment" disabled>🗡️</button>
+    <button class="icon-btn" data-pause title="Pause (Esc)">⏸️</button>
     <button class="icon-btn" id="inc-btn-title" title="Back to Title">🏠</button>
   </div>
   <div class="warmth-display">
@@ -1805,6 +1817,7 @@ button.btn.success   { background: var(--color-success); }
     <button class="icon-btn" id="feed-btn-map" title="Adventure Path">🗺️</button>
     <button class="icon-btn" id="feed-btn-stats" title="Stats">📊</button>
     <button class="icon-btn" id="feed-btn-equip" title="Equipment" disabled>🗡️</button>
+    <button class="icon-btn" data-pause title="Pause (Esc)">⏸️</button>
     <button class="icon-btn" id="feed-btn-title" title="Back to Title">🏠</button>
   </div>
   <div class="hunger-display">
@@ -1906,7 +1919,10 @@ button.btn.success   { background: var(--color-success); }
       <div class="who"><span id="battle-dino-name"></span><span id="battle-dino-hp"></span></div>
       <div class="bar hp"><div class="fill" id="battle-dino-fill"></div></div>
     </div>
-    <button class="btn secondary" id="battle-leave">Leave</button>
+    <div class="battle-buttons">
+      <button class="btn secondary" data-pause title="Pause (Esc)">⏸️ Pause</button>
+      <button class="btn secondary" id="battle-leave">Leave</button>
+    </div>
     <div class="battle-side">
       <div class="who"><span id="battle-boss-name"></span><span id="battle-boss-hp"></span></div>
       <div class="bar hp"><div class="fill" id="battle-boss-fill"></div></div>
@@ -1933,6 +1949,17 @@ button.btn.success   { background: var(--color-success); }
 </div>
 
 <!-- ─────────── Screen: Title → Adventure Map (back-to-title button from HUD) ─────────── -->
+
+<!-- ─────────── Pause ─────────── -->
+<div class="pause-overlay hidden" id="pause-overlay">
+  <div class="card">
+    <h1>⏸️ Paused</h1>
+    <p>✅ Game saved. It's safe to stop here.</p>
+    <button class="btn success" id="pause-resume">Keep Playing</button>
+    <button class="btn secondary" id="pause-quit">Save and Quit</button>
+    <p class="hint">Esc also pauses and unpauses</p>
+  </div>
+</div>
 
 <!-- ─────────── Flash overlay ─────────── -->
 <div class="flash-overlay" id="flash-overlay"></div>
@@ -2419,8 +2446,67 @@ function showScreen(id) {
   const el = document.getElementById(id);
   if (el) el.classList.add("active");
   activeScreen = id;
+  setPaused(false); // also unfreezes after a panel that was open
 }
 let activeScreen = "screen-title";
+
+/* ────────────────────────────────────────────────────────────────────────────
+   PAUSE
+   Everything stops while the game is paused, or while the stats, equipment or map
+   panel is open. Clocks are moved forward afterwards, so no time seems to pass.
+   ────────────────────────────────────────────────────────────────────────── */
+let paused = false;
+let frozenAt = 0; // when everything stopped, or 0 while the game is running
+
+function panelOpen() {
+  return ["screen-stats", "screen-equipment", "screen-roadmap"].some(id => document.getElementById(id).classList.contains("active"));
+}
+const canPause = () => typing.active && ["screen-incubation", "screen-feeding", "screen-battle", "screen-milestone"].includes(activeScreen);
+
+function setPaused(on) {
+  paused = on;
+  document.getElementById("pause-overlay").classList.toggle("hidden", !on);
+  syncFreeze();
+}
+function pauseGame() {
+  if (paused || panelOpen() || !canPause()) return;
+  setPaused(true);
+  saveGame();
+  document.getElementById("pause-resume").focus();
+}
+function syncFreeze() {
+  const freeze = paused || panelOpen();
+  if (freeze === !!frozenAt) return;
+  const now = performance.now();
+  document.body.classList.toggle("all-frozen", freeze);
+  if (freeze) {
+    frozenAt = now;
+    incRound.predators.forEach(holdPredator);
+    return;
+  }
+  const gap = now - frozenAt;
+  frozenAt = 0;
+  if (typing.startTime) typing.startTime += gap;
+  for (const x of [...incRound.predators, ...feedRound.foods]) {
+    if (x.startTime) x.startTime += gap;
+    if (x.frozenUntil) x.frozenUntil += gap;
+  }
+  feedRound.nextEnemyAt += gap;
+  if (battle) battle.last = now;
+  incRound.predators.forEach(p => walkPredator(p, p.msLeft));
+}
+document.querySelectorAll("[data-pause]").forEach(b => b.addEventListener("click", pauseGame));
+document.getElementById("pause-resume").addEventListener("click", () => setPaused(false));
+document.getElementById("pause-quit").addEventListener("click", () => goToTitle());
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.repeat) return;
+  if (panelOpen()) { closeStats(); closeEquip(); closeRoadmap(); }
+  else if (paused) setPaused(false);
+  else pauseGame();
+});
+// Switching tabs or windows pauses by itself
+document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+window.addEventListener("blur", pauseGame);
 
 function toast(msg, ms = 2400) {
   const t = document.getElementById("toast");
@@ -3081,6 +3167,7 @@ const typing = {
   },
   start() {
     typing.active = true;
+    if (document.hidden) setTimeout(pauseGame, 0); // a round that began while the tab was hidden
     typing.resetInactivity();
   },
   stop() {
@@ -3090,7 +3177,7 @@ const typing = {
 };
 
 document.addEventListener("keydown", (e) => {
-  if (!typing.active) return;
+  if (!typing.active || frozenAt) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (["Tab","CapsLock","Escape","Shift","Control","Alt","Meta","Enter","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
 
@@ -3210,7 +3297,7 @@ function startIncubation() {
   typing.start();
   incRound.spawnTimer = setInterval(spawnPredator, 4500);
   incRound.hpTimer = setInterval(() => {
-    if (gameState.hp < gameState.maxHp) {
+    if (gameState.hp < gameState.maxHp && !frozenAt) {
       gameState.hp = Math.min(gameState.maxHp, gameState.hp + 1);
       updateHud();
     }
@@ -3221,7 +3308,7 @@ function startIncubation() {
 function cleanupIncubation() {
   if (incRound.spawnTimer) clearInterval(incRound.spawnTimer);
   if (incRound.hpTimer) clearInterval(incRound.hpTimer);
-  for (const p of incRound.predators) clearTimeout(p.arrivalTimer);
+  incRound.predators.forEach(stopPredatorTimers);
   incRound.spawnTimer = null;
   incRound.hpTimer = null;
   incRound.predators = [];
@@ -3238,7 +3325,7 @@ function easierWords() {
 }
 
 function spawnPredator() {
-  if (activeScreen !== "screen-incubation") return;
+  if (activeScreen !== "screen-incubation" || frozenAt) return;
   if (incRound.predators.length >= 2) return;
   // pick predator allowed at this level
   const pool = GAME_DATA.predators.filter(p => p.startLevel <= gameState.level);
@@ -3273,16 +3360,32 @@ function spawnPredator() {
   el.style.width = width + "px";
   el.style.right = -Math.min(width + 20, 130) + "px"; // long sentences start mostly in view, ready to read
   void el.offsetWidth; // place it at the start before the walk begins
-  el.style.transition = "right " + speedMs + "ms linear";
-  el.style.right = (trackWidth - width - stopLeft) + "px";
-  const predator = { id, el, ...plan, name: pdef.name, typedIndex: 0, errors: 0, startTime: null, speedMs, arrivalTimer: null };
-  predator.arrivalTimer = setTimeout(() => predatorReachesEgg(predator), speedMs);
-  setTimeout(() => { if (incRound.predators.includes(predator)) el.classList.add("close"); }, speedMs * 0.7);
+  const predator = { id, el, ...plan, name: pdef.name, typedIndex: 0, errors: 0, startTime: null, speedMs, stopRight: trackWidth - width - stopLeft };
+  walkPredator(predator, speedMs);
   incRound.predators.push(predator);
   // a quick one goes first, unless a word is already half typed
   if (!incRound.activeId || (plan.kind === "quick" && typing.typedIndex === 0)) setActivePredator(predator.id);
   renderPredatorWords();
   announceAttacker(plan, pdef.name, track.parentElement);
+}
+
+// Walk the rest of the way to the egg, `ms` from now
+function walkPredator(p, ms) {
+  p.arrivesAt = performance.now() + ms;
+  p.el.style.transition = "right " + ms + "ms linear";
+  p.el.style.right = p.stopRight + "px";
+  p.arrivalTimer = setTimeout(() => predatorReachesEgg(p), ms);
+  p.closeTimer = setTimeout(() => p.el.classList.add("close"), Math.max(0, ms - p.speedMs * 0.3));
+}
+function stopPredatorTimers(p) {
+  clearTimeout(p.arrivalTimer);
+  clearTimeout(p.closeTimer);
+}
+function holdPredator(p) {
+  stopPredatorTimers(p);
+  p.msLeft = Math.max(0, p.arrivesAt - performance.now());
+  p.el.style.right = getComputedStyle(p.el).right;
+  p.el.style.transition = "none";
 }
 
 function setActivePredator(id) {
@@ -3324,7 +3427,7 @@ function renderPredatorWords() {
 function onIncubationWordComplete(p, elapsedMs, totalChars, errors) {
   const standing = knockGiant(p);
   if (!standing) {
-    if (p.arrivalTimer) clearTimeout(p.arrivalTimer);
+    stopPredatorTimers(p);
     critterFlee(p.el, "right", "-50%");
     incRound.predators = incRound.predators.filter(x => x.id !== p.id);
   }
@@ -3469,7 +3572,7 @@ function startFeeding() {
   feedRound.driftTimer = setInterval(driftFoods, 50);
   feedRound.nextEnemyAt = performance.now() + 6000;
   feedRound.hpTimer = setInterval(() => {
-    if (gameState.hp < gameState.maxHp && !panelOpen()) {
+    if (gameState.hp < gameState.maxHp && !frozenAt) {
       gameState.hp = Math.min(gameState.maxHp, gameState.hp + 1);
       updateHud();
     }
@@ -3489,13 +3592,8 @@ function cleanupFeed() {
   document.querySelectorAll("#feed-field .food-item").forEach(el => el.remove());
 }
 
-// Stats, equipment or map is open over the game, so nothing should move or attack
-function panelOpen() {
-  return ["screen-stats", "screen-equipment", "screen-roadmap"].some(id => document.getElementById(id).classList.contains("active"));
-}
-
 function spawnFood() {
-  if (activeScreen !== "screen-feeding" || panelOpen()) return;
+  if (activeScreen !== "screen-feeding" || frozenAt) return;
   if (feedRound.foods.length >= 3) return;
   const dino = getDino();
   if (gameState.level >= ENEMY_LEVEL && !feedRound.foods.some(f => f.enemy) && performance.now() >= feedRound.nextEnemyAt) {
@@ -3640,7 +3738,7 @@ function dinoRests() {
 
 function driftFoods() {
   const field = document.getElementById("feed-field");
-  if (!field || panelOpen()) return;
+  if (!field || frozenAt) return;
   const fieldRect = field.getBoundingClientRect();
   const pace = 1 - (accessoryBonus().slowField || 0);
   for (const f of [...feedRound.foods]) {
@@ -3855,6 +3953,7 @@ function renderMilestone() {
   updateMilestoneStats();
 }
 function updateMilestoneStats() {
+  if (frozenAt) return;
   let elapsed = 0;
   if (typing.startTime) elapsed = (performance.now() - typing.startTime) / 1000;
   document.getElementById("milestone-time").textContent = elapsed.toFixed(1) + "s";
@@ -3977,9 +4076,11 @@ document.getElementById("milestone-skip").addEventListener("click", () => {
 function openStats() {
   renderStatsPanel();
   document.getElementById("screen-stats").classList.add("active");
+  syncFreeze();
 }
 function closeStats() {
   document.getElementById("screen-stats").classList.remove("active");
+  syncFreeze();
 }
 
 function renderStatsPanel() {
@@ -4072,9 +4173,11 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 function openEquip() {
   renderEquipPanel();
   document.getElementById("screen-equipment").classList.add("active");
+  syncFreeze();
 }
 function closeEquip() {
   document.getElementById("screen-equipment").classList.remove("active");
+  syncFreeze();
 }
 document.getElementById("equip-close").addEventListener("click", closeEquip);
 
@@ -4160,8 +4263,12 @@ function renderEquipPanel() {
 function openRoadmap() {
   renderRoadmap();
   document.getElementById("screen-roadmap").classList.add("active");
+  syncFreeze();
 }
-function closeRoadmap() { document.getElementById("screen-roadmap").classList.remove("active"); }
+function closeRoadmap() {
+  document.getElementById("screen-roadmap").classList.remove("active");
+  syncFreeze();
+}
 
 function renderRoadmap() {
   if (!gameState.selectedDino) return;
@@ -4609,6 +4716,7 @@ function holdCharge() {
   battle.chargeHeld = accessoryBonus().predatorPause ? 4000 : 0; // Alpha Roar
 }
 function battleTick() {
+  if (frozenAt) return;
   const now = performance.now();
   // small steps only, so a hidden tab or a sleeping laptop never counts against the player
   const dt = Math.min(200, now - battle.last) * (1 - (accessoryBonus().slowField || 0));
@@ -4776,6 +4884,8 @@ function goToTitle() {
   typing.stop();
   cleanupIncubation();
   cleanupFeed();
+  cleanupBattle();
+  clearInterval(milestone.timer);
   document.getElementById("btn-continue").disabled = !hasAnyProfile();
   showScreen("screen-title");
 }
