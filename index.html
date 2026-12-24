@@ -1388,6 +1388,87 @@ button.btn.success   { background: var(--color-success); }
 .conquest-card .c-name { font-family: 'Fredoka', cursive; font-size: 14px; margin: 4px 0 2px; }
 .conquest-card .c-meta { font-size: 11px; color: var(--color-text-dim); }
 
+.conquest-card.ready { border-color: var(--color-xp); background: rgba(255,215,0,0.12); }
+.conquest-card .btn { font-size: 16px; padding: 8px 14px; margin-top: 8px; }
+.icon-btn.has-battle { animation: pulse-active 1.2s ease-in-out infinite; box-shadow: 0 0 0 3px var(--color-xp), 0 0 18px rgba(255,215,0,0.8); }
+
+/* ───────── Boss battle ───────── */
+.battle-bars { width: 100%; max-width: 1100px; display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.battle-side { align-self: stretch; flex: 1; background: rgba(45,27,16,0.88); border-radius: 14px; padding: 8px 14px; }
+.battle-side .who { display: flex; justify-content: space-between; font-family: 'Fredoka', cursive; font-size: 20px; margin-bottom: 4px; }
+.battle-side .bar { width: 100%; height: 18px; }
+.charge-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--color-text-dim); white-space: nowrap; }
+.battle-side .bar.charge { height: 9px; flex: 1; width: auto; }
+.bar.charge .fill { background: linear-gradient(90deg, #FFB347, #E84855); transition: none; }
+.bar.charge.full .fill { animation: pulse-bright 0.35s linear infinite; }
+#battle-leave { flex: none; font-size: 16px; padding: 10px 14px; }
+.arena { max-width: 1100px; }
+.arena-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.firefly { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #F6FF9E; box-shadow: 0 0 12px 4px rgba(230,255,120,0.7); animation: firefly 5s ease-in-out infinite; }
+.battle-dino { position: absolute; left: 9%; bottom: 22px; font-size: clamp(100px, 14vw, 150px); line-height: 1; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.5)); z-index: 3; }
+.battle-dino .face { display: inline-block; transform: scaleX(-1); } /* the pictures look left */
+.battle-dino .face > span { display: inline-block; animation: battle-breathe 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
+.battle-dino .pic-badge { transform: scaleX(-1); }
+.battle-dino.strike { animation: dino-strike 0.6s; z-index: 5; }
+.battle-dino.power  { animation: dino-power 0.75s; z-index: 5; }
+.battle-dino.struck { animation: struck 0.45s ease-out; }
+.battle-dino.guard::after {
+  content: ""; position: absolute; inset: -12%; border-radius: 50%; transform: scale(1);
+  background: radial-gradient(circle, rgba(143,211,255,0.15) 40%, rgba(143,211,255,0.6)); border: 4px solid #8FD3FF; animation: guard-pop 0.7s ease-out both;
+}
+.boss { position: absolute; right: 3%; bottom: 4px; width: clamp(250px, 35vw, 360px); z-index: 2; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.55)); }
+.boss svg { display: block; width: 100%; overflow: visible; }
+.boss svg g[class] { transform-box: fill-box; }
+.boss .b-body  { animation: battle-breathe 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.boss .b-crown { animation: boss-sway 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.boss .b-arm-l { animation: boss-arm 2.6s ease-in-out infinite; transform-origin: 100% 15%; }
+.boss .b-arm-r { animation: boss-arm 2.6s ease-in-out -1.3s infinite reverse; transform-origin: 0% 15%; }
+.boss .b-jaw   { animation: boss-jaw 2.6s ease-in-out infinite; }
+.boss .b-eyes  { animation: boss-glow 1.8s ease-in-out infinite; }
+.boss.angry .b-body, .boss.angry .b-arm-l, .boss.angry .b-arm-r, .boss.angry .b-jaw { animation-duration: 1.1s; }
+.boss.angry svg { filter: hue-rotate(-38deg) saturate(1.5); }
+.boss.hurt { animation: boss-hurt 0.45s ease-out; }
+.boss.rearing { animation: boss-rear 0.5s ease-in-out infinite alternate; }
+.boss.rearing .b-arm-l { animation: none; transform: rotate(58deg); transition: transform 0.4s; }
+.boss.rearing .b-arm-r { animation: none; transform: rotate(-58deg); transition: transform 0.4s; }
+.boss.slam { animation: boss-slam 0.7s; z-index: 6; }
+.boss.dizzy { animation: boss-dizzy 1.6s ease-in-out infinite; }
+.boss.dizzy::before { content: "💫"; position: absolute; left: 38%; top: 6%; font-size: 72px; z-index: 3; }
+.boss.beaten { animation: boss-beaten 1.3s ease-in both; }
+.battle-moves { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; z-index: 7; pointer-events: none; padding: 0 16px; }
+.move { background: rgba(45,27,16,0.92); border: 3px solid rgba(255,245,225,0.25); border-radius: 16px; padding: 8px 18px 10px; text-align: center; transition: opacity 0.15s, transform 0.15s; }
+.move .label { font-size: 15px; font-weight: 700; color: var(--color-text-dim); }
+.move .word-bubble { font-family: 'Fredoka', cursive; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: 1px; }
+.move .typed { color: var(--color-success); }
+.move.chosen { border-color: var(--color-xp); transform: scale(1.06); }
+.move.dimmed { opacity: 0.35; }
+.move.block { border-color: #8FD3FF; background: rgba(20,45,70,0.95); animation: pulse-active 0.7s ease-in-out infinite; }
+.move.finish { border-color: var(--color-xp); max-width: 760px; box-shadow: 0 0 30px rgba(255,215,0,0.6); }
+.move .timer { height: 8px; border-radius: 4px; background: #8FD3FF; margin-top: 6px; transform-origin: 0 50%; }
+.battle-banner { position: absolute; top: 42%; left: 0; right: 0; text-align: center; font-family: 'Fredoka', cursive; font-size: clamp(30px, 5vw, 54px); color: var(--color-xp); text-shadow: 0 4px 0 rgba(0,0,0,0.6); z-index: 8; pointer-events: none; animation: battle-banner 1.8s ease-out both; }
+.battle-result { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); z-index: 20; }
+.battle-result.hidden { display: none; }
+.battle-result .card { background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel)); border-radius: 24px; padding: 26px 36px; width: min(620px, 92vw); text-align: center; box-shadow: 0 0 60px rgba(255,215,0,0.4), 0 10px 0 rgba(0,0,0,0.4); animation: levelup-burst 0.5s ease-out; }
+.battle-result h1 { font-size: 34px; color: var(--color-xp); margin-bottom: 8px; }
+.battle-result p { font-size: 18px; margin: 8px 0; }
+.battle-result .prize { font-family: 'Fredoka', cursive; font-size: 22px; color: var(--color-xp); }
+@keyframes pulse-bright { 50% { filter: brightness(1.7); } }
+@keyframes firefly { 0%, 100% { transform: translate(0,0); opacity: 0.2; } 50% { transform: translate(40px,-30px); opacity: 1; } }
+@keyframes battle-breathe { 0%, 100% { transform: scale(1,1); } 50% { transform: scale(1.02,0.965); } }
+@keyframes boss-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes boss-arm  { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(9deg); } }
+@keyframes boss-jaw  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(9px); } }
+@keyframes boss-glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; filter: drop-shadow(0 0 9px #FFE45C); } }
+@keyframes boss-hurt { 0%, 100% { transform: translateX(0); filter: brightness(1); } 20% { transform: translateX(26px) rotate(5deg); filter: brightness(2); } 60% { transform: translateX(-8px) rotate(-2deg); } }
+@keyframes boss-rear { from { transform: translateX(10px) rotate(2deg); } to { transform: translateX(18px) rotate(4deg) scale(1.05); } }
+@keyframes boss-slam { 0% { transform: translateX(14px) rotate(6deg) scale(1.06); } 45% { transform: translateX(-82%) translateY(-24px) rotate(-14deg) scale(1.08); } 60% { transform: translateX(-82%) rotate(-10deg) scale(1.08); } 100% { transform: translateX(0) rotate(0); } }
+@keyframes boss-dizzy { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(6px); } }
+@keyframes boss-beaten { 0% { transform: rotate(0); } 25% { transform: translateX(-10px) rotate(-5deg); } 100% { transform: translateX(40px) translateY(70%) rotate(38deg) scale(0.7); opacity: 0; } }
+@keyframes dino-strike { 0%, 100% { transform: translate(0,0); } 20% { transform: translate(-18px,4px) scale(1.06,0.9); } 50% { transform: translate(min(30vw,330px),-46px) rotate(12deg) scale(1.1); } 62% { transform: translate(min(32vw,350px),-14px) rotate(4deg) scale(1.1); } }
+@keyframes dino-power  { 0%, 100% { transform: translate(0,0); } 22% { transform: translate(-34px,8px) scale(1.12,0.8); } 48% { transform: translate(min(26vw,280px),-130px) rotate(-14deg) scale(1.25); } 60% { transform: translate(min(33vw,360px),-20px) rotate(22deg) scale(1.35); } 72% { transform: translate(min(32vw,350px),-10px) scale(1.25); } }
+@keyframes guard-pop { 0% { transform: scale(0.4); opacity: 0; } 25% { transform: scale(1.08); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+@keyframes battle-banner { 0% { transform: scale(0.5); opacity: 0; } 18% { transform: scale(1.12); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+
 /* ───────── Evolution Choice screen ───────── */
 #screen-evolve-choice {
   background: rgba(0,0,0,0.85);
@@ -1818,6 +1899,30 @@ button.btn.success   { background: var(--color-success); }
   <div id="roadmap-body"></div>
 </div>
 
+<!-- ─────────── Screen: Boss Battle ─────────── -->
+<div id="screen-battle" class="screen">
+  <div class="battle-bars">
+    <div class="battle-side">
+      <div class="who"><span id="battle-dino-name"></span><span id="battle-dino-hp"></span></div>
+      <div class="bar hp"><div class="fill" id="battle-dino-fill"></div></div>
+    </div>
+    <button class="btn secondary" id="battle-leave">Leave</button>
+    <div class="battle-side">
+      <div class="who"><span id="battle-boss-name"></span><span id="battle-boss-hp"></span></div>
+      <div class="bar hp"><div class="fill" id="battle-boss-fill"></div></div>
+      <div class="charge-row">Next attack <div class="bar charge" id="battle-charge"><div class="fill" id="battle-charge-fill"></div></div></div>
+    </div>
+  </div>
+  <div class="play-field arena" id="arena">
+    <div id="arena-scene"></div>
+    <div class="battle-dino" id="battle-dino"></div>
+    <div class="boss" id="battle-boss"></div>
+    <div class="battle-moves" id="battle-moves"></div>
+  </div>
+  <div class="keyboard" id="kb-battle"></div>
+  <div class="battle-result hidden" id="battle-result"></div>
+</div>
+
 <!-- ─────────── Screen: Evolution Choice ─────────── -->
 <div id="screen-evolve-choice" class="screen">
   <div class="evolve-card">
@@ -2013,9 +2118,14 @@ const GAME_DATA = {
     }
   },
 
-  // ─── Conquest regions (unlock at level 50+) ──────────────────────────────
+  // ─── Map places. A place with a boss can be played; the others are still to come ───
   conquests: [
-    { id: "fern-forest",     name: "Fern Forest",      emoji: "🌲", unlockLevel: 50,  description: "Tame the ancient ferns of the lowland valleys" },
+    { id: "fern-forest",     name: "Fern Forest",      emoji: "🌲", unlockLevel: 12,  description: "Something with thorns is guarding the ferns",
+      boss: {
+        name: "Bramblejaw", art: "bramblejaw", hp: 150,
+        chargeMs: 17000, damage: 22,   // how long it takes to get ready, and how hard it hits
+        finisher: "Ferns are even older than the dinosaurs."
+      } },
     { id: "lava-mountain",   name: "Lava Mountain",    emoji: "🌋", unlockLevel: 55,  description: "Climb the smoking peak and rule its slopes" },
     { id: "deep-jungle",     name: "Deep Jungle",      emoji: "🌴", unlockLevel: 60,  description: "Conquer the tangled vines of the wildest jungle" },
     { id: "frozen-tundra",   name: "Frozen Tundra",    emoji: "❄️", unlockLevel: 65,  description: "Survive and thrive on the great ice plains" },
@@ -2440,6 +2550,15 @@ function critterFlee(el, side, offscreen) {
   }, 250);
   setTimeout(() => el.remove(), 1000);
 }
+function impactStar(x, y, blocked) {
+  const burst = document.createElement("div");
+  burst.className = "bite-burst" + (blocked ? " blocked" : "");
+  burst.innerHTML = blocked ? pic("🛡️") : "";
+  burst.style.left = x + "px";
+  burst.style.top = y + "px";
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), 450);
+}
 // Leap at the target, bite, then run off
 function critterAttack(el, targetSelector, side, offscreen, blocked) {
   const from = el.querySelector(".creature").getBoundingClientRect();
@@ -2454,13 +2573,7 @@ function critterAttack(el, targetSelector, side, offscreen, blocked) {
       target.classList.add("struck");
       setTimeout(() => target.classList.remove("struck"), 450);
     }
-    const burst = document.createElement("div");
-    burst.className = "bite-burst" + (blocked ? " blocked" : "");
-    burst.innerHTML = blocked ? pic("🛡️") : "";
-    burst.style.left = (to.left + to.width * 0.75) + "px";
-    burst.style.top = (to.top + to.height * 0.6) + "px";
-    document.body.appendChild(burst);
-    setTimeout(() => burst.remove(), 450);
+    impactStar(to.left + to.width * 0.75, to.top + to.height * 0.6, blocked);
   }, 430);
   setTimeout(() => critterFlee(el, side, offscreen), 750);
 }
@@ -2689,6 +2802,9 @@ function showRoundSummary(phase) {
     evoEl.innerHTML = "";
   }
 
+  const opened = GAME_DATA.conquests.filter(c => c.boss && round.levelsGained.includes(c.unlockLevel));
+  evoEl.innerHTML += opened.map(c => `<div class="sum-evo">🗺️ ${c.name} is open! Tap the glowing map to find it.</div>`).join("");
+
   const practice = practiceKeysHTML();
   document.getElementById("summary-practice").innerHTML = practice ? "💪 Keys to practice:" + practice : "";
 
@@ -2710,6 +2826,7 @@ function updateHud() {
   const xpNeed = GAME_DATA.xpToLevel(gameState.level);
   const xpPct = clamp((gameState.xp / xpNeed) * 100, 0, 100);
   const hpPct = clamp((gameState.hp / gameState.maxHp) * 100, 0, 100);
+  document.getElementById("feed-btn-map").classList.toggle("has-battle", GAME_DATA.conquests.some(c => canBattle(c) && !gameState.conqueredRegions.includes(c.id)));
   // incubation
   document.getElementById("inc-level").textContent = "Lv " + gameState.level;
   document.getElementById("inc-xp-fill").style.width = xpPct + "%";
@@ -2935,6 +3052,7 @@ const typing = {
   target: "",         // the active target word/sentence
   typedIndex: 0,
   errors: 0,
+  choices: null,      // words to pick from: the first letter typed decides which
   shift: false,       // true when the letters must be typed with Shift held
   scoredIndex: -1,    // last position counted in keyStats, so each letter counts once
   startTime: null,
@@ -2953,6 +3071,7 @@ const typing = {
   setTarget(t, shift = false) {
     typing.target = t;
     typing.shift = shift;
+    typing.choices = null;
     typing.typedIndex = 0;
     typing.errors = 0;
     typing.scoredIndex = -1;
@@ -2987,6 +3106,9 @@ document.addEventListener("keydown", (e) => {
   if (typing.typedIndex >= typing.target.length) return;
   e.preventDefault();
   if (!typing.startTime) typing.startTime = performance.now();
+  if (typing.choices && typing.typedIndex === 0) {
+    typing.target = typing.choices.find(w => w[0].toLowerCase() === e.key.toLowerCase()) || typing.target;
+  }
   const expected = typing.target.charAt(typing.typedIndex);
   const hit = e.key.toLowerCase() === expected.toLowerCase();
   if (hit && typing.shift && !e.shiftKey) { // right letter, just missing Shift: a nudge, not a mistake
@@ -4148,26 +4270,30 @@ function renderRoadmap() {
   // Conquests
   const conquestsHtml = `
     <div class="roadmap-section">
-      <h3>🗺️ Conquests (Lv 50+)</h3>
+      <h3>🗺️ Places to Conquer</h3>
       <div style="font-size:13px;color:var(--color-text-dim);margin-bottom:8px;">
-        Once fully evolved, your dino sets out to conquer distant lands!
+        Each place has a boss. Beat it by typing!
       </div>
       <div class="conquest-grid">
         ${GAME_DATA.conquests.map(c => {
-          const unlocked = lvl >= c.unlockLevel;
-          const conquered = gameState.conqueredRegions && gameState.conqueredRegions.includes(c.id);
-          return `<div class="conquest-card ${unlocked ? (conquered ? 'unlocked' : '') : 'locked'}">
-            <div class="c-emoji">${c.emoji}</div>
+          const conquered = gameState.conqueredRegions.includes(c.id);
+          const ready = canBattle(c);
+          const status = conquered ? "Conquered!" : ready ? "Boss: " + c.boss.name : c.boss ? "Unlocks at Lv " + c.unlockLevel : "Coming soon";
+          return `<div class="conquest-card ${conquered ? 'unlocked' : ready ? 'ready' : 'locked'}">
+            <div class="c-emoji">${pic(c.emoji)}</div>
             <div class="c-name">${conquered ? '✅ ' : ''}${escapeHTML(c.name)}</div>
-            <div class="c-meta">${unlocked ? (conquered ? 'Conquered!' : 'Available') : 'Unlocks at Lv ' + c.unlockLevel}</div>
+            <div class="c-meta">${status}</div>
             <div style="font-size:11px;color:var(--color-text-dim);margin-top:4px;">${escapeHTML(c.description)}</div>
+            ${ready ? `<button class="btn" data-battle="${c.id}">${conquered ? "Battle again" : "⚔️ Battle!"}</button>` : ""}
           </div>`;
         }).join("")}
       </div>
     </div>
   `;
 
+  const placesFirst = GAME_DATA.conquests.some(canBattle); // otherwise they're far below, under the timeline
   document.getElementById("roadmap-body").innerHTML = `
+    ${placesFirst ? conquestsHtml : ""}
     <div class="roadmap-section">
       <div style="text-align:center;font-size:13px;color:var(--color-text-dim);margin-bottom:10px;">
         You are at <span style="color:var(--color-xp);font-weight:700;">Level ${lvl}</span>.
@@ -4175,8 +4301,12 @@ function renderRoadmap() {
       </div>
       <div class="timeline">${nodes.join("")}</div>
     </div>
-    ${conquestsHtml}
+    ${placesFirst ? "" : conquestsHtml}
   `;
+  document.querySelectorAll("#roadmap-body [data-battle]").forEach(btn => btn.addEventListener("click", () => {
+    closeRoadmap();
+    startBattle(btn.dataset.battle);
+  }));
 }
 
 document.getElementById("roadmap-close").addEventListener("click", closeRoadmap);
@@ -4238,6 +4368,377 @@ function describeBonus(b) {
   if (b.accuracyBonusThresholdReduction) return "Top XP bonus from 85% accuracy";
   return "Special";
 }
+
+/* ────────────────────────────────────────────────────────────────────────────
+   BOSS BATTLES (map places)
+   Pick a move by typing its word. When the boss's bar fills up it attacks, and
+   the block word has to be typed in time. At zero health one last sentence wins.
+   ────────────────────────────────────────────────────────────────────────── */
+const BLOCK_WORDS = ["block", "dodge", "duck", "guard", "jump", "roll", "shield"];
+
+// A fern leaf: a curved stem with leaflets that shrink towards the tip
+function frond(x, y, length, lean, color) {
+  let leaves = "", stem = `M${x} ${y}`;
+  for (let i = 1; i <= 12; i++) {
+    const t = i / 12, px = x + lean * t * t, py = y - length * (t - 0.18 * t * t), size = length * 0.26 * (1.08 - t);
+    stem += `L${px.toFixed(1)} ${py.toFixed(1)}`;
+    const tilt = lean * t * 0.35;
+    for (const side of [-1, 1]) {
+      leaves += `<ellipse cx="${(px + side * size / 2).toFixed(1)}" cy="${(py - size * 0.12).toFixed(1)}" rx="${(size / 2).toFixed(1)}" ry="${(size * 0.15).toFixed(1)}" transform="rotate(${(side * -24 + tilt * 0.3).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})"/>`;
+    }
+  }
+  return `<g fill="${color}"><path d="${stem}" fill="none" stroke="${color}" stroke-width="${(length * 0.03).toFixed(1)}"/>${leaves}</g>`;
+}
+
+const ARENAS = {
+  "fern-forest": () => {
+    const trunk = (x, w, c) => `<path d="M${x} 0L${x + w * 0.1} 380Q${x - w * 0.1} 420 ${x - w * 0.4} 440L${x + w * 1.4} 440Q${x + w * 1.1} 420 ${x + w * 0.9} 380L${x + w} 0Z" fill="${c}"/>`;
+    return `<svg class="arena-bg" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="ff-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0f3b34"/><stop offset=".6" stop-color="#3f8a55"/><stop offset="1" stop-color="#8dbb5c"/></linearGradient>
+        <linearGradient id="ff-ray" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7ffc2" stop-opacity=".5"/><stop offset="1" stop-color="#f7ffc2" stop-opacity="0"/></linearGradient>
+        <linearGradient id="ff-ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3c6b34"/><stop offset="1" stop-color="#1e3d22"/></linearGradient>
+      </defs>
+      <rect width="1000" height="440" fill="url(#ff-sky)"/>
+      ${[70, 230, 370, 520, 660, 830, 950].map((x, i) => trunk(x, 26 + i % 3 * 8, "#2b6b4a")).join("")}
+      ${[40, 180, 330, 470, 610, 760, 900].map((x, i) => frond(x, 385, 120 + i % 3 * 30, i % 2 ? 40 : -40, "#2f7a4b")).join("")}
+      <path d="M260 0L380 0L250 400L60 400Z M560 0L640 0L620 400L470 400Z M800 0L850 0L900 400L780 400Z" fill="url(#ff-ray)"/>
+      ${trunk(-30, 90, "#1c4433")}${trunk(945, 90, "#1c4433")}
+      <path d="M0 372Q250 345 500 366T1000 360V440H0Z" fill="url(#ff-ground)"/>
+      ${[[20, 170, -60], [70, 130, 70], [410, 80, -40], [455, 95, 40], [590, 75, 40], [940, 150, -70], [985, 180, 60]].map(([x, l, d]) => frond(x, 436, l, d, "#17442c")).join("")}
+    </svg>` + [[14, 40, 0], [36, 62, 1.4], [52, 30, 2.6], [68, 55, 3.3], [88, 35, 0.8]].map(([x, y, d]) => `<i class="firefly" style="left:${x}%;top:${y}%;animation-delay:-${d}s"></i>`).join("");
+  }
+};
+
+// Drawn for this game: an old stump with a thorny grin, in parts so it can move
+const BOSS_ART = {
+  bramblejaw: () => {
+    const thorn = (x, y, a, k = 1) => `<path d="M-7 0Q0 -6 0 -24Q4 -6 7 0Z" transform="translate(${x} ${y}) rotate(${a}) scale(${k})" fill="url(#bj-thorn)"/>`;
+    const teeth = (x0, x1, y, h, n) => Array.from({ length: n }, (_, i) => {
+      const w = (x1 - x0) / n, x = x0 + i * w, tall = h * (i % 2 ? 0.7 : 1);
+      return `<path d="M${x} ${y}L${x + w / 2} ${y + tall}L${x + w} ${y}Z"/>`;
+    }).join("");
+    const arm = side => `<g class="b-arm-${side}">
+        <path d="M112 176C70 170 40 190 34 232C32 250 40 262 52 268" fill="none" stroke="#24502c" stroke-width="34" stroke-linecap="round"/>
+        <path d="M112 172C70 166 44 188 38 230" fill="none" stroke="#5fa045" stroke-width="16" stroke-linecap="round"/>
+        ${thorn(82, 158, -18)}${thorn(52, 176, -48)}${thorn(22, 212, -80)}${thorn(70, 212, 140, 0.8)}
+        <ellipse cx="50" cy="272" rx="32" ry="29" fill="url(#bj-fist)"/>
+        ${thorn(20, 268, -90)}${thorn(28, 292, -135)}${thorn(50, 300, 180)}${thorn(74, 290, 135)}
+      </g>`;
+    return `<svg viewBox="0 0 360 380" aria-hidden="true">
+      <defs>
+        <linearGradient id="bj-bark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a8713f"/><stop offset=".55" stop-color="#6e4426"/><stop offset="1" stop-color="#3d2415"/></linearGradient>
+        <linearGradient id="bj-thorn" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0cf"/><stop offset="1" stop-color="#b07a4a"/></linearGradient>
+        <radialGradient id="bj-fist" cx=".35" cy=".3"><stop stop-color="#86c45a"/><stop offset="1" stop-color="#285a2f"/></radialGradient>
+        <radialGradient id="bj-moss" cx=".4" cy=".2"><stop stop-color="#a6d75f"/><stop offset="1" stop-color="#3c7a3a"/></radialGradient>
+        <radialGradient id="bj-mouth"><stop stop-color="#ff8a2a"/><stop offset=".6" stop-color="#8f1d14"/><stop offset="1" stop-color="#2a0a08"/></radialGradient>
+      </defs>
+      <ellipse cx="180" cy="368" rx="150" ry="12" fill="rgba(0,0,0,.4)"/>
+      <g class="b-crown">
+        ${frond(130, 110, 105, -62, "#3f8f45")}${frond(232, 110, 105, 62, "#3f8f45")}${frond(160, 100, 118, -22, "#5cb04e")}${frond(202, 100, 118, 26, "#5cb04e")}
+        <path d="M112 104C100 70 74 62 60 34M88 62C74 66 62 64 48 72M248 104C260 70 286 62 300 34M272 62C286 66 298 64 312 72" fill="none" stroke="#6e4426" stroke-width="13" stroke-linecap="round"/>
+      </g>
+      ${arm("l")}
+      <g transform="translate(360 0) scale(-1 1)">${arm("r")}</g>
+      <g class="b-body">
+        <path d="M98 330C70 340 52 356 40 372H130L150 350L176 372H204L222 350L240 372H322C306 354 288 340 264 330Z" fill="#4a2c19"/>
+        <path d="M96 116C84 190 82 270 92 346C130 362 230 362 270 346C280 270 276 190 264 116C240 92 122 92 96 116Z" fill="url(#bj-bark)"/>
+        <path d="M112 330C106 300 106 280 110 262M134 344C130 326 130 316 132 306M250 330C256 300 256 280 252 262M226 346C230 328 230 318 228 308M180 128V150M150 124C148 136 150 142 154 150M214 124C214 134 212 142 208 148" fill="none" stroke="#3d2415" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M84 132C84 98 128 84 180 84S276 98 276 132C270 150 256 132 246 138C236 162 224 134 210 132C196 130 190 146 178 136C164 126 152 154 140 138C126 126 112 158 102 142C96 136 88 146 84 132Z" fill="url(#bj-moss)"/>
+        ${thorn(104, 104, -40, 1.2)}${thorn(256, 104, 40, 1.2)}${thorn(142, 90, -14)}${thorn(218, 90, 14)}
+        <path d="M106 236Q180 210 256 236Q262 300 180 312Q98 300 106 236Z" fill="url(#bj-mouth)"/>
+        <g fill="#fff3d6">${teeth(112, 250, 230, 34, 7)}</g>
+        <g class="b-jaw">
+          <path d="M104 274Q180 306 258 274Q262 330 180 336Q98 330 104 274Z" fill="#7a4c2a"/>
+          <path d="M112 300Q180 326 250 300" fill="none" stroke="#3d2415" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+          <g fill="#fff3d6" transform="translate(0 572) scale(1 -1)">${teeth(122, 240, 286, 30, 6)}</g>
+        </g>
+        <path d="M108 164L168 192L160 206C136 214 112 200 108 164ZM252 164L192 192L200 206C224 214 248 200 252 164Z" fill="#1c0d07"/>
+        <g class="b-eyes" fill="#ffe45c"><path d="M118 178L160 197C146 207 124 202 118 178ZM242 178L200 197C214 207 236 202 242 178Z"/><g fill="#d8261c"><circle cx="138" cy="194" r="5.5"/><circle cx="220" cy="194" r="5.5"/></g></g>
+        <path d="M100 158L172 190M260 158L188 190" stroke="#4a2c19" stroke-width="13" stroke-linecap="round"/>
+        <g fill="#e84855"><circle cx="98" cy="136" r="8"/><circle cx="112" cy="146" r="6"/><circle cx="264" cy="132" r="8"/></g>
+      </g>
+    </svg>`;
+  }
+};
+
+const canBattle = (place) => !!place.boss && gameState.milestones.hatched && gameState.level >= place.unlockLevel;
+
+let battle = null;
+
+function startBattle(placeId) {
+  const place = GAME_DATA.conquests.find(c => c.id === placeId);
+  const boss = place.boss, dino = getDino();
+  cleanupBattle();
+  cleanupFeed();
+  resetRound();
+  const bossMax = Math.min(boss.hp * 2, boss.hp + (gameState.level - place.unlockLevel) * 4); // keeps up with your level
+  battle = {
+    place, boss, phase: "choose",
+    hp: gameState.maxHp, bossHp: bossMax, bossMax,
+    charge: 0, chargeHeld: 0, waiting: 0, blockLeft: 0, blockTotal: 1,
+    power: "", angry: false, last: performance.now(), timer: null
+  };
+  document.getElementById("arena-scene").innerHTML = ARENAS[place.id]();
+  document.getElementById("battle-dino").innerHTML = `<span class="face"><span>${dinoPic(dino, gameState.level, getCurrentEvolution(dino).emoji)}</span></span>`;
+  document.getElementById("battle-dino").className = "battle-dino";
+  document.getElementById("battle-boss").innerHTML = BOSS_ART[boss.art]();
+  document.getElementById("battle-boss").className = "boss";
+  document.getElementById("battle-dino-name").textContent = dino.name;
+  document.getElementById("battle-boss-name").textContent = boss.name;
+  document.getElementById("battle-result").classList.add("hidden");
+  buildKeyboard("kb-battle");
+  showScreen("screen-battle");
+  renderBattleBars();
+  battleBanner(boss.name + "!");
+  playGrowl();
+  typing.start();
+  holdCharge();
+  chooseMoves();
+  battle.timer = setInterval(battleTick, 50);
+  if (!gameState.milestones.battleSeen) {
+    gameState.milestones.battleSeen = true;
+    toast("Type a word to attack. Long words hit harder!", 5000);
+  }
+}
+
+function cleanupBattle() {
+  if (battle) {
+    clearInterval(battle.timer);
+    typing.onCorrect = typing.onWrong = typing.onComplete = null;
+    typing.setTarget("");
+  }
+  battle = null;
+  document.querySelectorAll(".battle-banner").forEach(b => b.remove());
+}
+
+function renderBattleBars() {
+  const set = (who, hp, max) => {
+    document.getElementById("battle-" + who + "-fill").style.width = clamp(hp / max * 100, 0, 100) + "%";
+    document.getElementById("battle-" + who + "-hp").textContent = Math.max(0, hp) + "/" + max;
+  };
+  set("dino", battle.hp, gameState.maxHp);
+  set("boss", battle.bossHp, battle.bossMax);
+}
+function battleBanner(text) {
+  const el = document.createElement("div");
+  el.className = "battle-banner";
+  el.textContent = text;
+  document.getElementById("arena").appendChild(el);
+  setTimeout(() => el.remove(), 1800);
+}
+// Plays a one-off animation class, restarting it if it's already running
+function playClass(id, name, ms) {
+  const el = document.getElementById(id);
+  el.classList.remove(name);
+  void el.offsetWidth;
+  el.classList.add(name);
+  setTimeout(() => el.classList.remove(name), ms);
+}
+function starOn(id, blocked, side = 0.5) {
+  const b = document.getElementById(id).getBoundingClientRect();
+  impactStar(b.left + b.width * side, b.top + b.height * 0.55, blocked);
+}
+
+// Each card shows a word; `moves` is [{ label, word, cls }]
+function renderMoves(moves) {
+  battle.moves = moves;
+  const started = typing.typedIndex > 0;
+  document.getElementById("battle-moves").innerHTML = moves.map(m => {
+    const mine = m.word === typing.target, n = mine ? typing.typedIndex : 0;
+    const state = started && moves.length > 1 ? (mine ? "chosen" : "dimmed") : "";
+    return `<div class="move ${m.cls || ""} ${state}"><div class="label">${m.label}</div>
+      <div class="word-bubble ${mine ? "active" : ""}"><span class="typed">${escapeHTML(m.word.slice(0, n))}</span><span>${escapeHTML(m.word.slice(n))}</span></div>
+      ${m.cls === "block" ? `<div class="timer" id="block-timer"></div>` : ""}</div>`;
+  }).join("");
+}
+function battleTarget(word, moves, onDone) {
+  typing.setTarget(word);
+  if (moves.length > 1) typing.choices = moves.map(m => m.word);
+  typing.onCorrect = () => renderMoves(battle.moves);
+  typing.onWrong = () => playClass("battle-moves", "wrong-flash", 200);
+  typing.onComplete = onDone;
+  renderMoves(moves);
+}
+
+function chooseMoves() {
+  const lists = GAME_DATA.wordLists, level = gameState.level;
+  const quick = level < 20 ? [...lists[4], ...lists[5]] : level < 35 ? lists[5] : lists[6];
+  const quickWord = pickForPractice([quick]) || pick(quick);
+  const strong = [...(level < 20 ? lists[6] : []), ...lists[7]].filter(w => w[0] !== quickWord[0]);
+  const power = pickForPractice([strong]) || pick(strong);
+  battle.phase = "choose";
+  battle.power = power;
+  battleTarget(quickWord, [{ label: "⚔️ Bite", word: quickWord }, { label: "💥 Power leap", word: power }], onAttackTyped);
+}
+
+function onAttackTyped(elapsedMs, totalChars, errors) {
+  const isPower = typing.target === battle.power;
+  let damage = totalChars * 1.5 + (isPower ? 3 : 0);
+  if (errors === 0) damage *= 1.25;
+  damage = Math.round(damage * (1 + getEquippedWeaponXPBonus()));
+  scoreWord(elapsedMs, totalChars, errors, document.getElementById("battle-dino"));
+  playClass("battle-dino", isPower ? "power" : "strike", isPower ? 750 : 600);
+  hurtBoss(damage, isPower ? 430 : 320);
+  if (battle.bossHp <= 0) { startFinisher(); return; }
+  if (battle.charge >= 1) startBlock();
+  else chooseMoves();
+}
+function hurtBoss(damage, delay) {
+  const mine = battle;
+  battle.bossHp = Math.max(0, battle.bossHp - damage);
+  setTimeout(() => {
+    if (battle !== mine) return;
+    starOn("battle-boss", false, 0.35);
+    playClass("battle-boss", "hurt", 450);
+    showFloatUp("-" + damage, document.getElementById("battle-boss"));
+    playNom();
+    renderBattleBars();
+  }, delay);
+  if (!battle.angry && battle.bossHp > 0 && battle.bossHp <= battle.bossMax / 2) {
+    battle.angry = true;
+    document.getElementById("battle-boss").classList.add("angry");
+    battleBanner(battle.boss.name + " is angry!");
+    playGrowl();
+  }
+}
+
+function holdCharge() {
+  battle.charge = 0;
+  battle.waiting = 0;
+  battle.chargeHeld = accessoryBonus().predatorPause ? 4000 : 0; // Alpha Roar
+}
+function battleTick() {
+  const now = performance.now();
+  // small steps only, so a hidden tab or a sleeping laptop never counts against the player
+  const dt = Math.min(200, now - battle.last) * (1 - (accessoryBonus().slowField || 0));
+  battle.last = now;
+  if (battle.phase === "choose") {
+    if (battle.chargeHeld > 0) { battle.chargeHeld -= dt; return; }
+    battle.charge = Math.min(1, battle.charge + dt / (battle.boss.chargeMs * (battle.angry ? 0.75 : 1)));
+    document.getElementById("battle-charge-fill").style.width = battle.charge * 100 + "%";
+    document.getElementById("battle-charge").classList.toggle("full", battle.charge >= 1);
+    if (battle.charge >= 1) {
+      battle.waiting += dt; // let a half-typed word finish first
+      if (typing.typedIndex === 0 || battle.waiting > 5000) startBlock();
+    }
+  } else if (battle.phase === "block") {
+    battle.blockLeft -= dt;
+    const bar = document.getElementById("block-timer");
+    if (bar) bar.style.transform = `scaleX(${clamp(battle.blockLeft / battle.blockTotal, 0, 1)})`;
+    if (battle.blockLeft <= 0) bossLandsHit();
+  }
+}
+
+function startBlock() {
+  battle.phase = "block";
+  const word = pick(BLOCK_WORDS);
+  battle.blockTotal = battle.blockLeft = 3000 + word.length * 1500; // enough at 8 words a minute
+  document.getElementById("battle-boss").classList.add("rearing");
+  playGrowl();
+  battleTarget(word, [{ label: "🛡️ Quick, block it!", word, cls: "block" }], onBlockTyped);
+}
+function endBossTurn() {
+  document.getElementById("battle-boss").classList.remove("rearing");
+  playClass("battle-boss", "slam", 700);
+  document.getElementById("battle-charge-fill").style.width = "0%";
+  document.getElementById("battle-charge").classList.remove("full");
+  holdCharge();
+}
+function onBlockTyped(elapsedMs, totalChars, errors) {
+  scoreWord(elapsedMs, totalChars, errors, document.getElementById("battle-dino"));
+  endBossTurn();
+  playClass("battle-dino", "guard", 700);
+  setTimeout(() => starOn("battle-dino", true, 0.9), 320);
+  hurtBoss(8, 560); // it bounces off your shield
+  if (battle.bossHp <= 0) startFinisher();
+  else chooseMoves();
+}
+function bossLandsHit() {
+  const damage = Math.round(battle.boss.damage * (1 - getDamageReduction()));
+  const mine = battle;
+  battle.hp = Math.max(0, battle.hp - damage);
+  endBossTurn();
+  setTimeout(() => {
+    if (battle !== mine) return;
+    starOn("battle-dino", false, 0.7);
+    playClass("battle-dino", "struck", 450);
+    showFloatUp("-" + damage, document.getElementById("battle-dino"));
+    document.getElementById("arena").classList.add("rumble");
+    setTimeout(() => document.getElementById("arena").classList.remove("rumble"), 500);
+    renderBattleBars();
+  }, 320);
+  if (battle.hp <= 0) endBattle(false);
+  else chooseMoves();
+}
+
+function startFinisher() {
+  battle.phase = "finish";
+  const bossEl = document.getElementById("battle-boss"), text = battle.boss.finisher;
+  bossEl.classList.remove("rearing");
+  bossEl.classList.add("dizzy");
+  document.getElementById("battle-charge-fill").style.width = "0%";
+  battleBanner("Finish it!");
+  battleTarget(text, [{ label: "⭐ It's dizzy! Type this to win. Take your time.", word: text, cls: "finish" }], (elapsedMs, totalChars, errors) => {
+    scoreWord(elapsedMs, totalChars, errors, document.getElementById("battle-dino"));
+    playClass("battle-dino", "power", 750);
+    const mine = battle;
+    setTimeout(() => {
+      if (battle !== mine) return;
+      starOn("battle-boss", false, 0.4);
+      bossEl.className = "boss angry beaten";
+      playHatch();
+    }, 430);
+    endBattle(true);
+  });
+}
+
+function endBattle(won) {
+  battle.phase = "over";
+  clearInterval(battle.timer);
+  typing.stop();
+  typing.setTarget("");
+  const { place, boss } = battle, mine = battle, dino = getDino();
+  const first = won && !gameState.conqueredRegions.includes(place.id);
+  if (won) {
+    if (first) {
+      gameState.conqueredRegions.push(place.id);
+      gameState.maxHp += 10;
+    }
+    awardXP(first ? 400 : 100);
+  }
+  gameState.hp = gameState.maxHp;
+  saveGame();
+  const acc = round.accCount ? Math.round(round.accSum / round.accCount) : 100;
+  const levelUp = round.levelsGained.length ? `<p class="prize">⭐ Level up! You reached Level ${gameState.level}</p>` : "";
+  setTimeout(() => {
+    if (battle !== mine) return;
+    const box = document.getElementById("battle-result");
+    document.getElementById("battle-moves").innerHTML = "";
+    box.innerHTML = won
+      ? `<div class="card"><h1>🏆 You beat ${boss.name}!</h1>
+          <p>${place.name} belongs to ${dino.name} now.</p>
+          <p class="prize">+${first ? 400 : 100} XP${first ? " and +10 health, forever" : ""}</p>${levelUp}
+          <p>${round.wordsTyped} words · ${acc}% accuracy · best speed ${round.bestGwam || "–"}</p>
+          <button class="btn success" id="battle-done">Keep Going!</button></div>`
+      : `<div class="card"><h1>💤 ${dino.name} needs a rest</h1>
+          <p>${mine.bossHp <= mine.bossMax * 0.4 ? "So close!" : "Good try!"} ${boss.name} had ${Math.ceil(mine.bossHp / mine.bossMax * 100)}% health left.</p>
+          <p>Tip: when the card turns blue, type the block word first.</p>${levelUp}
+          <button class="btn success" id="battle-again">Try Again!</button>
+          <button class="btn secondary" id="battle-done">Back to my dino</button></div>`;
+    box.classList.remove("hidden");
+    if (won) { playLevelUp(); confettiBurst(window.innerWidth / 2, window.innerHeight / 3, 70); }
+    document.getElementById("battle-done").addEventListener("click", leaveBattle);
+    const again = document.getElementById("battle-again");
+    if (again) again.addEventListener("click", () => startBattle(place.id));
+  }, won ? 1900 : 1000);
+}
+function leaveBattle() {
+  cleanupBattle();
+  typing.stop();
+  continueAfterRound(); // also picks up any challenge from a level gained here
+}
+document.getElementById("battle-leave").addEventListener("click", leaveBattle);
 
 /* ────────────────────────────────────────────────────────────────────────────
    BUTTON WIRING
