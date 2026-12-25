@@ -310,6 +310,46 @@ button.btn.success   { background: var(--color-success); }
 #screen-title .title-eggs span:nth-child(3) { animation-delay: 0.8s; }
 
 #screen-title .button-row { display: flex; gap: 20px; }
+#screen-title.has-saves .title-eggs { display: none; }
+#screen-title.has-saves h1 { font-size: clamp(56px, 10vw, 104px); }
+#screen-title.has-saves .subtitle { margin-bottom: 28px; }
+.home-saves { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 32px; }
+.home-save {
+  display: flex; align-items: center; gap: 14px; width: 290px; padding: 12px 16px;
+  font: inherit; text-align: left; color: var(--color-text); cursor: pointer;
+  background: rgba(45,27,16,0.88); border: 3px solid var(--color-panel-light); border-radius: 18px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.home-save:hover, .home-save:focus-visible { transform: translateY(-3px); border-color: var(--color-xp); }
+.home-save.finished { border-color: var(--color-xp); }
+.home-save .hs-art { font-size: 52px; line-height: 1; }
+.home-save .hs-info { flex: 1; min-width: 0; }
+.home-save b { display: block; font-family: 'Fredoka', cursive; font-size: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-save .bar { display: block; width: 100%; height: 12px; margin: 5px 0; }
+.home-save .bar .fill { display: block; }
+.home-save small { font-size: 14px; color: var(--color-text-dim); }
+.home-done {
+  display: flex; align-items: center; gap: 24px; max-width: 760px; margin: 6px 0 22px; padding: 18px 30px;
+  background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel)); border: 4px solid var(--color-xp);
+  border-radius: 24px; box-shadow: 0 0 60px rgba(255,215,0,0.45); animation: levelup-burst 0.6s ease-out;
+}
+.home-done .hd-art { font-size: 120px; line-height: 1; }
+.home-done h2 { font-size: 32px; color: var(--color-xp); margin-bottom: 6px; }
+.home-done p { font-size: 18px; }
+#screen-title:has(.home-done:not(.hidden)) .subtitle { display: none; }
+
+/* ───────── Power-up card ───────── */
+.powerup {
+  position: fixed; left: 36px; top: 170px; z-index: 9000; max-width: 300px;
+  display: flex; align-items: center; gap: 14px; padding: 12px 20px 12px 14px;
+  color: var(--color-text); background: var(--color-panel); border: 3px solid var(--color-xp); border-radius: 18px;
+  box-shadow: 0 0 30px rgba(255,215,0,0.5); pointer-events: none; opacity: 0; transform: translateX(-120%) scale(0.8);
+  transition: transform 0.35s ease-out, opacity 0.35s ease-out;
+}
+.powerup.show { opacity: 1; transform: none; }
+.powerup .pu-icon { font-size: 44px; line-height: 1; }
+.powerup small { display: block; font-size: 14px; color: var(--color-xp); font-weight: 700; }
+.powerup b { display: block; font-family: 'Fredoka', cursive; font-size: 20px; line-height: 1.15; }
 
 @keyframes title-bounce {
   0%, 100% { transform: translateY(0); }
@@ -1092,7 +1132,7 @@ button.btn.success   { background: var(--color-success); }
   background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel));
   border-radius: 24px;
   padding: 28px 36px;
-  width: min(720px, 92vw);
+  width: min(820px, 92vw);
   text-align: center;
   box-shadow: 0 0 60px rgba(255,215,0,0.4), 0 10px 0 rgba(0,0,0,0.4);
   max-height: 90vh;
@@ -1143,7 +1183,6 @@ button.btn.success   { background: var(--color-success); }
 }
 .milestone-stat .label { font-size: 12px; color: var(--color-text-dim); text-transform: uppercase; letter-spacing: 1px; }
 .milestone-stat .value { font-family: 'Fredoka', cursive; font-size: 26px; color: var(--color-xp); }
-.milestone-buttons { display: flex; justify-content: center; gap: 16px; margin-top: 14px; }
 
 /* ───────── Stats screen (slide panel) ───────── */
 #screen-stats, #screen-equipment {
@@ -1562,7 +1601,6 @@ button.btn.success   { background: var(--color-success); }
 .equip-card:hover:not(.locked) { transform: translateY(-2px); border-color: var(--color-xp); }
 .equip-card.equipped { border-color: var(--color-success); background: rgba(76,175,80,0.18); }
 .equip-card.locked { opacity: 0.5; cursor: not-allowed; }
-.equip-card.retry { border-style: dashed; border-color: var(--color-xp); }
 .equip-card .name { font-family: 'Fredoka', cursive; font-size: 14px; margin-bottom: 2px; }
 .equip-card .bonus { color: var(--color-xp); font-size: 12px; }
 
@@ -1630,6 +1668,13 @@ button.btn.success   { background: var(--color-success); }
   pointer-events: none;
   animation: float-up 1s ease-out forwards;
   z-index: 100;
+}
+.float-up.big { font-size: 52px; white-space: nowrap; animation: level-pop 2s ease-out forwards; }
+@keyframes level-pop {
+  0%   { opacity: 0; transform: translate(-50%, 20px) scale(0.4); }
+  15%  { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
+  25%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50px) scale(1); }
 }
 @keyframes float-up {
   0%   { opacity: 1; transform: translateY(0) scale(0.6); }
@@ -1730,11 +1775,13 @@ button.btn.success   { background: var(--color-success); }
 <div id="screen-title" class="screen active">
   <div class="title-eggs"><span><i class="pic pic-egg"></i></span><span><i class="pic pic-egg"></i></span><span><i class="pic pic-egg"></i></span></div>
   <h1>DinoType</h1>
+  <div class="home-done hidden" id="home-done"></div>
   <p class="subtitle">Raise Your Dinosaur — One Word at a Time!</p>
   <div class="button-row">
     <button class="btn" id="btn-new-game">🌟 New Game</button>
     <button class="btn secondary" id="btn-continue" disabled>📖 Load Game</button>
   </div>
+  <div class="home-saves" id="home-saves"></div>
 </div>
 
 <!-- ─────────── Screen: Profile Select ─────────── -->
@@ -1766,7 +1813,7 @@ button.btn.success   { background: var(--color-success); }
     <button class="icon-btn" id="inc-btn-title" title="Back to Title">🏠</button>
   </div>
   <div class="warmth-display">
-    <span>🔥 Warmth</span>
+    <span>🔥 Hatching</span>
     <div class="bar warmth"><div class="fill" id="inc-warmth-fill"></div></div>
     <span id="inc-warmth-text">0%</span>
   </div>
@@ -1859,13 +1906,14 @@ button.btn.success   { background: var(--color-success); }
     </div>
     <div id="summary-practice" class="summary-practice"></div>
     <button class="btn success" id="summary-continue">Keep Going! ⏵</button>
+    <button class="btn secondary" id="summary-home">🏠 Home</button>
   </div>
 </div>
 
 <!-- ─────────── Screen: Milestone ─────────── -->
 <div id="screen-milestone" class="screen">
   <div class="milestone-card">
-    <h1>⭐ Milestone Challenge!</h1>
+    <h1>👑 Final Challenge!</h1>
     <div class="reward-teaser" id="milestone-reward-teaser"></div>
     <div class="milestone-typing-area" id="milestone-typing-area"></div>
     <div class="milestone-stats">
@@ -1874,10 +1922,6 @@ button.btn.success   { background: var(--color-success); }
       <div class="milestone-stat"><div class="label">Time</div><div class="value" id="milestone-time">0s</div></div>
     </div>
     <div class="keyboard" id="kb-milestone"></div>
-    <div class="milestone-buttons">
-      <button class="btn secondary" id="milestone-skip">Skip For Now</button>
-      <button class="btn success hidden" id="milestone-retry">Try Again!</button>
-    </div>
   </div>
 </div>
 
@@ -1979,6 +2023,9 @@ button.btn.success   { background: var(--color-success); }
 <!-- ─────────── Flash overlay ─────────── -->
 <div class="flash-overlay" id="flash-overlay"></div>
 
+<!-- ─────────── Power-up card ─────────── -->
+<div class="powerup" id="powerup" role="status"></div>
+
 <!-- ─────────── Toast ─────────── -->
 <div class="toast" id="toast"></div>
 
@@ -1988,6 +2035,10 @@ button.btn.success   { background: var(--color-success); }
 /* ────────────────────────────────────────────────────────────────────────────
    GAME DATA
    ────────────────────────────────────────────────────────────────────────── */
+const HATCH_LEVEL = 10;  // the egg hatches
+const GROW_LEVEL = 20;   // the dino picks its grown-up form
+const FINISH_LEVEL = 50; // the last sentence, then the game is complete
+
 const GAME_DATA = {
   dinos: {
     trex: {
@@ -2012,7 +2063,7 @@ const GAME_DATA = {
       evolutions: [
         { level: 1,  name: "Rex Egg",     emoji: "🥚", cssClass: "evo-egg" },
         { level: 10, name: "Baby Rex",    emoji: "🦖", cssClass: "evo-baby-trex" },
-        { level: 30, name: "Juvenile Rex",emoji: "🦖", cssClass: "evo-juvenile-trex" },
+        { level: 20, name: "Juvenile Rex",emoji: "🦖", cssClass: "evo-juvenile-trex" },
         { level: 50, name: "Apex Rex",    emoji: "🦖", cssClass: "evo-apex-trex" }
       ],
       facts: [
@@ -2068,7 +2119,7 @@ const GAME_DATA = {
       evolutions: [
         { level: 1,  name: "Trike Egg",         emoji: "🥚", cssClass: "evo-egg" },
         { level: 10, name: "Baby Trike",        emoji: "🦕", cssClass: "evo-baby-trike" },
-        { level: 30, name: "Horned Trike",      emoji: "🦏", cssClass: "evo-juvenile-trike" },
+        { level: 20, name: "Horned Trike",      emoji: "🦏", cssClass: "evo-juvenile-trike" },
         { level: 50, name: "Mega Triceratops",  emoji: "🦏", cssClass: "evo-apex-trike" }
       ],
       facts: [
@@ -2124,7 +2175,7 @@ const GAME_DATA = {
       evolutions: [
         { level: 1,  name: "Pterry Egg",    emoji: "🥚", cssClass: "evo-egg" },
         { level: 10, name: "Baby Pterry",   emoji: "🐣", cssClass: "evo-baby-ptery" },
-        { level: 30, name: "Swift Pterry",  emoji: "🦅", cssClass: "evo-juvenile-ptery" },
+        { level: 20, name: "Swift Pterry",  emoji: "🦅", cssClass: "evo-juvenile-ptery" },
         { level: 50, name: "Quetzalcoatlus",emoji: "🦅", cssClass: "evo-apex-ptery" }
       ],
       facts: [
@@ -2162,7 +2213,7 @@ const GAME_DATA = {
 
   // ─── Map places. A place with a boss can be played; the others are still to come ───
   conquests: [
-    { id: "fern-forest",     name: "Fern Forest",      emoji: "🌲", unlockLevel: 12,  description: "Something with thorns is guarding the ferns",
+    { id: "fern-forest",     name: "Fern Forest",      emoji: "🌲", unlockLevel: 11,  description: "Something with thorns is guarding the ferns",
       boss: {
         name: "Bramblejaw", art: "bramblejaw", hp: 150,
         chargeMs: 17000, damage: 22,   // how long it takes to get ready, and how hard it hits
@@ -2185,9 +2236,7 @@ const GAME_DATA = {
     4: ["cat","dog","run","big","hot","sun","bat","fox","jam","lip","map","nap"],
     5: ["jump","play","fast","find","claw","roar","hunt","growl","snap","dash"],
     6: ["stomp","scale","crest","armor","rider","claws","fangs","teeth","wings","shell"],
-    7: ["fossil","jungle","hunter","lizard","volcano","ancient","reptile","feather"],
-    8: ["the big dino ran fast","jump over the log now","find the hidden egg here"],
-    9: []
+    7: ["fossil","jungle","hunter","lizard","volcano","ancient","reptile","feather"]
   },
 
   predators: [
@@ -2197,9 +2246,8 @@ const GAME_DATA = {
     { name: "Carnotaur", emoji: "🦖", speed: "fast",    startLevel: 7 }
   ],
 
-  // Climbs quickly up to the hatch at level 10 (L1=130, L5=1250, L9=3330; about 13,000 in all),
-  // then gently: about 15 minutes a level at 12 words a minute.
-  xpToLevel(level) { return level < 10 ? level * 100 + level * level * 30 : 2800 + level * 60; },
+  // Levels are short: about 3 words each up to the hatch, then about 4.
+  xpToLevel(level) { return level < 3 ? 10 : level < 5 ? 20 : level < HATCH_LEVEL ? 34 : 60 + level; },
 
   equipmentBonuses: {
     "Reinforced Jaw":     { xpMult: 0.15 },
@@ -2226,20 +2274,23 @@ const GAME_DATA = {
     "Herd Aura":          { accuracyForgiveness: 5 },
     "Growth Spurt":       { xpMult: 0.15 },
     "Iron Will":          { damageReduction: 0.10 },
-    "Tailwind":           { gwamThresholdReduction: 5, slowField: 0.20 },
+    "Tailwind":           { slowField: 0.20 },
     "Eagle Eye":          { accuracyBonusThresholdReduction: 10 },
     "Updraft":            { xpMult: 0.15 }
   },
 
-  milestoneRewards: {
-    5:  { type: "decoration", name: "Cozy Nest" },
-    10: { type: "evolution",  index: 1, name: "Baby Form" },
-    15: { type: "weapon",     name: "first weapon" },
-    20: { type: "armor",      name: "first armor" },
-    25: { type: "accessory",  name: "accessory slot" },
-    30: { type: "evolution",  index: 2, name: "Juvenile Evolution" },
-    40: { type: "evolution_chunk", name: "stage 3 power" },
-    50: { type: "evolution",  index: 3, name: "FINAL EVOLUTION" }
+  // What each level gives, straight away
+  rewards: {
+    2:  { slot: "weapon",    tier: 0 },
+    4:  { nest: true },
+    5:  { slot: "armor",     tier: 0 },
+    7:  { slot: "accessory", tier: 0 },
+    12: { slot: "weapon",    tier: 1 },
+    14: { slot: "armor",     tier: 1 },
+    16: { slot: "accessory", tier: 1 },
+    25: { slot: "weapon",    tier: 2 },
+    30: { slot: "armor",     tier: 2 },
+    35: { slot: "accessory", tier: 2 }
   }
 };
 
@@ -2256,7 +2307,6 @@ function createInitialState() {
     xp: 0,
     hp: 100,
     maxHp: 100,
-    warmth: 0,
     hunger: 0,
     feedRounds: 0,
     session: {
@@ -2278,15 +2328,11 @@ function createInitialState() {
     unlockedEquipment: [],
     decorations: [],
     pace: 0,              // recent typing speed, see notePace()
-    fasterLevels: true,   // saved after leveling past 10 was sped up
+    shortGame: true,      // saved after the levels were shortened
+    finishedAt: null,     // when the last sentence was typed
     keyStats: {},   // per key: { hits, misses, trouble } — see recordKey()
     milestones: {
-      hatched: false,
-      firstWeapon: false,
-      firstArmor: false,
-      firstEvolution: false,
-      finalEvolution: false,
-      completedLevels: []
+      hatched: false
     },
     evolutionPath: { juvenile: null, apex: null },
     conqueredRegions: []
@@ -2345,15 +2391,13 @@ function loadProfile(id) {
   const p = profiles[id];
   if (!p || !p.gameState) return false;
   gameState = Object.assign(createInitialState(), p.gameState);
-  if (!gameState.milestones.completedLevels) gameState.milestones.completedLevels = [];
-  // older versions had no nest to show, and never unlocked the second accessory
-  if (!p.gameState.decorations) gameState.decorations = gameState.milestones.completedLevels.includes(5) ? ["Cozy Nest"] : [];
-  if (getDino() && gameState.evolutionPath && gameState.evolutionPath.juvenile) unlockTier(getDino(), 1, ["accessories"]);
-  // leveling past 10 used to need far more XP: keep the same share of the bar, so nothing jumps
-  if (!p.gameState.fasterLevels && gameState.level >= 10) {
-    const oldNeed = gameState.level * 100 + gameState.level * gameState.level * 30;
-    gameState.xp = Math.floor(Math.min(0.99, gameState.xp / oldNeed) * GAME_DATA.xpToLevel(gameState.level));
+  // levels used to need far more XP: keep the same share of the bar, so nothing jumps
+  if (!p.gameState.shortGame) {
+    const lvl = gameState.level;
+    const oldNeed = lvl >= 10 && p.gameState.fasterLevels ? 2800 + lvl * 60 : lvl * 100 + lvl * lvl * 30;
+    gameState.xp = Math.floor(Math.min(0.99, gameState.xp / oldNeed) * GAME_DATA.xpToLevel(lvl));
   }
+  if (getDino()) grantRewards(false); // power-ups come earlier now
   // older versions recorded impossible speeds for one-letter words
   if (gameState.stats.bestGwam > MAX_WORD_GWAM) gameState.stats.bestGwam = 0;
   setActiveProfileId(id);
@@ -2471,6 +2515,7 @@ function showScreen(id) {
   const el = document.getElementById(id);
   if (el) el.classList.add("active");
   activeScreen = id;
+  document.querySelectorAll(".float-up").forEach(f => f.remove());
   setPaused(false); // also unfreezes after a panel that was open
 }
 let activeScreen = "screen-title";
@@ -2521,6 +2566,7 @@ function syncFreeze() {
   feedRound.nextEnemyAt += gap;
   if (battle) battle.last = now;
   incRound.predators.forEach(p => walkPredator(p, p.msLeft));
+  if (incRound.spawnTimer && !incRound.predators.length) nextPredatorSoon();
 }
 function showSaveName() {
   document.getElementById("pause-name").textContent = (getProfiles()[getActiveProfileId()] || {}).name || "";
@@ -2571,7 +2617,7 @@ function pic(emoji) {
   const name = PICS[emoji.replace("\ufe0f", "")];
   return name ? picTag(name) : emoji;
 }
-/* Three kinds of attacker, on the egg screen and again from level 20:
+/* Three kinds of attacker, on the egg screen and again once it has hatched:
    normal  one word
    giant   slow, with health: every word (or letter, early on) knocks some off
    quick   a capital letter or two, typed with Shift */
@@ -2581,13 +2627,13 @@ function planAttack(normalWord) {
   const level = gameState.level, lists = GAME_DATA.wordLists;
   const roll = Math.random();
   let kind = "normal";
-  if (level >= 2 && roll < 0.2) kind = "giant";
-  else if (level >= 4 && roll < 0.4) kind = "quick";
+  if (level >= 4 && roll < 0.2) kind = "giant";
+  else if (level >= 8 && roll < 0.4) kind = "quick";
   if (kind === lastKind) kind = "normal"; // never two giants or two quick ones in a row
   lastKind = kind;
   if (kind === "giant") {
-    const list = lists[level < 10 ? Math.max(1, level - 2) : level < 35 ? 4 : 5];
-    const count = level < 4 || level >= 35 ? 4 : 3;
+    const list = lists[level < HATCH_LEVEL ? eggWords() - 1 : level < 35 ? 4 : 5];
+    const count = level < 35 ? 3 : 4;
     const parts = [];
     while (parts.length < count) {
       const w = pick(list);
@@ -2596,8 +2642,8 @@ function planAttack(normalWord) {
     return { kind, word: parts[0], parts: parts.slice(1) };
   }
   if (kind === "quick") {
-    const letters = level < 6 ? "ASDFJKL" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const count = level < 7 ? 1 : level < 35 ? 2 : 3;
+    const letters = level < 15 ? "ASDFJKL" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const count = level < 15 ? 1 : level < 35 ? 2 : 3;
     let word = "";
     while (word.length < count) {
       const c = letters[Math.floor(Math.random() * letters.length)];
@@ -2643,7 +2689,7 @@ function knockGiant(a) {
   playGrowl();
   return true;
 }
-const beatBonus = (a) => a.kind === "giant" ? 25 : a.kind === "quick" ? 10 : 0;
+const beatBonus = (a) => a.kind === "giant" ? 15 : a.kind === "quick" ? 5 : 0;
 
 // An attacker's picture, wrapped so its walk, flinches and leaps can run together
 function critterHTML(emoji, plan) {
@@ -2700,8 +2746,8 @@ function critterAttack(el, targetSelector, side, offscreen, blocked) {
 // The dino itself, plus a small badge for the evolution path it chose (shield, crown, ...)
 const DINO_EMOJI = ["🦖", "🦕", "🦏", "🐣", "🦅"];
 function dinoPic(dino, level, badge) {
-  if (level < 10) return pic("🥚");
-  const body = picTag(level < 30 ? dino.pics.baby : dino.pics.adult);
+  if (level < HATCH_LEVEL) return pic("🥚");
+  const body = picTag(level < GROW_LEVEL ? dino.pics.baby : dino.pics.adult);
   const extra = badge && !DINO_EMOJI.includes(badge) ? `<span class="pic-badge">${pic(badge)}</span>` : "";
   return `<span class="dino-pic">${body}${extra}</span>`;
 }
@@ -2709,23 +2755,22 @@ function dinoPic(dino, level, badge) {
 function getCurrentEvolution(dino) {
   const lvl = gameState.level;
   const tree = dino.evolutionTree;
-  if (lvl < 10) return dino.evolutions[0];
-  if (lvl < 30) return tree && tree.baby
-    ? { name: tree.baby.name, emoji: tree.baby.emoji, level: 10 }
+  if (lvl < HATCH_LEVEL) return dino.evolutions[0];
+  if (lvl < GROW_LEVEL) return tree && tree.baby
+    ? { name: tree.baby.name, emoji: tree.baby.emoji, level: HATCH_LEVEL }
     : dino.evolutions[1];
   // Juvenile / apex paths depend on player's chosen branch
   const chosenJuvId = gameState.evolutionPath && gameState.evolutionPath.juvenile;
-  if (lvl < 50) {
+  if (lvl < FINISH_LEVEL) {
     if (chosenJuvId && tree && tree.juvenile) {
       const j = tree.juvenile.find(x => x.id === chosenJuvId);
-      if (j) return { name: j.name, emoji: j.emoji, level: 30 };
+      if (j) return { name: j.name, emoji: j.emoji, level: GROW_LEVEL };
     }
     return dino.evolutions[2];
   }
-  // Level 50+ — apex
   if (chosenJuvId && tree && tree.apex && tree.apex[chosenJuvId]) {
     const a = tree.apex[chosenJuvId];
-    return { name: a.name, emoji: a.emoji, level: 50 };
+    return { name: a.name, emoji: a.emoji, level: FINISH_LEVEL };
   }
   return dino.evolutions[3];
 }
@@ -2751,12 +2796,50 @@ function getDamageReduction() {
   const armor = GAME_DATA.equipmentBonuses[gameState.equipment.armor] || {};
   return (armor.damageReduction || 0) + (accessoryBonus().damageReduction || 0);
 }
-// Tiers: 0 = first item in each slot, 1 = second, 2 = best
-function unlockTier(dino, tier, slots) {
-  for (const slot of slots) {
-    const item = dino.equipment[slot][tier];
-    if (item && !gameState.unlockedEquipment.includes(item)) gameState.unlockedEquipment.push(item);
+const GEAR = {
+  weapon:    { items: "weapons",     icon: "🗡️", title: "Weapon" },
+  armor:     { items: "armor",       icon: "🛡️", title: "Armor" },
+  accessory: { items: "accessories", icon: "💍", title: "Accessory" }
+};
+const rewardName = (dino, reward) => reward.nest ? "Cozy Nest" : dino.equipment[GEAR[reward.slot].items][reward.tier];
+// Hand over everything earned up to this level, and put it on
+function grantRewards(announce) {
+  const dino = getDino(), eq = gameState.equipment;
+  for (const [level, reward] of Object.entries(GAME_DATA.rewards)) {
+    const name = rewardName(dino, reward), owned = reward.nest ? gameState.decorations : gameState.unlockedEquipment;
+    if (level > gameState.level || owned.includes(name)) continue;
+    owned.push(name);
+    if (reward.nest) {
+      if (announce) showPowerup("🪺", name, "Look under your egg!");
+      continue;
+    }
+    // a better weapon or armor replaces the old one; accessories all differ, so that choice stays
+    const items = dino.equipment[GEAR[reward.slot].items];
+    const wear = !eq[reward.slot] || (reward.slot !== "accessory" && items.indexOf(eq[reward.slot]) < reward.tier);
+    if (wear) eq[reward.slot] = name;
+    if (announce) showPowerup(GEAR[reward.slot].icon, name, describeBonus(GAME_DATA.equipmentBonuses[name]) + (wear ? "" : " · tap 🗡️ to wear it"));
   }
+}
+// One card at a time, beside the action
+const powerups = [];
+let powerupTimer = null;
+function showPowerup(icon, name, effect) {
+  powerups.push(`<span class="pu-icon">${icon}</span><span><small>Power-up!</small><b>${name}</b>${effect}</span>`);
+  if (powerups.length === 1) nextPowerup();
+}
+function nextPowerup() {
+  const el = document.getElementById("powerup");
+  el.innerHTML = powerups[0];
+  el.classList.add("show");
+  powerupTimer = setTimeout(() => {
+    el.classList.remove("show");
+    powerupTimer = setTimeout(() => { powerups.shift(); if (powerups.length) nextPowerup(); }, 400);
+  }, 2800);
+}
+function clearPowerups() {
+  clearTimeout(powerupTimer);
+  powerups.length = 0;
+  document.getElementById("powerup").classList.remove("show");
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -2771,7 +2854,7 @@ function wordGwam(chars, elapsedMs) {
   return Math.min(MAX_WORD_GWAM, Math.round(((chars - 1) / 5) / minutes));
 }
 
-function calculateXP(gwam, accuracy, wordLength, streak) {
+function calculateXP(gwam, accuracy, wordLength) {
   const base = wordLength * 2;
   const gwamBonus = Math.floor(gwam / 10);
   let accMult = 1.0;
@@ -2782,9 +2865,11 @@ function calculateXP(gwam, accuracy, wordLength, streak) {
   else if (acc >= 75 - ease) accMult = 1.2;
   const weaponBonus = getEquippedWeaponXPBonus();
   const accyBonus = getEquippedAccessoryXPBonus();
-  let streakBonus = 0;
-  if (streak > 0 && streak % 10 === 0) streakBonus = 50 * (accessoryBonus().streakXPMult || 1);
-  return Math.round((base + gwamBonus) * (accMult + weaponBonus + accyBonus)) + streakBonus;
+  return Math.round((base + gwamBonus) * (accMult + weaponBonus + accyBonus));
+}
+// Every tenth word in a row without a mistake
+function streakXP(streak) {
+  return streak > 0 && streak % 10 === 0 ? 15 * (accessoryBonus().streakXPMult || 1) : 0;
 }
 
 // Fast typists level up faster: they already know the keys, so the easy levels shouldn't drag.
@@ -2797,20 +2882,24 @@ function notePace(gwam, accuracy, chars) {
 }
 const isFast = () => gameState.pace >= FAST_PACE;
 function speedBoost() {
-  const top = gameState.level < 20 ? 2.5 : 2;
-  return 1 + (top - 1) * clamp((gameState.pace - FAST_PACE) / 25, 0, 1);
+  return 1 + 0.5 * clamp((gameState.pace - FAST_PACE) / 25, 0, 1);
 }
 
+const atFinish = () => gameState.level >= FINISH_LEVEL && !gameState.finishedAt;
 function awardXP(amount, anchorEl) {
   gameState.xp += amount;
   gameState.stats.totalXPEarned += amount;
   if (round) round.xpEarned += amount;
   if (anchorEl) showFloatUp("+" + amount + " XP", anchorEl);
-  while (gameState.xp >= GAME_DATA.xpToLevel(gameState.level)) {
+  const before = gameState.level;
+  while (gameState.xp >= GAME_DATA.xpToLevel(gameState.level) && !atFinish()) {
     gameState.xp -= GAME_DATA.xpToLevel(gameState.level);
     gameState.level++;
     onLevelUp();
   }
+  if (atFinish()) gameState.xp = Math.min(gameState.xp, GAME_DATA.xpToLevel(gameState.level));
+  const mine = { "screen-incubation": "inc-egg", "screen-feeding": "feed-dino" }[activeScreen];
+  if (gameState.level > before && mine) showFloatUp("⭐ LEVEL " + gameState.level + "!", document.getElementById(mine), true);
   updateHud();
   saveGame();
 }
@@ -2818,17 +2907,9 @@ function awardXP(amount, anchorEl) {
 function onLevelUp() {
   playLevelUp();
   if (round) round.levelsGained.push(gameState.level);
-  const dino = getDino();
-  for (const e of dino.evolutions) {
-    if (e.level === gameState.level) {
-      if (e.level === 30) gameState.milestones.firstEvolution = true;
-      if (e.level === 50) gameState.milestones.finalEvolution = true;
-      // level 10 is revealed by triggerHatch(), so keep it off the round summary
-      if (round && e.level !== 10) round.pendingEvolutions.push(e);
-    }
-  }
+  grantRewards(true);
   // phase transition
-  if (gameState.level >= 20 && gameState.phase === "feeding") {
+  if (gameState.level >= GROW_LEVEL && gameState.phase === "feeding") {
     gameState.phase = "growing";
   }
   saveGame();
@@ -2847,8 +2928,7 @@ function resetRound() {
     bestGwam: 0,
     accSum: 0,
     accCount: 0,
-    levelsGained: [],
-    pendingEvolutions: []
+    levelsGained: []
   };
 }
 // Records, streak and XP for one finished word
@@ -2864,11 +2944,12 @@ function scoreWord(elapsedMs, totalChars, errors, anchorEl, bonus = 0) {
   trackWord(gwam, accuracy);
   notePace(gwam, accuracy, totalChars);
   const boost = accuracy >= 90 ? speedBoost() : 1; // racing through with mistakes earns no extra
-  if (boost >= 1.5 && !gameState.milestones.speedySeen) {
+  if (boost >= 1.25 && !gameState.milestones.speedySeen) {
     gameState.milestones.speedySeen = true;
     toast("🔥 You type fast! You'll level up faster now.", 4500);
   }
-  awardXP(Math.round((calculateXP(gwam, accuracy, totalChars, gameState.session.streak) + bonus) * boost), anchorEl);
+  // the streak bonus stays as it is: multiplied, a single key could be worth a whole level
+  awardXP(Math.round((calculateXP(gwam, accuracy, totalChars) + bonus) * boost) + streakXP(gameState.session.streak), anchorEl);
 }
 function trackWord(gwam, accuracy) {
   if (!round) return;
@@ -2878,30 +2959,22 @@ function trackWord(gwam, accuracy) {
   round.accCount++;
 }
 
-function nextPendingMilestone() {
-  const lvls = Object.keys(GAME_DATA.milestoneRewards).map(Number).sort((a,b) => a - b);
-  for (const lvl of lvls) {
-    if (gameState.level >= lvl && !gameState.milestones.completedLevels.includes(lvl)) {
-      return lvl;
-    }
-  }
-  return null;
+// The big moments start the instant they are earned. Says whether one did.
+function storyMoment() {
+  const hatched = gameState.milestones.hatched;
+  let start = null;
+  if (!hatched && gameState.level >= HATCH_LEVEL) start = triggerHatch;
+  else if (hatched && gameState.level >= GROW_LEVEL && !gameState.evolutionPath.juvenile) start = showEvolutionChoice;
+  else if (hatched && atFinish()) start = startFinalChallenge;
+  if (!start) return false;
+  cleanupIncubation();
+  cleanupFeed();
+  typing.stop();
+  start();
+  return true;
 }
-
 function continueAfterRound() {
-  // the egg hatches once the level 10 challenge is passed or skipped
-  if (gameState.level >= 10 && !gameState.milestones.hatched && gameState.milestones.completedLevels.includes(10)) {
-    triggerHatch();
-    return;
-  }
-  // evolution choice at level 30 (Eevee-style branching path)
-  if (maybeOfferEvolutionChoice()) return;
-  const lvl = nextPendingMilestone();
-  if (lvl !== null) {
-    triggerMilestone(lvl);
-    return;
-  }
-  resumeGameplay();
+  if (!storyMoment()) resumeGameplay();
 }
 
 function resumeGameplay() {
@@ -2909,12 +2982,12 @@ function resumeGameplay() {
   else startIncubation();
 }
 
-function showRoundSummary(phase) {
+function showRoundSummary() {
   typing.stop();
   const acc = round.accCount ? Math.round(round.accSum / round.accCount) : 100;
   const xpNeed = GAME_DATA.xpToLevel(gameState.level);
   const xpPct = Math.floor((gameState.xp / xpNeed) * 100);
-  document.getElementById("summary-title").textContent = phase === "incubation" ? "🔥 Egg Warmed!" : "🍖 Belly Full!";
+  document.getElementById("summary-title").textContent = "🍖 Belly Full!";
   document.getElementById("sum-xp").textContent = round.xpEarned;
   document.getElementById("sum-level-before").textContent = round.startLevel;
   document.getElementById("sum-level-after").textContent = gameState.level;
@@ -2935,15 +3008,8 @@ function showRoundSummary(phase) {
     lu.classList.add("hidden");
   }
 
-  const evoEl = document.getElementById("summary-evolutions");
-  if (round.pendingEvolutions.length > 0) {
-    evoEl.innerHTML = round.pendingEvolutions.map(e => `<div class="sum-evo">✨ Evolved into ${e.name} ${dinoPic(getDino(), e.level, e.emoji)}</div>`).join("");
-  } else {
-    evoEl.innerHTML = "";
-  }
-
   const opened = GAME_DATA.conquests.filter(c => c.boss && round.levelsGained.includes(c.unlockLevel));
-  evoEl.innerHTML += opened.map(c => `<div class="sum-evo">🗺️ ${c.name} is open! Tap the glowing map to find it.</div>`).join("");
+  document.getElementById("summary-evolutions").innerHTML = opened.map(c => `<div class="sum-evo">🗺️ ${c.name} is open! Tap the glowing map to find it.</div>`).join("");
 
   const practice = practiceKeysHTML();
   document.getElementById("summary-practice").innerHTML = practice ? "💪 Keys to practice:" + practice : "";
@@ -2978,8 +3044,9 @@ function updateHud() {
   document.getElementById("inc-xp-text").textContent = gameState.xp + "/" + xpNeed;
   document.getElementById("inc-hp-fill").style.width = hpPct + "%";
   document.getElementById("inc-hp-text").textContent = Math.floor(gameState.hp);
-  document.getElementById("inc-warmth-fill").style.width = gameState.warmth + "%";
-  document.getElementById("inc-warmth-text").textContent = Math.floor(gameState.warmth) + "%";
+  const hatching = Math.min(100, Math.floor((gameState.level - 1 + gameState.xp / xpNeed) / (HATCH_LEVEL - 1) * 100));
+  document.getElementById("inc-warmth-fill").style.width = hatching + "%";
+  document.getElementById("inc-warmth-text").textContent = hatching + "%";
   // feeding
   document.getElementById("feed-level").textContent = "Lv " + gameState.level;
   document.getElementById("feed-xp-fill").style.width = xpPct + "%";
@@ -2995,9 +3062,9 @@ function updateHud() {
     document.getElementById("feed-dino-emoji").innerHTML = dinoPic(dino, evo.level);
     document.getElementById("feed-dino").innerHTML = dinoPic(dino, evo.level, evo.emoji);
   }
-  for (const id of ["inc-btn-equip", "feed-btn-equip"]) document.getElementById(id).disabled = gameState.level < 20;
+  for (const id of ["inc-btn-equip", "feed-btn-equip"]) document.getElementById(id).disabled = !gameState.unlockedEquipment.length;
   // the nest holds the egg and the baby; a grown dino has outgrown it
-  const nest = gameState.decorations.includes("Cozy Nest") && gameState.level < 30;
+  const nest = gameState.decorations.includes("Cozy Nest") && gameState.level < GROW_LEVEL;
   document.querySelectorAll(".nest").forEach(n => n.classList.toggle("hidden", !nest));
   // update egg crack count (per-level progression, 0-9)
   const eggStage = document.getElementById("inc-egg");
@@ -3015,15 +3082,15 @@ function updateHud() {
 /* ────────────────────────────────────────────────────────────────────────────
    FLOAT-UP TEXT
    ────────────────────────────────────────────────────────────────────────── */
-function showFloatUp(text, anchorEl) {
+function showFloatUp(text, anchorEl, big = false) {
   const r = anchorEl.getBoundingClientRect();
   const el = document.createElement("div");
-  el.className = "float-up";
+  el.className = "float-up" + (big ? " big" : "");
   el.textContent = text;
-  el.style.left = (r.left + r.width / 2 - 30) + "px";
+  el.style.left = (r.left + r.width / 2 - (big ? 0 : 30)) + "px";
   el.style.top = (r.top) + "px";
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1000);
+  setTimeout(() => el.remove(), big ? 2000 : 1000);
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -3341,9 +3408,7 @@ function selectEgg(id) {
 let incRound = {
   predators: [],
   spawnTimer: null,
-  warmthTimer: null,
   hpTimer: null,
-  wordsTyped: 0,
   activeId: null
 };
 
@@ -3352,7 +3417,6 @@ function startIncubation() {
   buildKeyboard("kb-incubation");
   resetRound();
   updateHud();
-  GAME_DATA.wordLists[9] = [getDino().facts[0], ...GAME_DATA.wordLists[8]];
   cleanupIncubation();
   typing.setTarget("");
   typing.start();
@@ -3378,11 +3442,10 @@ function cleanupIncubation() {
   if (track) track.innerHTML = "";
 }
 
-// Real words from earlier levels, for practice keys the current list doesn't use.
-function easierWords() {
-  let words = [];
-  for (let lvl = 3; lvl < Math.min(gameState.level, 9); lvl++) words = words.concat(GAME_DATA.wordLists[lvl]);
-  return words;
+// Single letters, then pairs, home row words and short words: which word list the egg is on
+function eggWords() {
+  const level = gameState.level;
+  return level < 3 ? 1 : level < 5 ? 2 : level < 8 ? 3 : 4;
 }
 
 function spawnPredator() {
@@ -3393,9 +3456,8 @@ function spawnPredator() {
   const pdef = pick(pool);
   const id = "p" + Date.now() + Math.floor(Math.random()*1000);
   // pick a word for this predator
-  let list = GAME_DATA.wordLists[Math.min(gameState.level, 9)];
-  if (!list || list.length === 0) list = GAME_DATA.wordLists[8];
-  const plan = planAttack(pickForPractice([list, easierWords()]) || pick(list));
+  const list = GAME_DATA.wordLists[eggWords()];
+  const plan = planAttack(pickForPractice([list, eggWords() === 4 ? GAME_DATA.wordLists[3] : []]) || pick(list));
   // Long words and sentences get enough time for a child typing 8 words a minute,
   // counting whatever is left of the word ahead in line
   // (a quick one goes next, so it only waits for the word being typed)
@@ -3428,6 +3490,14 @@ function spawnPredator() {
   if (!incRound.activeId || (plan.kind === "quick" && typing.typedIndex === 0)) setActivePredator(predator.id);
   renderPredatorWords();
   announceAttacker(plan, pdef.name, track.parentElement);
+}
+
+// An empty screen looks like the game has stopped, so the next one is never far behind
+const breather = () => isFast() ? 250 : 1000;
+function nextPredatorSoon() {
+  clearInterval(incRound.spawnTimer);
+  incRound.spawnTimer = setInterval(spawnPredator, 4500);
+  setTimeout(() => { if (!incRound.predators.length) spawnPredator(); }, breather());
 }
 
 // Walk the rest of the way to the egg, `ms` from now
@@ -3493,25 +3563,13 @@ function onIncubationWordComplete(p, elapsedMs, totalChars, errors) {
     incRound.predators = incRound.predators.filter(x => x.id !== p.id);
   }
   scoreWord(elapsedMs, totalChars, errors, p.el, standing ? 0 : beatBonus(p));
-  // warmth
-  incRound.wordsTyped++;
-  if (incRound.wordsTyped % 3 === 0) {
-    gameState.warmth = Math.min(100, gameState.warmth + 12);
-    if (gameState.warmth >= 100) {
-      gameState.warmth = 0;
-      awardXP(20, document.getElementById("inc-warmth-text"));
-      updateHud();
-      cleanupIncubation();
-      showRoundSummary("incubation");
-      return;
-    }
-  }
+  if (storyMoment()) return;
   updateHud();
   const next = incRound.predators.find(x => x.kind === "quick") || (standing ? p : incRound.predators[0]);
   if (next) setActivePredator(next.id);
   else {
     incRound.activeId = null; typing.onComplete = null; typing.setTarget("");
-    if (isFast()) setTimeout(spawnPredator, 250); // no waiting around
+    nextPredatorSoon();
   }
 }
 
@@ -3551,7 +3609,7 @@ function triggerHatch() {
   const msg = document.getElementById("hatch-message");
   const stats = document.getElementById("hatch-stats");
   const cont = document.getElementById("hatch-continue");
-  baby.innerHTML = dinoPic(dino, 10);
+  baby.innerHTML = dinoPic(dino, HATCH_LEVEL);
   baby.classList.remove("show");
   msg.textContent = "";
   msg.style.opacity = "0";
@@ -3598,8 +3656,6 @@ function triggerHatch() {
   }, 5300);
 
   gameState.milestones.hatched = true;
-  if (gameState.level < 10) gameState.level = 10;
-  if (!gameState.milestones.completedLevels.includes(10)) gameState.milestones.completedLevels.push(10);
   gameState.phase = "feeding";
   gameState.xp = 0;
   saveGame();
@@ -3615,7 +3671,7 @@ function triggerHatch() {
    FEEDING (Levels 10-19)
    ────────────────────────────────────────────────────────────────────────── */
 let feedRound = {
-  foods: [],          // food and, from level 20, at most one enemy ({ enemy: true })
+  foods: [],          // food and, from ENEMY_LEVEL, at most one enemy ({ enemy: true })
   hpTimer: null,
   restTimer: null,
   nextEnemyAt: 0,
@@ -3667,8 +3723,8 @@ function spawnFood() {
   // word length tier
   const wordsFor = (type) => {
     let tier = dino.eatWords[type];
-    if (gameState.level >= 13 && gameState.level <= 15) tier = tier.filter(w => w.length >= 4 && w.length <= 5);
-    else if (gameState.level >= 16) tier = tier.filter(w => w.length >= 5);
+    if (gameState.level >= 20 && gameState.level < 35) tier = tier.filter(w => w.length >= 4 && w.length <= 5);
+    else if (gameState.level >= 35) tier = tier.filter(w => w.length >= 5);
     return tier.length ? tier : dino.eatWords[type];
   };
   const practice = pickForPractice([dino.eats.flatMap(type => wordsFor(type).map(word => ({ type, word })))], x => x.word);
@@ -3679,7 +3735,8 @@ function spawnFood() {
   const field = document.getElementById("feed-field");
   const fieldRect = field.getBoundingClientRect();
   const fromLeft = Math.random() < 0.5;
-  const hidden = isFast() ? -110 : 20; // fast typists get it in view straight away
+  const inView = isFast() || !feedRound.foods.some(f => !f.enemy || f.inView);
+  const hidden = inView ? -110 : 20; // when nothing else is showing, start in view
   const startX = fromLeft ? -80 - hidden : fieldRect.width + hidden;
   const startY = 40 + Math.random() * (fieldRect.height * 0.55);
 
@@ -3703,8 +3760,8 @@ function spawnFood() {
   renderFoodWords();
 }
 
-/* Enemies come back from level 20, which is when armor is earned */
-const ENEMY_LEVEL = 20;
+/* Enemies come back soon after the hatch */
+const ENEMY_LEVEL = 12;
 const ENEMY_DAMAGE = 20;
 
 function spawnEnemy() {
@@ -3714,7 +3771,7 @@ function spawnEnemy() {
     !Object.values(dino.foodEmoji).includes(p.emoji) && !(dino.id === "trex" && p.emoji === "🦖"));
   const pdef = pick(pool);
   const lists = GAME_DATA.wordLists;
-  const words = gameState.level < 35 ? [...lists[6], ...lists[7]] : [...lists[7], ...lists[8]];
+  const words = gameState.level < 25 ? [...lists[4], ...lists[5]] : gameState.level < 40 ? [...lists[5], ...lists[6]] : [...lists[6], ...lists[7]];
   const plan = planAttack(pickForPractice([words]) || pick(words));
   const width = document.getElementById("feed-field").getBoundingClientRect().width;
   const el = document.createElement("div");
@@ -3765,12 +3822,13 @@ function moveEnemy(f, fieldWidth, pace) {
 function onEnemyScared(f, elapsedMs, totalChars, errors) {
   if (knockGiant(f)) {
     scoreWord(elapsedMs, totalChars, errors, f.el);
-    setActiveFood(f.id);
+    if (!storyMoment()) setActiveFood(f.id);
     return;
   }
   feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
   feedRound.nextEnemyAt = performance.now() + 9000;
   scoreWord(elapsedMs, totalChars, errors, f.el, beatBonus(f));
+  if (storyMoment()) return;
   critterFlee(f.el, "left", "110%");
   setNextFood();
 }
@@ -3812,7 +3870,8 @@ function driftFoods() {
     const dy = f.targetY - f.y;
     const d = Math.sqrt(dx*dx + dy*dy);
     if (d < 30) { foodReachedDino(f); continue; }
-    const step = f.speed * pace;
+    const arriving = f.x < 10 || f.x > fieldRect.width - 100;
+    const step = arriving ? 8 : f.speed * pace; // hurry in, then drift
     f.x += (dx / d) * step;
     f.y += (dy / d) * step;
     f.el.style.left = f.x + "px";
@@ -3825,6 +3884,10 @@ function setNextFood() {
   const next = feedRound.foods.find(f => f.enemy && f.inView) || feedRound.foods.find(f => !f.enemy) || feedRound.foods[0];
   if (next) setActiveFood(next.id);
   else { feedRound.activeId = null; typing.onComplete = null; typing.setTarget(""); }
+  // nothing left to type on screen: send food soon (an enemy may still be walking in)
+  if (!feedRound.foods.some(f => !f.enemy || f.inView)) setTimeout(() => {
+    if (!feedRound.foods.some(f => !f.enemy || f.inView)) spawnFood();
+  }, breather());
 }
 
 function setActiveFood(id) {
@@ -3870,19 +3933,20 @@ function onFoodEaten(f, elapsedMs, totalChars, errors) {
   f.el.remove();
   feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
   scoreWord(elapsedMs, totalChars, errors, dinoEl);
-  gameState.hunger = Math.min(100, gameState.hunger + (isFast() ? 9 : 18)); // longer rounds for fast typists
+  if (storyMoment()) return;
+  gameState.hunger = Math.min(100, gameState.hunger + 8);
   if (gameState.hunger >= 100) {
     gameState.hunger = 0;
     gameState.feedRounds = (gameState.feedRounds || 0) + 1;
     awardXP(30, document.getElementById("feed-hunger-text"));
     updateHud();
+    if (storyMoment()) return;
     cleanupFeed();
-    showRoundSummary("feeding");
+    showRoundSummary();
     return;
   }
   updateHud();
   setNextFood();
-  if (isFast() && !feedRound.foods.length) setTimeout(spawnFood, 250); // no waiting around
 }
 
 function foodReachedDino(f) {
@@ -3894,89 +3958,17 @@ function foodReachedDino(f) {
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   MILESTONE CHALLENGES
+   FINAL CHALLENGE: one last sentence, then home with the game complete
    ────────────────────────────────────────────────────────────────────────── */
-let milestone = {
-  level: null,
-  target: "",
-  typedIndex: 0,
-  errors: 0,
-  timer: null,
-  challengeType: null,
-  goal: null,
-  reward: null,
-  resolved: false
-};
+let milestone = { target: "", typedIndex: 0, errors: 0, timer: null };
 
-// Speed needed to pass a challenge (Tailwind lowers it)
-function speedGoal(level) {
-  return (level === 30 ? 20 : 30) - (accessoryBonus().gwamThresholdReduction || 0);
-}
-
-function triggerMilestone(level) {
-  const reward = GAME_DATA.milestoneRewards[level];
-  if (!reward) return;
-  milestone.level = level;
-  milestone.reward = reward;
-  milestone.resolved = false;
-  // determine target text
+function startFinalChallenge() {
   const dino = getDino();
-  let target = "";
-  let rewardText = "";
-  switch (level) {
-    case 5:
-      target = generateHomerowSprint(60);
-      rewardText = "Complete a homerow sprint to earn a Cozy Nest! 🪺";
-      break;
-    case 10:
-      target = dino.facts[0];
-      rewardText = "Type this fact to hatch your egg!";
-      break;
-    case 15:
-      target = dino.facts[0] + " " + dino.facts[1];
-      rewardText = "Type this paragraph to earn your first weapon! 🗡️";
-      break;
-    case 20:
-      target = dino.facts[2] + " " + dino.facts[3];
-      rewardText = "Hit 85%+ accuracy to earn your first armor! 🛡️";
-      break;
-    case 25:
-      target = dino.facts[0] + " " + dino.facts[1] + " " + dino.facts[2];
-      rewardText = "Type three facts to unlock your accessory slot! 💍";
-      break;
-    case 30:
-      target = dino.facts[4] + " " + dino.facts[5];
-      rewardText = "Hit " + speedGoal(30) + "+ GWAM to evolve to Juvenile form! ⚡";
-      break;
-    case 40:
-      target = dino.facts.slice(0, 6).join(" ");
-      rewardText = "Type 50+ words at " + speedGoal(40) + "+ GWAM to grow stronger! 💪";
-      break;
-    case 50:
-      target = dino.facts.join(" ");
-      rewardText = "Hit 90%+ accuracy for the FINAL EVOLUTION! 👑";
-      break;
-    default:
-      target = dino.facts[0];
-      rewardText = "Complete the challenge!";
-  }
-  milestone.target = target;
-  milestone.challengeType = level;
-  document.getElementById("milestone-reward-teaser").textContent = rewardText;
-  document.getElementById("milestone-retry").classList.add("hidden");
-  document.getElementById("milestone-skip").classList.remove("hidden");
+  milestone.target = dino.facts[0];
+  document.getElementById("milestone-reward-teaser").textContent = "Type this last sentence to become the " + getCurrentEvolution(dino).name + "! 👑";
   buildKeyboard("kb-milestone");
   startMilestoneTyping();
   showScreen("screen-milestone");
-}
-
-function generateHomerowSprint(n) {
-  let s = "";
-  for (let i = 0; i < n; i++) {
-    s += HOMEROW[Math.floor(Math.random() * HOMEROW.length)];
-    if ((i + 1) % 4 === 0 && i !== n - 1) s += " ";
-  }
-  return s;
 }
 
 function startMilestoneTyping() {
@@ -3995,7 +3987,7 @@ function startMilestoneTyping() {
     setTimeout(() => ta.classList.remove("wrong-flash"), 200);
     renderMilestone();
   };
-  typing.onComplete = (elapsedMs, totalChars, errors) => finishMilestone(elapsedMs, totalChars, errors);
+  typing.onComplete = finishGame;
   typing.start();
   // start stats timer
   if (milestone.timer) clearInterval(milestone.timer);
@@ -4034,107 +4026,20 @@ function updateMilestoneStats() {
   document.getElementById("milestone-acc").textContent = acc + "%";
 }
 
-function finishMilestone(elapsedMs, totalChars, errors) {
+function finishGame() {
   updateMilestoneStats(); // leave the final numbers showing
-  if (milestone.timer) { clearInterval(milestone.timer); milestone.timer = null; }
+  clearInterval(milestone.timer);
   typing.stop();
-  const minutes = Math.max(0.0001, elapsedMs / 60000);
-  const gwam = Math.round((totalChars / 5) / minutes);
-  const accuracy = Math.round((totalChars / (totalChars + errors)) * 100);
-  const goalAccuracy = accuracy + (accessoryBonus().accuracyForgiveness || 0);
-  const level = milestone.challengeType;
-  let success = true;
-  let failMsg = "";
-  switch (level) {
-    case 5:  success = goalAccuracy >= 80; failMsg = "Try again — keep your fingers on the homerow!"; break;
-    case 10: success = errors === 0;   failMsg = "So close! You need a perfect type to hatch."; break;
-    case 15: success = errors === 0;   failMsg = "Type the whole paragraph without mistakes!"; break;
-    case 20: success = goalAccuracy >= 85; failMsg = "Aim for 85% accuracy or better!"; break;
-    case 25: success = errors <= 3 && goalAccuracy >= 80; failMsg = "Almost! Try for fewer mistakes."; break;
-    case 30: success = gwam >= speedGoal(30); failMsg = "Speed up! You need " + speedGoal(30) + "+ GWAM."; break;
-    case 40: success = gwam >= speedGoal(40); failMsg = "Even faster! Aim for " + speedGoal(40) + "+ GWAM."; break;
-    case 50: success = goalAccuracy >= 90; failMsg = "Almost perfect! 90%+ accuracy needed."; break;
-    default: success = errors === 0;
-  }
-  if (success) handleMilestoneSuccess();
-  else handleMilestoneFail(failMsg);
-}
-
-function handleMilestoneSuccess() {
-  milestone.resolved = true;
-  const level = milestone.challengeType;
-  const reward = milestone.reward;
-  if (!gameState.milestones.completedLevels.includes(level)) {
-    gameState.milestones.completedLevels.push(level);
-  }
-  let rewardText = "🎉 Challenge Complete!";
-  const dino = getDino();
-  if (reward.type === "weapon") {
-    const w = dino.equipment.weapons[0];
-    if (!gameState.unlockedEquipment.includes(w)) gameState.unlockedEquipment.push(w);
-    if (!gameState.equipment.weapon) gameState.equipment.weapon = w;
-    gameState.milestones.firstWeapon = true;
-    rewardText = "🗡️ Weapon unlocked: " + w + "!";
-  } else if (reward.type === "armor") {
-    const a = dino.equipment.armor[0];
-    if (!gameState.unlockedEquipment.includes(a)) gameState.unlockedEquipment.push(a);
-    if (!gameState.equipment.armor) gameState.equipment.armor = a;
-    gameState.milestones.firstArmor = true;
-    rewardText = "🛡️ Armor unlocked: " + a + "!";
-  } else if (reward.type === "accessory") {
-    const ax = dino.equipment.accessories[0];
-    if (!gameState.unlockedEquipment.includes(ax)) gameState.unlockedEquipment.push(ax);
-    if (!gameState.equipment.accessory) gameState.equipment.accessory = ax;
-    rewardText = "💍 Accessory unlocked: " + ax + "!";
-  } else if (reward.type === "evolution") {
-    const curEvo = getCurrentEvolution(dino);
-    rewardText = level === 10
-      ? "🥚 Your egg is hatching!"
-      : "✨ Power surge for " + curEvo.name + "!";
-    if (reward.index === 3) gameState.milestones.finalEvolution = true;
-    if (reward.index === 2) gameState.milestones.firstEvolution = true;
-    const allSlots = ["weapons", "armor", "accessories"];
-    if (reward.index >= 2) unlockTier(dino, 1, allSlots);
-    if (reward.index === 3) unlockTier(dino, 2, allSlots);
-  } else if (reward.type === "decoration") {
-    if (!gameState.decorations.includes(reward.name)) gameState.decorations.push(reward.name);
-    rewardText = "🪺 " + reward.name + " is yours! Look under your egg.";
-  } else if (reward.type === "evolution_chunk") {
-    const w3 = dino.equipment.weapons[2];
-    if (w3 && !gameState.unlockedEquipment.includes(w3)) gameState.unlockedEquipment.push(w3);
-    rewardText = "💪 " + reward.name + " — top weapon unlocked!";
-  }
-  toast(rewardText, 3500);
-  playLevelUp();
+  gameState.finishedAt = Date.now();
+  gameState.xp = 0;
   saveGame();
+  playLevelUp();
   setTimeout(() => {
-    if (level === 10 && !gameState.milestones.hatched) triggerHatch();
-    else continueAfterRound();
-  }, 1400);
+    if (activeScreen !== "screen-milestone") return;
+    goToTitle();
+    celebrate();
+  }, 900);
 }
-
-function handleMilestoneFail(msg) {
-  document.getElementById("milestone-reward-teaser").textContent = msg + " You can keep trying — no penalty!";
-  document.getElementById("milestone-retry").classList.remove("hidden");
-  typing.stop();
-}
-
-document.getElementById("milestone-retry").addEventListener("click", () => {
-  document.getElementById("milestone-retry").classList.add("hidden");
-  document.getElementById("milestone-reward-teaser").textContent = "Try again — you've got this!";
-  startMilestoneTyping();
-});
-document.getElementById("milestone-skip").addEventListener("click", () => {
-  typing.stop();
-  if (milestone.timer) clearInterval(milestone.timer);
-  // Mark as completed (no reward) so it doesn't auto-trigger again
-  const level = milestone.challengeType;
-  if (level && !gameState.milestones.completedLevels.includes(level)) {
-    gameState.milestones.completedLevels.push(level);
-    saveGame();
-  }
-  continueAfterRound();
-});
 
 /* ────────────────────────────────────────────────────────────────────────────
    STATS PANEL
@@ -4195,18 +4100,9 @@ function renderStatsPanel() {
     </div>
   `;
 
-  const ms = gameState.milestones;
-  const completed = ms.completedLevels || [];
-  const items = [
-    { key: 5,  label: "Lv 5 — Homerow Sprint" },
-    { key: 10, label: "Lv 10 — Hatch!" },
-    { key: 15, label: "Lv 15 — First Weapon" },
-    { key: 20, label: "Lv 20 — First Armor" },
-    { key: 25, label: "Lv 25 — Accessory Unlock" },
-    { key: 30, label: "Lv 30 — Juvenile Evolution" },
-    { key: 40, label: "Lv 40 — Power Up" },
-    { key: 50, label: "Lv 50 — Final Form" }
-  ];
+  const steps = Object.entries(GAME_DATA.rewards).map(([level, reward]) => [+level, rewardName(dino, reward)])
+    .concat([[HATCH_LEVEL, "Hatch!"], [GROW_LEVEL, "Choose your grown-up form"], [FINISH_LEVEL, "Final form"]])
+    .sort((a, b) => a[0] - b[0]);
   const xpNeed = GAME_DATA.xpToLevel(gameState.level);
   const xpPct = Math.floor((gameState.xp / xpNeed) * 100);
   document.getElementById("stats-tab-progress").innerHTML = `
@@ -4215,9 +4111,9 @@ function renderStatsPanel() {
       <div class="bar xp" style="width:100%;height:18px;"><div class="fill" style="width:${xpPct}%"></div></div>
     </div>
     <div class="stat-block">
-      <h3>Milestones</h3>
+      <h3>${progressPercent(gameState)}% of the game complete</h3>
       <ul class="milestone-list">
-        ${items.map(i => `<li class="${completed.includes(i.key) ? 'done' : 'pending'}">${i.label}</li>`).join("")}
+        ${steps.map(([level, name]) => `<li class="${gameState.level >= level ? 'done' : 'pending'}">Lv ${level} — ${name}</li>`).join("")}
       </ul>
     </div>
   `;
@@ -4254,7 +4150,8 @@ function renderEquipPanel() {
   const unlocked = gameState.unlockedEquipment;
   const body = document.getElementById("equip-body");
 
-  function section(title, items, slotKey, unlockLevels) {
+  function section(slotKey) {
+    const gear = GEAR[slotKey], items = dino.equipment[gear.items];
     const equipped = eq[slotKey];
     const slot = `
       <div class="equip-slot ${equipped ? 'filled' : ''}">
@@ -4267,17 +4164,10 @@ function renderEquipPanel() {
       const isEquipped = equipped === it;
       const bonusObj = GAME_DATA.equipmentBonuses[it] || {};
       const bonusStr = describeBonus(bonusObj);
-      const unlockLvl = unlockLevels[i] || "?";
-      if (!isUnlocked && gameState.level >= unlockLvl) { // skipped this challenge earlier
-        return `<div class="equip-card retry" data-challenge="${unlockLvl}">
-          <div class="name">🔒 ${it}</div>
-          <div class="bonus">Play the Lv ${unlockLvl} challenge to earn it</div>
-        </div>`;
-      }
       if (!isUnlocked) {
         return `<div class="equip-card locked">
           <div class="name">🔒 ${it}</div>
-          <div class="bonus">Earn at Lv ${unlockLvl} milestone</div>
+          <div class="bonus">${bonusStr} at Lv ${Object.keys(GAME_DATA.rewards).find(l => GAME_DATA.rewards[l].slot === slotKey && GAME_DATA.rewards[l].tier === i)}</div>
         </div>`;
       }
       return `<div class="equip-card ${isEquipped ? 'equipped' : ''}" data-equip="${slotKey}" data-name="${it}">
@@ -4286,16 +4176,14 @@ function renderEquipPanel() {
       </div>`;
     }).join("");
     return `<div class="equip-section">
-      <h3>${title}</h3>
+      <h3>${gear.icon} ${gear.title}</h3>
       ${slot}
       <div class="equip-cards">${cards}</div>
     </div>`;
   }
 
   body.innerHTML =
-    section("🗡️ Weapon",     dino.equipment.weapons,     "weapon",    [15, 30, 40]) +
-    section("🛡️ Armor",      dino.equipment.armor,       "armor",     [20, 30, 50]) +
-    section("💍 Accessory", dino.equipment.accessories, "accessory", [25, 30, 50]);
+    Object.keys(GEAR).map(section).join("");
 
   body.querySelectorAll("[data-equip]").forEach(c => {
     c.addEventListener("click", () => {
@@ -4305,13 +4193,6 @@ function renderEquipPanel() {
       saveGame();
       renderEquipPanel();
       toast("Equipped: " + name);
-    });
-  });
-  body.querySelectorAll("[data-challenge]").forEach(c => {
-    c.addEventListener("click", () => {
-      closeEquip();
-      cleanupFeed();
-      triggerMilestone(Number(c.dataset.challenge));
     });
   });
   body.querySelectorAll("[data-unequip]").forEach(b => {
@@ -4356,60 +4237,40 @@ function renderRoadmap() {
 
   // Egg phase
   nodes.push(`
-    <div class="timeline-node ${lvl < 10 ? 'current' : 'unlocked'}">
-      <div class="node-head">${lvlBadge("1-9")} <span class="node-emoji">${pic("🥚")}</span> Egg — Hatching Journey</div>
+    <div class="timeline-node ${lvl < HATCH_LEVEL ? 'current' : 'unlocked'}">
+      <div class="node-head">${lvlBadge("1-" + (HATCH_LEVEL - 1))} <span class="node-emoji">${pic("🥚")}</span> Egg — Hatching Journey</div>
       <div class="node-desc">Each level adds a new crack to the egg. Type words to warm and protect it from predators.</div>
     </div>
   `);
 
-  // Hatching at level 10
+  // Hatching
   nodes.push(`
-    <div class="timeline-node ${gameState.milestones.hatched ? 'unlocked' : (lvl >= 9 ? 'current' : 'locked')}">
-      <div class="node-head">${lvlBadge(10)} <span class="node-emoji">✨</span> Hatch! → ${escapeHTML(tree.baby.name)} ${dinoPic(dino, 10)}</div>
+    <div class="timeline-node ${gameState.milestones.hatched ? 'unlocked' : (lvl >= HATCH_LEVEL - 1 ? 'current' : 'locked')}">
+      <div class="node-head">${lvlBadge(HATCH_LEVEL)} <span class="node-emoji">✨</span> Hatch! → ${escapeHTML(tree.baby.name)} ${dinoPic(dino, HATCH_LEVEL)}</div>
       <div class="node-desc">${escapeHTML(tree.baby.description)}</div>
     </div>
   `);
 
-  // Equipment milestones
+  // Power-ups
   nodes.push(`
-    <div class="timeline-node ${nodeClass(15)}">
-      <div class="node-head">${lvlBadge(15)} <span class="node-emoji">🗡️</span> First Weapon Unlock</div>
-      <div class="node-desc">Type a dino-fact paragraph perfectly to earn:</div>
+    <div class="timeline-node ${nodeClass(2)}">
+      <div class="node-head">${lvlBadge("2+")} <span class="node-emoji">🗡️</span> Power-ups</div>
+      <div class="node-desc">They come by themselves as you level up:</div>
       <div class="node-sub">
-        ${dino.equipment.weapons.map((w,i) => `<div class="node-chip ${gameState.unlockedEquipment.includes(w) ? 'chosen' : 'locked'}">${w}</div>`).join("")}
+        ${Object.entries(GAME_DATA.rewards).map(([level, reward]) => `<div class="node-chip ${lvl >= level ? 'chosen' : 'locked'}">Lv ${level}: ${rewardName(dino, reward)}</div>`).join("")}
       </div>
     </div>
   `);
 
+  // Juvenile choice
   nodes.push(`
-    <div class="timeline-node ${nodeClass(20)}">
-      <div class="node-head">${lvlBadge(20)} <span class="node-emoji">🛡️</span> First Armor + Equipment Slot</div>
-      <div class="node-desc">Reach 85%+ accuracy to earn:</div>
-      <div class="node-sub">
-        ${dino.equipment.armor.map(a => `<div class="node-chip ${gameState.unlockedEquipment.includes(a) ? 'chosen' : 'locked'}">${a}</div>`).join("")}
-      </div>
-    </div>
-  `);
-
-  nodes.push(`
-    <div class="timeline-node ${nodeClass(25)}">
-      <div class="node-head">${lvlBadge(25)} <span class="node-emoji">💍</span> Accessory Slot</div>
-      <div class="node-desc">Type three dino facts back to back:</div>
-      <div class="node-sub">
-        ${dino.equipment.accessories.map(a => `<div class="node-chip ${gameState.unlockedEquipment.includes(a) ? 'chosen' : 'locked'}">${a}</div>`).join("")}
-      </div>
-    </div>
-  `);
-
-  // Level 30 — juvenile choice
-  nodes.push(`
-    <div class="timeline-node ${nodeClass(30)}">
-      <div class="node-head">${lvlBadge(30)} <span class="node-emoji">⚡</span> Juvenile Evolution — Choose Your Path!</div>
-      <div class="node-desc">At Level 30 your dino chooses one of three forms. Each path leads to a different apex form at Level 50.</div>
+    <div class="timeline-node ${nodeClass(GROW_LEVEL)}">
+      <div class="node-head">${lvlBadge(GROW_LEVEL)} <span class="node-emoji">⚡</span> Juvenile Evolution — Choose Your Path!</div>
+      <div class="node-desc">At Level ${GROW_LEVEL} your dino chooses one of three forms. Each path leads to a different apex form at Level ${FINISH_LEVEL}.</div>
       <div class="evo-branch">
         ${tree.juvenile.map(j => `
           <div class="evo-branch-card ${chosenJuv === j.id ? 'chosen' : ''}">
-            <div class="evo-emoji">${dinoPic(dino, 30, j.emoji)}</div>
+            <div class="evo-emoji">${dinoPic(dino, GROW_LEVEL, j.emoji)}</div>
             <div class="evo-name">${escapeHTML(j.name)}</div>
             <div class="evo-desc">${escapeHTML(j.description)}</div>
           </div>
@@ -4418,11 +4279,11 @@ function renderRoadmap() {
     </div>
   `);
 
-  // Level 50 — apex
+  // Apex
   nodes.push(`
-    <div class="timeline-node ${nodeClass(50)}">
-      <div class="node-head">${lvlBadge(50)} <span class="node-emoji">👑</span> Final Evolution — Apex Form</div>
-      <div class="node-desc">Your apex form depends on which juvenile path you chose at Level 30.</div>
+    <div class="timeline-node ${nodeClass(FINISH_LEVEL)}">
+      <div class="node-head">${lvlBadge(FINISH_LEVEL)} <span class="node-emoji">👑</span> Final Evolution — Apex Form</div>
+      <div class="node-desc">Your apex form depends on which juvenile path you chose at Level ${GROW_LEVEL}.</div>
       <div class="evo-branch">
         ${tree.juvenile.map(j => {
           const apex = tree.apex[j.id];
@@ -4430,7 +4291,7 @@ function renderRoadmap() {
           const isChosen = chosenApex === apex.id;
           const isDimmed = chosenJuv && chosenJuv !== j.id;
           return `<div class="evo-branch-card ${isChosen ? 'chosen' : ''}" style="${isDimmed ? 'opacity:0.4;' : ''}">
-            <div class="evo-emoji">${dinoPic(dino, 50, apex.emoji)}</div>
+            <div class="evo-emoji">${dinoPic(dino, FINISH_LEVEL, apex.emoji)}</div>
             <div class="evo-name">${escapeHTML(apex.name)}</div>
             <div class="evo-desc">${escapeHTML(apex.description)}</div>
             <div style="font-size:10px;color:var(--color-text-dim);margin-top:4px;">via ${escapeHTML(j.name)}</div>
@@ -4485,15 +4346,8 @@ function renderRoadmap() {
 document.getElementById("roadmap-close").addEventListener("click", closeRoadmap);
 
 /* ────────────────────────────────────────────────────────────────────────────
-   EVOLUTION CHOICE (Level 30)
+   EVOLUTION CHOICE
    ────────────────────────────────────────────────────────────────────────── */
-function maybeOfferEvolutionChoice() {
-  if (gameState.level < 30) return false;
-  if (gameState.evolutionPath && gameState.evolutionPath.juvenile) return false;
-  showEvolutionChoice();
-  return true;
-}
-
 function showEvolutionChoice() {
   const dino = getDino();
   const tree = dino.evolutionTree;
@@ -4502,7 +4356,7 @@ function showEvolutionChoice() {
   const opts = document.getElementById("evolve-options");
   opts.innerHTML = tree.juvenile.map(j => `
     <div class="evolve-option" data-evo="${j.id}">
-      <div class="eo-emoji">${dinoPic(dino, 30, j.emoji)}</div>
+      <div class="eo-emoji">${dinoPic(dino, GROW_LEVEL, j.emoji)}</div>
       <div class="eo-name">${escapeHTML(j.name)}</div>
       <div class="eo-desc">${escapeHTML(j.description)}</div>
       <div class="eo-stats">
@@ -4519,11 +4373,9 @@ function showEvolutionChoice() {
       // also pre-assign apex
       const apex = tree.apex[id];
       if (apex) gameState.evolutionPath.apex = apex.id;
-      // unlock the relevant juvenile equipment tier
-      unlockTier(dino, 1, ["weapons", "armor", "accessories"]);
       saveGame();
       playLevelUp();
-      toast("You evolved into " + tree.juvenile.find(j=>j.id===id).name + "! ✨ New gear unlocked!", 3500);
+      toast("You evolved into " + tree.juvenile.find(j=>j.id===id).name + "! ✨", 3500);
       continueAfterRound();
     });
   });
@@ -4536,8 +4388,8 @@ function describeBonus(b) {
   if (b.damageReduction) return "-" + Math.round(b.damageReduction * 100) + "% damage";
   if (b.streakXPMult)    return "Double bonus for every 10 perfect words";
   if (b.predatorPause)   return "Roar freezes enemies for 4 seconds";
-  if (b.accuracyForgiveness) return "+5% accuracy for XP and challenges";
-  if (b.slowField) return "Food and enemies 20% slower, speed goals 5 lower";
+  if (b.accuracyForgiveness) return "+5% accuracy for XP";
+  if (b.slowField) return "Food and enemies 20% slower";
   if (b.accuracyBonusThresholdReduction) return "Top XP bonus from 85% accuracy";
   return "Special";
 }
@@ -4954,13 +4806,13 @@ document.getElementById("btn-continue").addEventListener("click", () => {
   renderProfileSelect();
   showScreen("screen-profile-select");
 });
-document.getElementById("profile-back").addEventListener("click", () => showScreen("screen-title"));
+document.getElementById("profile-back").addEventListener("click", showHome);
 document.getElementById("profile-new").addEventListener("click", startNewSave);
 
 document.getElementById("inc-btn-stats").addEventListener("click", openStats);
 document.getElementById("feed-btn-stats").addEventListener("click", openStats);
-document.getElementById("inc-btn-equip").addEventListener("click", () => { if (gameState.level >= 20) openEquip(); });
-document.getElementById("feed-btn-equip").addEventListener("click", () => { if (gameState.level >= 20) openEquip(); });
+document.getElementById("inc-btn-equip").addEventListener("click", openEquip);
+document.getElementById("feed-btn-equip").addEventListener("click", openEquip);
 document.getElementById("inc-btn-map").addEventListener("click", openRoadmap);
 document.getElementById("feed-btn-map").addEventListener("click", openRoadmap);
 document.getElementById("inc-btn-title").addEventListener("click", goToTitle);
@@ -4973,8 +4825,52 @@ function goToTitle() {
   cleanupFeed();
   cleanupBattle();
   clearInterval(milestone.timer);
+  clearPowerups();
+  document.getElementById("toast").classList.remove("show");
+  showHome();
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   HOME: who is playing, and how much of the game each player has done
+   ────────────────────────────────────────────────────────────────────────── */
+function progressPercent(gs) {
+  if (gs.finishedAt) return 100;
+  const level = gs.level || 1;
+  const part = Math.min(1, (gs.xp || 0) / GAME_DATA.xpToLevel(level));
+  return Math.min(99, Math.floor((level - 1 + part) / (FINISH_LEVEL - 1) * 100));
+}
+function showHome() {
+  const saves = Object.entries(getProfiles()).filter(([, p]) => p.gameState && p.gameState.selectedDino)
+    .sort((a, b) => (b[1].lastPlayed || 0) - (a[1].lastPlayed || 0)).slice(0, 3);
   document.getElementById("btn-continue").disabled = !hasAnyProfile();
+  document.getElementById("home-done").classList.add("hidden");
+  document.getElementById("screen-title").classList.toggle("has-saves", saves.length > 0);
+  document.getElementById("home-saves").innerHTML = saves.map(([id, p]) => {
+    const gs = p.gameState, done = progressPercent(gs);
+    return `<button class="home-save ${gs.finishedAt ? "finished" : ""}" data-id="${id}" title="Keep playing">
+      <span class="hs-art">${dinoPic(GAME_DATA.dinos[gs.selectedDino], gs.level || 1)}</span>
+      <span class="hs-info"><b>${gs.finishedAt ? "🏆 " : ""}${escapeHTML(p.name)}</b>
+        <span class="bar xp"><span class="fill" style="width:${done}%"></span></span>
+        <small>Level ${gs.level || 1} · ${done}% complete</small></span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll("#home-saves [data-id]").forEach(b => b.addEventListener("click", () => {
+    ensureAudio();
+    if (loadProfile(b.dataset.id)) resumeGame();
+  }));
   showScreen("screen-title");
+}
+// The player who just finished gets the top of the home page
+function celebrate() {
+  const dino = getDino(), evo = getCurrentEvolution(dino), stats = gameState.stats;
+  const name = (getProfiles()[getActiveProfileId()] || {}).name || "You";
+  const box = document.getElementById("home-done");
+  box.innerHTML = `<div class="hd-art">${dinoPic(dino, evo.level, evo.emoji)}</div>
+    <div><h2>🏆 ${escapeHTML(name)} finished the game!</h2>
+      <p>${dino.name} grew all the way up into the <b>${evo.name}</b>.</p>
+      <p>100% complete · ${stats.totalWordsTyped} words · best speed ${stats.bestGwam}</p></div>`;
+  box.classList.remove("hidden");
+  confettiBurst(window.innerWidth / 2, window.innerHeight / 3, 90);
 }
 
 function resumeGame() {
@@ -4983,13 +4879,7 @@ function resumeGame() {
     showScreen("screen-egg-select");
     return;
   }
-  if (gameState.level >= 10 && gameState.milestones.hatched) {
-    startFeeding();
-  } else if (gameState.level >= 10) {
-    continueAfterRound(); // left before hatching: go back to the challenge or hatch
-  } else {
-    startIncubation();
-  }
+  continueAfterRound(); // may have left just before a big moment
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -5018,7 +4908,7 @@ function renderProfileSelect() {
       <div class="p-emoji">${art}</div>
       <div class="p-info">
         <div class="p-name">${escapeHTML(p.name)}</div>
-        <div class="p-meta">${dinoName} · Lv ${lvl} · ${ago}</div>
+        <div class="p-meta">${dinoName} · Lv ${lvl} · ${gs.finishedAt ? "🏆 Finished" : progressPercent(gs) + "% complete"} · ${ago}</div>
       </div>
       <div class="p-actions">
         <button class="p-icon-btn rename" data-rename="${id}" title="Rename">✏️</button>
@@ -5087,9 +4977,9 @@ document.addEventListener("typing-inactive", () => {
 function init() {
   migrateLegacySave();
   renderEggSelect();
-  document.getElementById("btn-continue").disabled = !hasAnyProfile();
   document.getElementById("summary-continue").addEventListener("click", () => continueAfterRound());
-  showScreen("screen-title");
+  document.getElementById("summary-home").addEventListener("click", () => goToTitle());
+  showHome();
 }
 init();
 </script>
