@@ -602,6 +602,7 @@ button.btn.success   { background: var(--color-success); }
   height: 140px;
   pointer-events: none;
 }
+.predator { pointer-events: auto; }
 .predator {
   position: absolute;
   bottom: 0;
@@ -684,8 +685,13 @@ button.btn.success   { background: var(--color-success); }
 .giant.stagger .creature { animation: giant-stagger 0.5s ease-out; }
 .quick .critter { animation-duration: 0.2s; }
 .quick .critter .pic { filter: hue-rotate(-60deg) saturate(1.6) brightness(1.05) drop-shadow(0.12em 0 0 rgba(255,215,0,0.45)) drop-shadow(0.12em 0 0 rgba(255,215,0,0.25)); }
-.quick .word-bubble::before {
-  content: "⇧ Shift +"; margin-right: 8px; padding: 2px 8px; border-radius: 8px;
+[data-mod="shift"] .word-bubble::before { content: "⇧ Shift +"; }
+[data-mod="ctrl"] .word-bubble::before { content: "Ctrl +"; }
+[data-mod="alt"] .word-bubble::before { content: "Alt +"; }
+.food-item[data-mod]:not(.enemy) .creature { filter: sepia(1) saturate(4) hue-rotate(5deg) drop-shadow(0 0 12px var(--color-xp)); }
+.predator, .food-item { cursor: pointer; }
+[data-mod] .word-bubble::before {
+  margin-right: 8px; padding: 2px 8px; border-radius: 8px;
   background: var(--color-panel); color: var(--color-xp); font-size: 0.7em; letter-spacing: 0; vertical-align: middle;
 }
 .giant-hp { display: flex; gap: 5px; margin-bottom: 5px; padding: 4px 6px; border-radius: 8px; background: rgba(45,27,16,0.85); }
@@ -710,6 +716,7 @@ button.btn.success   { background: var(--color-success); }
 .creature.hit { animation: critter-hit 0.18s ease-out; }
 .frozen .critter, .frozen .creature::after { animation-play-state: paused; }
 .frozen .creature { filter: saturate(0.5) brightness(1.15); }
+.attacking, .fleeing { pointer-events: none !important; }
 .attacking .word-bubble, .fleeing .word-bubble { visibility: hidden; }
 .attacking .creature { animation: critter-leap 0.75s both; }
 .fleeing .creature { animation: critter-flee 0.4s ease-in-out infinite; }
@@ -861,7 +868,6 @@ button.btn.success   { background: var(--color-success); }
   flex-direction: column;
   align-items: center;
   filter: drop-shadow(0 3px 5px rgba(0,0,0,0.5));
-  pointer-events: none;
 }
 .food-item .creature { font-size: clamp(40px, 5vw, 60px); }
 .food-item.enemy { z-index: 4; }
@@ -1443,6 +1449,21 @@ button.btn.success   { background: var(--color-success); }
 .pause-overlay .saved-name { color: var(--color-xp); overflow-wrap: anywhere; }
 .pause-overlay .link-btn { background: none; border: none; font: inherit; cursor: pointer; padding: 2px 6px; }
 .pause-overlay .btn { display: block; width: 100%; margin-top: 14px; }
+.play-settings { margin-top: 16px; }
+.play-settings.hidden { display: none; }
+.play-settings .set-row { display: flex; gap: 10px; }
+.play-settings .set-title { margin: 12px 0 8px; font-size: 16px; font-weight: 700; color: var(--color-xp); }
+.play-settings label { flex: 1; position: relative; cursor: pointer; }
+.play-settings input { position: absolute; opacity: 0; }
+.play-settings label > span { display: block; height: 100%; padding: 9px 6px; border: 3px solid rgba(255,245,225,0.2); border-radius: 14px; background: rgba(0,0,0,0.25); }
+.play-settings label:hover > span { border-color: rgba(255,215,0,0.5); }
+.play-settings input:checked + span { border-color: var(--color-xp); background: rgba(255,215,0,0.18); }
+.play-settings input:focus-visible + span { outline: 3px solid var(--color-text); outline-offset: 2px; }
+.play-settings b { display: block; font-family: 'Fredoka', cursive; font-size: 19px; }
+.play-settings [type="checkbox"] + span b::before { content: "☐ "; }
+.play-settings [type="checkbox"]:checked + span b::before { content: "☑ "; color: var(--color-xp); }
+.play-settings small { font-size: 14px; color: var(--color-text-dim); }
+.home-save small.hs-badge { display: inline-block; margin: 3px 8px 0 0; color: var(--color-xp); }
 .pause-overlay .hint { font-size: 14px; color: var(--color-text-dim); margin: 16px 0 0; }
 .all-frozen :is(#screen-incubation, #screen-feeding, #screen-battle) :is(*, *::before, *::after) { animation-play-state: paused !important; }
 .battle-buttons { flex: none; display: flex; flex-direction: column; gap: 10px; }
@@ -1637,7 +1658,9 @@ button.btn.success   { background: var(--color-success); }
   transition: background 0.1s, color 0.1s, transform 0.05s;
 }
 .keyboard .key.space { width: 190px; height: 20px; }
-.keyboard .key.shift { width: 62px; font-size: 12px; text-transform: none; }
+.keyboard .key.hold { width: 46px; font-size: 12px; text-transform: none; }
+.keyboard .key.shift { width: 62px; }
+.keyboard .key:is(.ctrl, .alt) { height: 24px; }
 .keyboard .key.homerow { background: rgba(255,215,0,0.18); color: var(--color-xp); }
 .keyboard .key.next {
   background: var(--finger);
@@ -2004,6 +2027,7 @@ button.btn.success   { background: var(--color-success); }
   <div class="card">
     <h1>⏸️ Paused</h1>
     <p>✅ Saved as <b class="saved-name" id="pause-name"></b> <button class="link-btn" id="pause-rename" title="Change the name">✏️</button><br>It's safe to stop here.</p>
+    <div class="play-settings" id="pause-settings"></div>
     <button class="btn success" id="pause-resume">Keep Playing</button>
     <button class="btn secondary" id="pause-quit">Save and Quit</button>
     <p class="hint">Esc also pauses and unpauses</p>
@@ -2015,6 +2039,7 @@ button.btn.success   { background: var(--color-success); }
   <form class="card" id="name-form">
     <h1>What's your name?</h1>
     <input class="name-input" id="name-input" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Your name">
+    <div class="play-settings" id="name-settings"></div>
     <button class="btn success" type="submit" id="name-ok">Start</button>
     <button class="btn secondary" type="button" id="name-cancel">Cancel</button>
   </form>
@@ -2328,6 +2353,9 @@ function createInitialState() {
     unlockedEquipment: [],
     decorations: [],
     pace: 0,              // recent typing speed, see notePace()
+    mode: "beginner",     // or "advanced", see isAdvanced()
+    combos: { shift: false, ctrl: false, alt: false },  // extra keys the player switched on
+    comboCount: { shift: 0, ctrl: 0, alt: 0 },
     shortGame: true,      // saved after the levels were shortened
     finishedAt: null,     // when the last sentence was typed
     keyStats: {},   // per key: { hits, misses, trouble } — see recordKey()
@@ -2404,10 +2432,10 @@ function loadProfile(id) {
   return true;
 }
 
-function createNewProfile(name) {
+function createNewProfile(name, settings) {
   const id = "p" + Date.now() + Math.floor(Math.random()*1000);
   const profiles = getProfiles();
-  gameState = createInitialState();
+  gameState = Object.assign(createInitialState(), settings);
   profiles[id] = {
     name: name && name.trim() ? uniqueName(name.trim(), profiles) : autoSaveName(profiles),
     gameState: gameState,
@@ -2543,6 +2571,7 @@ function pauseGame() {
   setPaused(true);
   saveGame();
   showSaveName();
+  showPauseSettings();
   document.getElementById("pause-resume").focus();
 }
 function syncFreeze() {
@@ -2620,15 +2649,50 @@ function pic(emoji) {
 /* Three kinds of attacker, on the egg screen and again once it has hatched:
    normal  one word
    giant   slow, with health: every word (or letter, early on) knocks some off
-   quick   a capital letter or two, typed with Shift */
+   quick   a letter or two typed with Shift, Ctrl or Alt held, if those are switched on */
 const DAMAGE_TIMES = { normal: 1, giant: 1.5, quick: 1 };
 let lastKind = "normal";
+
+// Extra keys, switched on in the settings. Every one beaten pays bonus XP, and the fifth earns a badge.
+// Ctrl and Alt leave out letters that browsers keep for themselves.
+const COMBOS = {
+  shift: { label: "Shift", bonus: 10, letters: "ASDFJKL" },
+  ctrl:  { label: "Ctrl",  bonus: 15, letters: "ASDFJK" },
+  alt:   { label: "Alt",   bonus: 20, letters: "ASJKL" }
+};
+const COMBO_GOAL = 5;
+const combosOn = () => Object.keys(COMBOS).filter(m => gameState.combos[m]);
+const comboBadges = (gs) => Object.keys(COMBOS).filter(m => gs.comboCount && gs.comboCount[m] >= COMBO_GOAL).map(m => "🏅 " + COMBOS[m].label);
+function comboWord(mod) {
+  const level = gameState.level;
+  if (mod !== "shift" || level < 25) return pick(freshWords([...COMBOS[mod].letters]));
+  let word = "";
+  while (word.length < (level < 40 ? 2 : 3)) {
+    const c = pick(freshWords([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"]));
+    if (!word.includes(c)) word += c;
+  }
+  return word;
+}
+function noteCombo(a) {
+  if (!a.mod || ++gameState.comboCount[a.mod] !== COMBO_GOAL) return;
+  showPowerup("🏅", COMBOS[a.mod].label + " Star", "+50 XP and a badge");
+  awardXP(50);
+}
+// Different first letters, so typing one says which attacker is meant
+function freshWords(list) {
+  const taken = [...incRound.predators, ...feedRound.foods].map(a => a.word[0].toLowerCase());
+  const free = list.filter(w => !taken.includes(w[0].toLowerCase()));
+  return free.length ? free : list;
+}
+
+const isAdvanced = () => gameState.mode === "advanced";
+
 function planAttack(normalWord) {
   const level = gameState.level, lists = GAME_DATA.wordLists;
   const roll = Math.random();
   let kind = "normal";
   if (level >= 4 && roll < 0.2) kind = "giant";
-  else if (level >= 8 && roll < 0.4) kind = "quick";
+  else if (combosOn().length && roll < 0.5) kind = "quick";
   if (kind === lastKind) kind = "normal"; // never two giants or two quick ones in a row
   lastKind = kind;
   if (kind === "giant") {
@@ -2636,20 +2700,14 @@ function planAttack(normalWord) {
     const count = level < 35 ? 3 : 4;
     const parts = [];
     while (parts.length < count) {
-      const w = pick(list);
+      const w = pick(parts.length ? list : freshWords(list));
       if (!parts.includes(w)) parts.push(w);
     }
     return { kind, word: parts[0], parts: parts.slice(1) };
   }
   if (kind === "quick") {
-    const letters = level < 15 ? "ASDFJKL" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const count = level < 15 ? 1 : level < 35 ? 2 : 3;
-    let word = "";
-    while (word.length < count) {
-      const c = letters[Math.floor(Math.random() * letters.length)];
-      if (!word.includes(c)) word += c;
-    }
-    return { kind, word, parts: [] };
+    const mod = pick(combosOn());
+    return { kind, mod, word: comboWord(mod), parts: [] };
   }
   return { kind, word: normalWord, parts: [] };
 }
@@ -2662,6 +2720,7 @@ function dressAttacker(el, plan) {
   const size = (1 + Math.min(0.55, level * 0.02)) * (plan.kind === "giant" ? 1.5 : plan.kind === "quick" ? 0.85 : 1);
   el.style.setProperty("--size", size.toFixed(2));
   el.classList.add(plan.kind);
+  if (plan.mod) el.dataset.mod = plan.mod;
   if (level >= 5 || plan.kind === "giant") el.classList.add("scary");
   if (level >= 25) el.classList.add("fierce");
 }
@@ -2674,8 +2733,9 @@ function announceAttacker(plan, name, field) {
     if (!seen.giantSeen) toast("👹 A giant " + name + "! Keep typing until its health is gone.", 4500);
     seen.giantSeen = true;
   } else if (plan.kind === "quick") {
-    if (!seen.quickSeen) toast("⚡ A quick one! Hold Shift, then press the letter.", 4500);
-    seen.quickSeen = true;
+    const label = COMBOS[plan.mod].label;
+    if (!seen[plan.mod + "Seen"]) toast("⚡ A quick one! Hold " + label + ", then press the letter.", 4500);
+    seen[plan.mod + "Seen"] = true;
   }
 }
 // One word done. A giant with health left staggers and brings up its next word.
@@ -2689,7 +2749,7 @@ function knockGiant(a) {
   playGrowl();
   return true;
 }
-const beatBonus = (a) => a.kind === "giant" ? 15 : a.kind === "quick" ? 5 : 0;
+const beatBonus = (a) => a.kind === "giant" ? 15 : a.mod ? COMBOS[a.mod].bonus : 0;
 
 // An attacker's picture, wrapped so its walk, flinches and leaps can run together
 function critterHTML(emoji, plan) {
@@ -3152,22 +3212,22 @@ function handHTML(side) {
 function updateFingerGuide() {
   const ch = typing.target.charAt(typing.typedIndex).toLowerCase();
   const finger = ch ? fingerFor(ch) : null;
-  // Shift is held by the pinky of the other hand
-  const shiftSide = typing.shift && finger ? (finger.id.startsWith("left") ? "right" : "left") : null;
+  // Shift and Ctrl are held by the pinky of the other hand, Alt by its thumb
+  const holdSide = typing.mod && finger ? (finger.id.startsWith("left") ? "right" : "left") : null;
   document.querySelectorAll(".keyboard").forEach(kb => {
     let shown = false; // some keys, like "-", aren't drawn on the keyboard
     kb.querySelectorAll(".key").forEach(k => {
-      if (k.dataset.shift) { k.classList.toggle("next", k.dataset.shift === shiftSide); return; }
+      if (k.dataset.mod) { k.classList.toggle("next", k.dataset.mod === typing.mod && k.dataset.side === holdSide); return; }
       const isNext = k.dataset.key === ch;
       k.classList.toggle("next", isNext);
       if (isNext) shown = true;
     });
-    kb.querySelectorAll("[data-finger]").forEach(f => f.classList.toggle("lit", (!!finger && f.dataset.finger === finger.id) || (!!shiftSide && f.dataset.finger === shiftSide + "-pinky")));
+    kb.querySelectorAll("[data-finger]").forEach(f => f.classList.toggle("lit", (!!finger && f.dataset.finger === finger.id) || (!!holdSide && (typing.mod === "alt" ? f.dataset.finger === "thumb" && f.closest(".hand").dataset.side === holdSide : f.dataset.finger === holdSide + "-pinky"))));
     kb.querySelectorAll(".hand").forEach(h => {
       const used = !!finger && (finger.id === "thumb" || finger.id.startsWith(h.dataset.side));
-      if (h.dataset.side === shiftSide) {
-        h.style.setProperty("--finger", fingerFor("a").color);
-        h.querySelector(".finger-name").textContent = "Hold Shift";
+      if (h.dataset.side === holdSide) {
+        h.style.setProperty("--finger", fingerFor(typing.mod === "alt" ? " " : "a").color);
+        h.querySelector(".finger-name").textContent = "Hold " + COMBOS[typing.mod].label;
         return;
       }
       h.style.setProperty("--finger", used ? finger.color : "transparent");
@@ -3182,18 +3242,20 @@ function buildKeyboard(containerId) {
   if (!kb) return;
   kb.innerHTML = handHTML("left") + '<div class="keyrows"></div>' + handHTML("right");
   const c = kb.querySelector(".keyrows");
-  const shiftKey = side => {
+  const holdKey = (mod, side) => {
     const k = document.createElement("div");
-    k.className = "key shift";
-    k.dataset.shift = side;
-    k.style.setProperty("--finger", fingerFor("a").color);
-    k.textContent = "⇧ Shift";
+    k.className = "key hold " + mod;
+    k.dataset.mod = mod;
+    k.dataset.side = side;
+    k.style.setProperty("--finger", fingerFor(mod === "alt" ? " " : "a").color);
+    k.textContent = mod === "shift" ? "⇧ Shift" : COMBOS[mod].label;
     return k;
   };
   rows.forEach(r => {
     const rowEl = document.createElement("div");
     rowEl.className = "keyrow";
-    if (r[0] === "z") rowEl.appendChild(shiftKey("left"));
+    const holds = r[0] === "z" ? ["shift"] : r === " " ? combosOn().filter(m => m !== "shift") : [];
+    holds.forEach(m => rowEl.appendChild(holdKey(m, "left")));
     for (const ch of r) {
       const k = document.createElement("div");
       k.className = "key" + (HOMEROW.includes(ch) ? " homerow" : "") + (ch === " " ? " space" : "");
@@ -3202,7 +3264,7 @@ function buildKeyboard(containerId) {
       k.textContent = ch;
       rowEl.appendChild(k);
     }
-    if (r[0] === "z") rowEl.appendChild(shiftKey("right"));
+    holds.reverse().forEach(m => rowEl.appendChild(holdKey(m, "right")));
     c.appendChild(rowEl);
   });
 }
@@ -3265,7 +3327,7 @@ const typing = {
   typedIndex: 0,
   errors: 0,
   choices: null,      // words to pick from: the first letter typed decides which
-  shift: false,       // true when the letters must be typed with Shift held
+  mod: null,          // "shift", "ctrl" or "alt" when that key must be held
   scoredIndex: -1,    // last position counted in keyStats, so each letter counts once
   startTime: null,
   shownAt: 0,         // when the word came up
@@ -3281,9 +3343,9 @@ const typing = {
       document.dispatchEvent(evt);
     }, 15000);
   },
-  setTarget(t, shift = false) {
+  setTarget(t, mod = null) {
     typing.target = t;
-    typing.shift = shift;
+    typing.mod = mod;
     typing.choices = null;
     typing.typedIndex = 0;
     typing.errors = 0;
@@ -3304,9 +3366,60 @@ const typing = {
   }
 };
 
+/* Choosing what to type. With nothing typed yet, the first letter picks the attacker or food it
+   belongs to. Tab, or a click, switches at any time, and a half-typed word keeps its letters. */
+function targetsInPlay() {
+  if (activeScreen === "screen-incubation") return incRound.predators.map(item => ({ item, eta: item.arrivesAt }));
+  if (activeScreen !== "screen-feeding") return [];
+  const width = document.getElementById("feed-field").clientWidth;
+  return feedRound.foods.filter(f => f.x > -30 && f.x < width - 60)
+    .map(item => ({ item, eta: Math.hypot(item.targetX - item.x, item.enemy ? 0 : item.targetY - item.y) / item.speed }));
+}
+const activeTargetId = () => activeScreen === "screen-incubation" ? incRound.activeId : feedRound.activeId;
+function aimAt(id) {
+  if (!typing.active || frozenAt || id === activeTargetId() || !targetsInPlay().some(t => t.item.id === id)) return;
+  const shownAt = typing.shownAt;
+  (activeScreen === "screen-incubation" ? setActivePredator : setActiveFood)(id);
+  typing.shownAt = shownAt; // it has been in view for a while already
+}
+function aimByKey(key, held) {
+  const fits = targetsInPlay().filter(({ item }) => item.word[item.typedIndex].toLowerCase() === key
+    && ((item.mod || null) === held || (!item.mod && held === "shift")));
+  // the right held key counts most, then the one already aimed at, then the closest
+  const score = ({ item, eta }) => [(item.mod || null) === held ? 0 : 1, item.id === activeTargetId() ? 0 : 1, eta];
+  fits.sort((a, b) => { const x = score(a), y = score(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+  if (fits.length) aimAt(fits[0].item.id);
+}
+function aimAtNext(back) {
+  const ids = targetsInPlay().sort((a, b) => a.eta - b.eta).map(t => t.item.id);
+  if (ids.length < 2) return false;
+  aimAt(ids[(ids.indexOf(activeTargetId()) + (back ? -1 : 1) + ids.length) % ids.length]);
+  return true;
+}
+for (const [box, item] of [["inc-predator-track", ".predator"], ["feed-field", ".food-item"]]) {
+  document.getElementById(box).addEventListener("pointerdown", (e) => {
+    const el = e.target.closest(item);
+    if (el) aimAt(el.dataset.id);
+  });
+}
+
+// Pressing and letting go of Alt by itself would open the browser's menu
+const guardAlt = (e) => { if (e.key === "Alt" && typing.active && !frozenAt && gameState.combos.alt) e.preventDefault(); };
+document.addEventListener("keydown", guardAlt);
+document.addEventListener("keyup", guardAlt);
+
 document.addEventListener("keydown", (e) => {
   if (!typing.active || frozenAt) return;
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  let key = e.key, held = e.shiftKey ? "shift" : null;
+  if (key === "Tab" && !e.ctrlKey && !e.altKey) { if (aimAtNext(e.shiftKey)) e.preventDefault(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) {
+    // only the letters the game itself asks for; every other shortcut still belongs to the browser
+    held = e.metaKey || (e.ctrlKey && e.altKey) ? null : e.ctrlKey ? "ctrl" : "alt";
+    key = /^[a-z]$/i.test(key) ? key : /^Key/.test(e.code) ? e.code.slice(3) : ""; // Alt changes the letter on a Mac
+    if (!held || !key || !gameState.combos[held] || !COMBOS[held].letters.includes(key.toUpperCase())) return;
+    e.preventDefault();
+    if (e.repeat) return;
+  }
   if (["Tab","CapsLock","Escape","Shift","Control","Alt","Meta","Enter","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
 
   if (e.key === "Backspace") {
@@ -3317,18 +3430,21 @@ document.addEventListener("keydown", (e) => {
     typing.resetInactivity();
     return;
   }
-  if (e.key.length !== 1) return;
+  if (key.length !== 1) return;
   if (typing.typedIndex >= typing.target.length) return;
   e.preventDefault();
+  key = key.toLowerCase();
+  const special = held === "ctrl" || held === "alt"; // can only mean one attacker, even halfway through a word
+  if (typing.typedIndex === 0 || special) aimByKey(key, held);
   if (!typing.startTime) typing.startTime = performance.now();
   if (typing.choices && typing.typedIndex === 0) {
-    typing.target = typing.choices.find(w => w[0].toLowerCase() === e.key.toLowerCase()) || typing.target;
+    typing.target = typing.choices.find(w => w[0].toLowerCase() === key) || typing.target;
   }
   const expected = typing.target.charAt(typing.typedIndex);
-  const hit = e.key.toLowerCase() === expected.toLowerCase();
-  if (hit && typing.shift && !e.shiftKey) { // right letter, just missing Shift: a nudge, not a mistake
+  const hit = key === expected.toLowerCase();
+  if (typing.mod !== held && (special || (hit && typing.mod))) { // wrong key held: a nudge, not a mistake
     playWrong();
-    if (typing.onWrong) typing.onWrong(e.key);
+    if (typing.onWrong) typing.onWrong(key);
     typing.resetInactivity();
     return;
   }
@@ -3352,7 +3468,7 @@ document.addEventListener("keydown", (e) => {
   } else {
     typing.errors++;
     playWrong();
-    if (typing.onWrong) typing.onWrong(e.key);
+    if (typing.onWrong) typing.onWrong(key);
   }
   typing.resetInactivity();
 });
@@ -3420,7 +3536,7 @@ function startIncubation() {
   cleanupIncubation();
   typing.setTarget("");
   typing.start();
-  incRound.spawnTimer = setInterval(spawnPredator, 4500);
+  incRound.spawnTimer = setInterval(spawnPredator, isAdvanced() ? 2800 : 4500);
   incRound.hpTimer = setInterval(() => {
     if (gameState.hp < gameState.maxHp && !frozenAt) {
       gameState.hp = Math.min(gameState.maxHp, gameState.hp + 1);
@@ -3445,26 +3561,26 @@ function cleanupIncubation() {
 // Single letters, then pairs, home row words and short words: which word list the egg is on
 function eggWords() {
   const level = gameState.level;
-  return level < 3 ? 1 : level < 5 ? 2 : level < 8 ? 3 : 4;
+  return (level < 3 ? 1 : level < 5 ? 2 : level < 8 ? 3 : 4) + (isAdvanced() ? 2 : 0);
 }
 
 function spawnPredator() {
   if (activeScreen !== "screen-incubation" || frozenAt) return;
-  if (incRound.predators.length >= 2) return;
+  if (incRound.predators.length >= (isAdvanced() ? 3 : 2)) return;
   // pick predator allowed at this level
   const pool = GAME_DATA.predators.filter(p => p.startLevel <= gameState.level);
   const pdef = pick(pool);
   const id = "p" + Date.now() + Math.floor(Math.random()*1000);
   // pick a word for this predator
-  const list = GAME_DATA.wordLists[eggWords()];
-  const plan = planAttack(pickForPractice([list, eggWords() === 4 ? GAME_DATA.wordLists[3] : []]) || pick(list));
+  const list = freshWords(GAME_DATA.wordLists[eggWords()]);
+  const plan = planAttack(pickForPractice([list, eggWords() > 3 ? freshWords(GAME_DATA.wordLists[eggWords() - 1]) : []]) || pick(list));
   // Long words and sentences get enough time for a child typing 8 words a minute,
   // counting whatever is left of the word ahead in line
   // (a quick one goes next, so it only waits for the word being typed)
   const lettersAhead = plan.kind === "quick" ? (typing.typedIndex ? typing.target.length - typing.typedIndex : 0)
     : incRound.predators.reduce((n, p) => n + lettersLeft(p), 0);
-  const typingMs = 3000 + (lettersAhead + lettersLeft({ ...plan, typedIndex: 0 })) * 1500;
-  const walkMs = pdef.speed === "slow" ? 12000 : pdef.speed === "medium" ? 9000 : 6500;
+  const typingMs = 3000 + (lettersAhead + lettersLeft({ ...plan, typedIndex: 0 })) * (isAdvanced() ? 700 : 1500);
+  const walkMs = (pdef.speed === "slow" ? 12000 : pdef.speed === "medium" ? 9000 : 6500) * (isAdvanced() ? 0.75 : 1);
   const speedMs = plan.kind === "giant" ? Math.max(15000, typingMs) : plan.kind === "quick" ? Math.max(5500, typingMs) : Math.max(walkMs, typingMs);
 
   const track = document.getElementById("inc-predator-track");
@@ -3490,13 +3606,17 @@ function spawnPredator() {
   if (!incRound.activeId || (plan.kind === "quick" && typing.typedIndex === 0)) setActivePredator(predator.id);
   renderPredatorWords();
   announceAttacker(plan, pdef.name, track.parentElement);
+  if (plan.kind === "normal" && incRound.predators.length > 1 && !gameState.milestones.aimSeen) {
+    gameState.milestones.aimSeen = true;
+    toast("🎯 Two at once! Start typing the one you want. Tab switches.", 5500);
+  }
 }
 
 // An empty screen looks like the game has stopped, so the next one is never far behind
 const breather = () => isFast() ? 250 : 1000;
 function nextPredatorSoon() {
   clearInterval(incRound.spawnTimer);
-  incRound.spawnTimer = setInterval(spawnPredator, 4500);
+  incRound.spawnTimer = setInterval(spawnPredator, isAdvanced() ? 2800 : 4500);
   setTimeout(() => { if (!incRound.predators.length) spawnPredator(); }, breather());
 }
 
@@ -3520,10 +3640,10 @@ function holdPredator(p) {
 }
 
 function setActivePredator(id) {
-  incRound.activeId = id;
   const p = incRound.predators.find(x => x.id === id);
   if (!p) return;
-  typing.setTarget(p.word, p.kind === "quick");
+  incRound.activeId = id;
+  typing.setTarget(p.word, p.mod);
   typing.typedIndex = p.typedIndex;
   typing.errors = p.errors;
   typing.startTime = p.startTime;
@@ -3563,9 +3683,11 @@ function onIncubationWordComplete(p, elapsedMs, totalChars, errors) {
     incRound.predators = incRound.predators.filter(x => x.id !== p.id);
   }
   scoreWord(elapsedMs, totalChars, errors, p.el, standing ? 0 : beatBonus(p));
+  if (!standing) noteCombo(p);
   if (storyMoment()) return;
   updateHud();
-  const next = incRound.predators.find(x => x.kind === "quick") || (standing ? p : incRound.predators[0]);
+  // carry on with a giant, otherwise aim at whichever arrives first
+  const next = standing ? p : [...incRound.predators].sort((a, b) => a.arrivesAt - b.arrivesAt)[0];
   if (next) setActivePredator(next.id);
   else {
     incRound.activeId = null; typing.onComplete = null; typing.setTarget("");
@@ -3583,7 +3705,7 @@ function predatorReachesEgg(p) {
   if (gameState.hp <= 0) onEggFailure();
   // reassign active if needed
   if (incRound.activeId === p.id) {
-    if (incRound.predators.length > 0) setActivePredator(incRound.predators[0].id);
+    if (incRound.predators.length > 0) setActivePredator([...incRound.predators].sort((a, b) => a.arrivesAt - b.arrivesAt)[0].id);
     else { incRound.activeId = null; typing.setTarget(""); }
   }
 }
@@ -3716,20 +3838,23 @@ function spawnFood() {
   if (activeScreen !== "screen-feeding" || frozenAt) return;
   if (feedRound.foods.length >= 3) return;
   const dino = getDino();
-  if (gameState.level >= ENEMY_LEVEL && !feedRound.foods.some(f => f.enemy) && performance.now() >= feedRound.nextEnemyAt) {
+  if (gameState.level >= (isAdvanced() ? HATCH_LEVEL : ENEMY_LEVEL) && !feedRound.foods.some(f => f.enemy) && performance.now() >= feedRound.nextEnemyAt) {
     spawnEnemy();
     return;
   }
   // word length tier
   const wordsFor = (type) => {
     let tier = dino.eatWords[type];
-    if (gameState.level >= 20 && gameState.level < 35) tier = tier.filter(w => w.length >= 4 && w.length <= 5);
-    else if (gameState.level >= 35) tier = tier.filter(w => w.length >= 5);
-    return tier.length ? tier : dino.eatWords[type];
+    const level = gameState.level + (isAdvanced() ? 15 : 0);
+    if (level >= 20 && level < 35) tier = tier.filter(w => w.length >= 4 && w.length <= 5);
+    else if (level >= 35) tier = tier.filter(w => w.length >= 5);
+    return freshWords(tier.length ? tier : dino.eatWords[type]);
   };
   const practice = pickForPractice([dino.eats.flatMap(type => wordsFor(type).map(word => ({ type, word })))], x => x.word);
   const foodType = practice ? practice.type : pick(dino.eats);
-  const word = practice ? practice.word : pick(wordsFor(foodType));
+  // now and then a golden one, for an extra key that is switched on
+  const mod = combosOn().length && Math.random() < 0.2 && !feedRound.foods.some(f => f.mod) ? pick(combosOn()) : null;
+  const word = mod ? comboWord(mod) : practice ? practice.word : pick(wordsFor(foodType));
   const emoji = dino.foodEmoji[foodType] || "🍃";
   const id = "f" + Date.now() + Math.floor(Math.random()*1000);
   const field = document.getElementById("feed-field");
@@ -3745,11 +3870,12 @@ function spawnFood() {
   el.dataset.id = id;
   el.style.left = startX + "px";
   el.style.top = startY + "px";
+  if (mod) el.dataset.mod = mod;
   el.innerHTML = `<div class="word-bubble"></div><div class="creature">${pic(emoji)}</div>`;
   field.appendChild(el);
 
   const food = {
-    id, el, word, typedIndex: 0, errors: 0, startTime: null,
+    id, el, word, mod, typedIndex: 0, errors: 0, startTime: null,
     x: startX, y: startY,
     targetX: fieldRect.width / 2 - 30,
     targetY: fieldRect.height - 140,
@@ -3771,7 +3897,8 @@ function spawnEnemy() {
     !Object.values(dino.foodEmoji).includes(p.emoji) && !(dino.id === "trex" && p.emoji === "🦖"));
   const pdef = pick(pool);
   const lists = GAME_DATA.wordLists;
-  const words = gameState.level < 25 ? [...lists[4], ...lists[5]] : gameState.level < 40 ? [...lists[5], ...lists[6]] : [...lists[6], ...lists[7]];
+  const level = gameState.level + (isAdvanced() ? 15 : 0);
+  const words = freshWords(level < 25 ? [...lists[4], ...lists[5]] : level < 40 ? [...lists[5], ...lists[6]] : [...lists[6], ...lists[7]]);
   const plan = planAttack(pickForPractice([words]) || pick(words));
   const width = document.getElementById("feed-field").getBoundingClientRect().width;
   const el = document.createElement("div");
@@ -3783,10 +3910,12 @@ function spawnEnemy() {
   document.getElementById("feed-field").appendChild(el);
   const startX = width + 20, targetX = width / 2 + 75;
   // longer words get more time
-  const travelMs = plan.kind === "giant" ? 14000 + lettersLeft({ ...plan, typedIndex: 0 }) * 1100
-    : plan.kind === "quick" ? 6000 + plan.word.length * 1500 : 8000 + plan.word.length * 900;
+  const travelMs = (isAdvanced() ? 0.7 : 1) * (plan.kind === "giant" ? 14000 + lettersLeft({ ...plan, typedIndex: 0 }) * 1100
+    : plan.kind === "quick" ? 6000 + plan.word.length * 1500 : 8000 + plan.word.length * 900);
+  const id = "e" + Date.now();
+  el.dataset.id = id;
   feedRound.foods.push({
-    id: "e" + Date.now(), el, ...plan, enemy: true, name: pdef.name,
+    id, el, ...plan, enemy: true, name: pdef.name,
     typedIndex: 0, errors: 0, startTime: null,
     x: startX, targetX, speed: (startX - targetX) / (travelMs / 50),
     inView: false, frozenUntil: 0
@@ -3828,6 +3957,7 @@ function onEnemyScared(f, elapsedMs, totalChars, errors) {
   feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
   feedRound.nextEnemyAt = performance.now() + 9000;
   scoreWord(elapsedMs, totalChars, errors, f.el, beatBonus(f));
+  noteCombo(f);
   if (storyMoment()) return;
   critterFlee(f.el, "left", "110%");
   setNextFood();
@@ -3891,10 +4021,10 @@ function setNextFood() {
 }
 
 function setActiveFood(id) {
-  feedRound.activeId = id;
   const f = feedRound.foods.find(x => x.id === id);
   if (!f) return;
-  typing.setTarget(f.word, f.kind === "quick");
+  feedRound.activeId = id;
+  typing.setTarget(f.word, f.mod);
   typing.typedIndex = f.typedIndex;
   typing.errors = f.errors;
   typing.startTime = f.startTime;
@@ -3932,7 +4062,8 @@ function onFoodEaten(f, elapsedMs, totalChars, errors) {
   playNom();
   f.el.remove();
   feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
-  scoreWord(elapsedMs, totalChars, errors, dinoEl);
+  scoreWord(elapsedMs, totalChars, errors, dinoEl, beatBonus(f));
+  noteCombo(f);
   if (storyMoment()) return;
   gameState.hunger = Math.min(100, gameState.hunger + 8);
   if (gameState.hunger >= 100) {
@@ -4769,10 +4900,46 @@ document.getElementById("battle-leave").addEventListener("click", leaveBattle);
 /* ────────────────────────────────────────────────────────────────────────────
    BUTTON WIRING
    ────────────────────────────────────────────────────────────────────────── */
+// Beginner or Advanced, and the extra keys. Shown for a new game and on the pause screen.
+function renderSettings(boxId, settings, onChange = () => {}) {
+  const box = document.getElementById(boxId);
+  const option = (type, value, on, title, text) => `<label><input type="${type}" name="${boxId}" value="${value}" ${on ? "checked" : ""}>
+    <span><b>${title}</b><small>${text}</small></span></label>`;
+  box.innerHTML = `<div class="set-row">
+      ${option("radio", "beginner", settings.mode !== "advanced", "🐣 Beginner", "Starts with single letters")}
+      ${option("radio", "advanced", settings.mode === "advanced", "🦖 Advanced", "Whole words, more critters")}
+    </div>
+    <div class="set-title">Extra keys for bonus XP</div>
+    <div class="set-row">
+      ${Object.entries(COMBOS).map(([m, c]) => option("checkbox", m, settings.combos[m], c.label, "+" + c.bonus + " XP")).join("")}
+    </div>`;
+  box.onchange = (e) => {
+    if (e.target.type === "radio") settings.mode = e.target.value;
+    else settings.combos[e.target.value] = e.target.checked;
+    onChange();
+  };
+}
+function showPauseSettings() {
+  renderSettings("pause-settings", gameState, () => {
+    // anything on screen that needs a key just switched off becomes a plain letter
+    for (const a of [...incRound.predators, ...feedRound.foods]) {
+      if (!a.mod || gameState.combos[a.mod]) continue;
+      a.mod = null;
+      delete a.el.dataset.mod;
+      if (a.id === activeTargetId()) typing.mod = null;
+    }
+    ["kb-incubation", "kb-feeding"].forEach(buildKeyboard);
+    updateFingerGuide();
+    saveGame();
+  });
+}
+
 // Ask whose save it is. A blank name becomes "Save 1", "Save 2"...
 let onName = null;
-function askName(button, current, done) {
+function askName(button, current, done, settings) {
   onName = done;
+  document.getElementById("name-settings").classList.toggle("hidden", !settings);
+  if (settings) renderSettings("name-settings", settings);
   const input = document.getElementById("name-input");
   input.value = current || "";
   document.getElementById("name-ok").textContent = button;
@@ -4794,11 +4961,12 @@ document.getElementById("name-overlay").addEventListener("keydown", (e) => {
 
 function startNewSave() {
   ensureAudio();
+  const { mode, combos } = createInitialState(), settings = { mode, combos };
   askName("Start", "", name => {
-    createNewProfile(name);
+    createNewProfile(name, settings);
     renderEggSelect();
     showScreen("screen-egg-select");
-  });
+  }, settings);
 }
 document.getElementById("btn-new-game").addEventListener("click", startNewSave);
 document.getElementById("btn-continue").addEventListener("click", () => {
@@ -4851,7 +5019,7 @@ function showHome() {
       <span class="hs-art">${dinoPic(GAME_DATA.dinos[gs.selectedDino], gs.level || 1)}</span>
       <span class="hs-info"><b>${gs.finishedAt ? "🏆 " : ""}${escapeHTML(p.name)}</b>
         <span class="bar xp"><span class="fill" style="width:${done}%"></span></span>
-        <small>Level ${gs.level || 1} · ${done}% complete</small></span>
+        <small>Level ${gs.level || 1} · ${done}% complete</small>${comboBadges(gs).map(b => `<small class="hs-badge">${b}</small>`).join("")}</span>
     </button>`;
   }).join("");
   document.querySelectorAll("#home-saves [data-id]").forEach(b => b.addEventListener("click", () => {
@@ -4868,7 +5036,7 @@ function celebrate() {
   box.innerHTML = `<div class="hd-art">${dinoPic(dino, evo.level, evo.emoji)}</div>
     <div><h2>🏆 ${escapeHTML(name)} finished the game!</h2>
       <p>${dino.name} grew all the way up into the <b>${evo.name}</b>.</p>
-      <p>100% complete · ${stats.totalWordsTyped} words · best speed ${stats.bestGwam}</p></div>`;
+      <p>100% complete · ${stats.totalWordsTyped} words · best speed ${stats.bestGwam}</p>${comboBadges(gameState).length ? `<p>${comboBadges(gameState).join(" · ")}</p>` : ""}</div>`;
   box.classList.remove("hidden");
   confettiBurst(window.innerWidth / 2, window.innerHeight / 3, 90);
 }
