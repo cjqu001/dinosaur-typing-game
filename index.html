@@ -346,6 +346,7 @@ button.btn.success   { background: var(--color-success); }
   box-shadow: 0 0 30px rgba(255,215,0,0.5); pointer-events: none; opacity: 0; transform: translateX(-120%) scale(0.8);
   transition: transform 0.35s ease-out, opacity 0.35s ease-out;
 }
+#screen-battle.active ~ .powerup { top: 270px; } /* below the words */
 .powerup.show { opacity: 1; transform: none; }
 .powerup .pu-icon { font-size: 44px; line-height: 1; }
 .powerup small { display: block; font-size: 14px; color: var(--color-xp); font-weight: 700; }
@@ -1503,14 +1504,24 @@ button.btn.success   { background: var(--color-success); }
 .boss .b-eyes  { animation: boss-glow 1.8s ease-in-out infinite; }
 .boss.angry .b-body, .boss.angry .b-arm-l, .boss.angry .b-arm-r, .boss.angry .b-jaw { animation-duration: 1.1s; }
 .boss.angry svg { filter: hue-rotate(-38deg) saturate(1.5); }
+.boss.angry svg.fiery { filter: saturate(1.5) brightness(1.25); }
+.boss .fiery .b-arm-r { animation-direction: normal; transform-origin: 100% 15%; }
+.boss.rearing .fiery .b-arm-r { transform: rotate(58deg); }
+.boss .b-lava { animation: lava-glow 1.6s ease-in-out infinite; }
+.boss .b-drop { animation: lava-drop 1.7s ease-out infinite; }
+.boss.angry .b-lava, .boss.angry .b-drop { animation-duration: 0.8s; }
 .boss.hurt { animation: boss-hurt 0.45s ease-out; }
 .boss.rearing { animation: boss-rear 0.5s ease-in-out infinite alternate; }
 .boss.rearing .b-arm-l { animation: none; transform: rotate(58deg); transition: transform 0.4s; }
 .boss.rearing .b-arm-r { animation: none; transform: rotate(-58deg); transition: transform 0.4s; }
 .boss.slam { animation: boss-slam 0.7s; z-index: 6; }
+.boss.throw { animation: boss-throw 0.5s; }
 .boss.dizzy { animation: boss-dizzy 1.6s ease-in-out infinite; }
 .boss.dizzy::before { content: "💫"; position: absolute; left: 38%; top: 6%; font-size: 72px; z-index: 3; }
 .boss.beaten { animation: boss-beaten 1.3s ease-in both; }
+.lava-rock { position: absolute; width: 74px; z-index: 6; pointer-events: none; animation: rock-fly 0.42s linear both; }
+.lava-rock svg { display: block; width: 100%; filter: drop-shadow(0 0 12px #FF7A1A); }
+.ember { position: absolute; bottom: 0; width: 6px; height: 6px; border-radius: 50%; background: #FFC24A; box-shadow: 0 0 10px 3px rgba(255,120,30,0.8); animation: ember 6s linear infinite; }
 .battle-moves { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; z-index: 7; pointer-events: none; padding: 0 16px; }
 .move { background: rgba(45,27,16,0.92); border: 3px solid rgba(255,245,225,0.25); border-radius: 16px; padding: 8px 18px 10px; text-align: center; transition: opacity 0.15s, transform 0.15s; }
 .move .label { font-size: 15px; font-weight: 700; color: var(--color-text-dim); }
@@ -1538,6 +1549,11 @@ button.btn.success   { background: var(--color-success); }
 @keyframes boss-hurt { 0%, 100% { transform: translateX(0); filter: brightness(1); } 20% { transform: translateX(26px) rotate(5deg); filter: brightness(2); } 60% { transform: translateX(-8px) rotate(-2deg); } }
 @keyframes boss-rear { from { transform: translateX(10px) rotate(2deg); } to { transform: translateX(18px) rotate(4deg) scale(1.05); } }
 @keyframes boss-slam { 0% { transform: translateX(14px) rotate(6deg) scale(1.06); } 45% { transform: translateX(-82%) translateY(-24px) rotate(-14deg) scale(1.08); } 60% { transform: translateX(-82%) rotate(-10deg) scale(1.08); } 100% { transform: translateX(0) rotate(0); } }
+@keyframes boss-throw { 0% { transform: translateX(16px) rotate(6deg) scale(1.05); } 40% { transform: translateX(-46px) translateY(-12px) rotate(-9deg) scale(1.05); } 100% { transform: translateX(0) rotate(0); } }
+@keyframes rock-fly { 0% { transform: translate(0,0) scale(0.6) rotate(0); } 50% { transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5 - 70px)) scale(1) rotate(-240deg); } 100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(-480deg); } }
+@keyframes lava-glow { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+@keyframes lava-drop { 0% { transform: translateY(18px) scale(0.6); opacity: 0; } 25% { opacity: 1; } 60% { transform: translateY(-22px) scale(1); opacity: 1; } 100% { transform: translateY(6px) scale(0.7); opacity: 0; } }
+@keyframes ember { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(50px,-420px); opacity: 0; } }
 @keyframes boss-dizzy { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(6px); } }
 @keyframes boss-beaten { 0% { transform: rotate(0); } 25% { transform: translateX(-10px) rotate(-5deg); } 100% { transform: translateX(40px) translateY(70%) rotate(38deg) scale(0.7); opacity: 0; } }
 @keyframes dino-strike { 0%, 100% { transform: translate(0,0); } 20% { transform: translate(-18px,4px) scale(1.06,0.9); } 50% { transform: translate(min(30vw,330px),-46px) rotate(12deg) scale(1.1); } 62% { transform: translate(min(32vw,350px),-14px) rotate(4deg) scale(1.1); } }
@@ -2242,9 +2258,17 @@ const GAME_DATA = {
       boss: {
         name: "Bramblejaw", art: "bramblejaw", hp: 150,
         chargeMs: 17000, damage: 22,   // how long it takes to get ready, and how hard it hits
+        tip: "when the card turns blue, type the block word first.",
         finisher: "Ferns are even older than the dinosaurs."
       } },
-    { id: "lava-mountain",   name: "Lava Mountain",    emoji: "🌋", unlockLevel: 55,  description: "Climb the smoking peak and rule its slopes" },
+    { id: "lava-mountain",   name: "Lava Mountain",    emoji: "🌋", unlockLevel: 30,  description: "Something with hot horns is throwing rocks up there",
+      boss: {
+        name: "Cinderhorn", art: "cinderhorn", hp: 220,
+        chargeMs: 16000, damage: 13, rocks: 2,   // throws this many rocks (one more when angry); damage is for each
+        blockWords: ["ash", "burn", "crust", "dust", "ember", "heat", "lava", "magma", "rock", "smoke"],
+        tip: "when the rocks fly, type their words first. Any order works!",
+        finisher: "Lava is rock that got so hot it melted."
+      } },
     { id: "deep-jungle",     name: "Deep Jungle",      emoji: "🌴", unlockLevel: 60,  description: "Conquer the tangled vines of the wildest jungle" },
     { id: "frozen-tundra",   name: "Frozen Tundra",    emoji: "❄️", unlockLevel: 65,  description: "Survive and thrive on the great ice plains" },
     { id: "stormy-coast",    name: "Stormy Coast",     emoji: "🌊", unlockLevel: 70,  description: "Master the crashing waves of the stormy shore" },
@@ -4563,6 +4587,28 @@ const ARENAS = {
       <path d="M0 372Q250 345 500 366T1000 360V440H0Z" fill="url(#ff-ground)"/>
       ${[[20, 170, -60], [70, 130, 70], [410, 80, -40], [455, 95, 40], [590, 75, 40], [940, 150, -70], [985, 180, 60]].map(([x, l, d]) => frond(x, 436, l, d, "#17442c")).join("")}
     </svg>` + [[14, 40, 0], [36, 62, 1.4], [52, 30, 2.6], [68, 55, 3.3], [88, 35, 0.8]].map(([x, y, d]) => `<i class="firefly" style="left:${x}%;top:${y}%;animation-delay:-${d}s"></i>`).join("");
+  },
+  "lava-mountain": () => {
+    const cone = (x, w, h, c) => `<path d="M${x - w} 400Q${x - w * 0.35} ${400 - h * 0.45} ${x - w * 0.16} ${400 - h}H${x + w * 0.16}Q${x + w * 0.35} ${400 - h * 0.45} ${x + w} 400Z" fill="${c}"/>`;
+    const smoke = (x, y, k, c) => `<g fill="${c}" transform="translate(${x} ${y}) scale(${k})"><circle r="34"/><circle cx="34" cy="-26" r="42"/><circle cx="-24" cy="-44" r="36"/><circle cx="26" cy="-84" r="52"/><circle cx="92" cy="-104" r="46"/><circle cx="154" cy="-118" r="36"/></g>`;
+    const rock = (x, w, h, c) => `<path d="M${x} 440L${x + w * 0.12} ${440 - h * 0.7}L${x + w * 0.38} ${440 - h}L${x + w * 0.7} ${440 - h * 0.82}L${x + w} 440Z" fill="${c}"/>`;
+    return `<svg class="arena-bg" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="lm-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a1024"/><stop offset=".55" stop-color="#8c2f27"/><stop offset="1" stop-color="#f08a3c"/></linearGradient>
+        <linearGradient id="lm-lava" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".4" stop-color="#ff9a2e"/><stop offset="1" stop-color="#e0401c"/></linearGradient>
+        <linearGradient id="lm-ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4b2b2c"/><stop offset="1" stop-color="#1d1116"/></linearGradient>
+        <radialGradient id="lm-glow"><stop stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1000" height="440" fill="url(#lm-sky)"/>
+      ${smoke(470, 92, 0.95, "#40202c")}${smoke(130, 214, 0.5, "#5a2a30")}
+      ${cone(130, 190, 190, "#5b2a2e")}${cone(880, 230, 210, "#5b2a2e")}
+      <circle cx="460" cy="105" r="130" fill="url(#lm-glow)"/>
+      ${cone(460, 330, 300, "#3a1d25")}
+      <path d="M407 100Q460 116 513 100Q500 128 506 164C514 200 536 214 542 262C548 306 584 330 592 372H556C552 334 522 316 516 274C510 234 488 214 484 176C482 156 474 150 470 172C464 214 446 224 440 270C434 310 396 334 388 372H352C366 326 406 300 412 254C418 206 436 188 432 150C430 130 414 120 407 100Z" fill="url(#lm-lava)"/>
+      <path d="M0 372Q250 350 500 368T1000 362V440H0Z" fill="url(#lm-ground)"/>
+      <path d="M352 370Q440 356 592 370Q560 384 610 396T700 440H470Q520 414 450 402T352 370Z" fill="url(#lm-lava)"/>
+      ${rock(-40, 150, 120, "#24141a")}${rock(70, 90, 54, "#2f1b20")}${rock(905, 150, 130, "#24141a")}${rock(840, 90, 50, "#2f1b20")}
+    </svg>` + [[8, 0], [22, 2.1], [35, 4.4], [47, 1.2], [58, 3.3], [72, 5.2], [85, 0.7], [94, 2.8]].map(([x, d]) => `<i class="ember" style="left:${x}%;animation-delay:-${d}s"></i>`).join("");
   }
 };
 
@@ -4615,6 +4661,50 @@ const BOSS_ART = {
         <g fill="#e84855"><circle cx="98" cy="136" r="8"/><circle cx="112" cy="146" r="6"/><circle cx="264" cy="132" r="8"/></g>
       </g>
     </svg>`;
+  },
+  // A walking volcano: black rock, glowing cracks and two hot horns
+  cinderhorn: () => {
+    const fang = (x, y, w, h) => `<path d="M${x} ${y}L${x + w / 2} ${y + h}L${x + w} ${y}Z"/>`;
+    const arm = side => `<g class="b-arm-${side}">
+        <path d="M116 184C74 176 46 196 40 238" fill="none" stroke="#2a1a20" stroke-width="42" stroke-linecap="round"/>
+        <path d="M112 178C76 172 54 190 46 224" fill="none" stroke="#5d434a" stroke-width="14" stroke-linecap="round"/>
+        <path d="M100 196L82 188L74 204L58 206" fill="none" stroke="url(#ch-lava)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M14 262L22 236L48 226L76 236L88 264L78 292L50 304L22 294Z" fill="url(#ch-rock)" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M22 238L46 246L74 238M46 246L42 272L18 280M42 272L62 288" fill="none" stroke="url(#ch-lava)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>`;
+    const horn = `<path d="M106 142C70 146 34 124 28 74C26 58 32 42 42 30C42 66 62 92 116 98Z" fill="url(#ch-horn)" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M48 106L62 92M66 122L78 102M88 132L96 108" stroke="#2a1a20" stroke-width="5" stroke-linecap="round" opacity=".55"/>`;
+    const flip = part => `<g transform="translate(360 0) scale(-1 1)">${part}</g>`;
+    return `<svg class="fiery" viewBox="0 0 360 380" aria-hidden="true">
+      <defs>
+        <linearGradient id="ch-rock" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#806068"/><stop offset=".5" stop-color="#46303a"/><stop offset="1" stop-color="#22151b"/></linearGradient>
+        <linearGradient id="ch-lava" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="350"><stop stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffab2e"/><stop offset="1" stop-color="#f0481c"/></linearGradient>
+        <linearGradient id="ch-horn" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4b8"/><stop offset=".35" stop-color="#ff9a2e"/><stop offset="1" stop-color="#6b2a20"/></linearGradient>
+        <radialGradient id="ch-mouth"><stop stop-color="#fff2a8"/><stop offset=".5" stop-color="#ff7a1a"/><stop offset="1" stop-color="#7a150c"/></radialGradient>
+      </defs>
+      <ellipse cx="180" cy="368" rx="150" ry="12" fill="rgba(0,0,0,.45)"/>
+      <g class="b-crown" fill="#4a3038"><circle cx="158" cy="44" r="20"/><circle cx="190" cy="26" r="25"/><circle cx="216" cy="48" r="17"/></g>
+      <g class="b-drop" fill="#ffb53a"><circle cx="150" cy="50" r="7"/><circle cx="180" cy="34" r="9"/><circle cx="212" cy="52" r="6"/></g>
+      ${arm("l")}${flip(arm("r"))}
+      <g class="b-body">
+        <path d="M96 318L58 338L44 372H150L160 344H200L210 372H316L302 338L264 318Z" fill="#2a1a20" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/>
+        ${horn}${flip(horn)}
+        <path d="M128 76L108 108L92 160L84 240L78 318L104 350L180 358L256 350L282 318L276 240L268 160L252 108L232 76L204 86L180 80L156 86Z" fill="url(#ch-rock)" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/>
+        <g class="b-lava" fill="url(#ch-lava)">
+          <path d="M128 76L156 86L180 80L204 86L232 76C226 92 230 104 224 118C220 128 212 124 210 112C206 100 198 104 196 116C194 140 182 142 178 122C174 104 166 104 162 114C158 134 146 134 144 114C142 98 132 94 128 76Z"/>
+          <path d="M94 244L112 252L104 274L118 290L106 322M266 244L248 252L256 274L242 290L254 322M150 352L156 338L172 340M212 350L206 336" fill="none" stroke="url(#ch-lava)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <path d="M112 238L142 226H218L248 238L240 292L180 306L120 292Z" fill="url(#ch-mouth)" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/>
+        <g fill="#2a1a20">${fang(120, 233, 24, 30)}${fang(146, 226, 20, 20)}${fang(170, 226, 20, 26)}${fang(194, 226, 20, 20)}${fang(216, 233, 24, 30)}</g>
+        <g class="b-jaw">
+          <path d="M108 272L128 284L146 272L164 286L180 274L196 286L214 272L232 284L252 272L246 318L214 334H146L114 318Z" fill="#5a4048" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M136 312L160 318L180 310L202 320L226 310" fill="none" stroke="url(#ch-lava)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <path d="M106 166L170 192L160 214L124 210ZM254 166L190 192L200 214L236 210Z" fill="#170b0e"/>
+        <g class="b-eyes" fill="#ffe45c"><path d="M118 178L162 196L154 208L128 204ZM242 178L198 196L206 208L232 204Z"/><g fill="#c2200f"><circle cx="142" cy="197" r="5.5"/><circle cx="218" cy="197" r="5.5"/></g></g>
+        <path d="M98 154L176 186L168 198L96 172ZM262 154L184 186L192 198L264 172Z" fill="#5d434a" stroke="#1c1014" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+    </svg>`;
   }
 };
 
@@ -4633,7 +4723,7 @@ function startBattle(placeId) {
     place, boss, phase: "choose",
     hp: gameState.maxHp, bossHp: bossMax, bossMax,
     charge: 0, chargeHeld: 0, waiting: 0, blockLeft: 0, blockTotal: 1,
-    power: "", angry: false, last: performance.now(), timer: null
+    power: "", rocks: [], angry: false, last: performance.now(), timer: null
   };
   document.getElementById("arena-scene").innerHTML = ARENAS[place.id]();
   document.getElementById("battle-dino").innerHTML = `<span class="face"><span>${dinoPic(dino, gameState.level, getCurrentEvolution(dino).emoji)}</span></span>`;
@@ -4665,7 +4755,7 @@ function cleanupBattle() {
     typing.setTarget("");
   }
   battle = null;
-  document.querySelectorAll(".battle-banner").forEach(b => b.remove());
+  document.querySelectorAll(".battle-banner, .lava-rock").forEach(b => b.remove());
 }
 
 function renderBattleBars() {
@@ -4705,7 +4795,7 @@ function renderMoves(moves) {
     const state = started && moves.length > 1 ? (mine ? "chosen" : "dimmed") : "";
     return `<div class="move ${m.cls || ""} ${state}"><div class="label">${m.label}</div>
       <div class="word-bubble ${mine ? "active" : ""}"><span class="typed">${escapeHTML(m.word.slice(0, n))}</span><span>${escapeHTML(m.word.slice(n))}</span></div>
-      ${m.cls === "block" ? `<div class="timer" id="block-timer"></div>` : ""}</div>`;
+      ${m.cls === "block" ? `<div class="timer"></div>` : ""}</div>`;
   }).join("");
 }
 function battleTarget(word, moves, onDone) {
@@ -4781,23 +4871,69 @@ function battleTick() {
     }
   } else if (battle.phase === "block") {
     battle.blockLeft -= dt;
-    const bar = document.getElementById("block-timer");
-    if (bar) bar.style.transform = `scaleX(${clamp(battle.blockLeft / battle.blockTotal, 0, 1)})`;
+    document.querySelectorAll("#battle-moves .timer").forEach(bar => { bar.style.transform = `scaleX(${clamp(battle.blockLeft / battle.blockTotal, 0, 1)})`; });
     if (battle.blockLeft <= 0) bossLandsHit();
   }
 }
 
 function startBlock() {
   battle.phase = "block";
-  const word = pick(BLOCK_WORDS);
-  battle.blockTotal = battle.blockLeft = 3000 + word.length * 1500; // enough at 8 words a minute
   document.getElementById("battle-boss").classList.add("rearing");
   playGrowl();
+  if (battle.boss.rocks) { startRocks(); return; }
+  const word = pick(BLOCK_WORDS);
+  battle.blockTotal = battle.blockLeft = 3000 + word.length * 1500; // enough at 8 words a minute
   battleTarget(word, [{ label: "🛡️ Quick, block it!", word, cls: "block" }], onBlockTyped);
+}
+// Several rocks at once, each with its own word and first letter, blocked in any order
+function startRocks() {
+  battle.rocks = [];
+  for (let i = battle.boss.rocks + (battle.angry ? 1 : 0); i > 0; i--) {
+    battle.rocks.push(pick(battle.boss.blockWords.filter(w => !battle.rocks.some(r => r[0] === w[0]))));
+  }
+  battle.blockTotal = battle.blockLeft = battle.rocks.reduce((ms, w) => ms + 1000 + w.length * 1100, 1500); // enough at about 11 words a minute
+  showRocks();
+  if (!gameState.milestones.rocksSeen) {
+    gameState.milestones.rocksSeen = true;
+    toast("Rocks! Type every word to block them, in any order.", 5000);
+  }
+}
+function showRocks() {
+  battleTarget(battle.rocks[0], battle.rocks.map(word => ({ label: "🛡️ Block!", word, cls: "block" })), onRockTyped);
+}
+function onRockTyped(elapsedMs, totalChars, errors) {
+  scoreWord(elapsedMs, totalChars, errors, document.getElementById("battle-dino"));
+  battle.rocks = battle.rocks.filter(w => w !== typing.target);
+  throwRock(true);
+  playClass("battle-dino", "guard", 700);
+  hurtBoss(6, 700); // it bounces back
+  if (battle.bossHp > 0 && battle.rocks.length) { showRocks(); return; }
+  endBossTurn();
+  if (battle.bossHp <= 0) startFinisher();
+  else chooseMoves();
+}
+function throwRock(blocked, wait = 0) {
+  const mine = battle;
+  setTimeout(() => {
+    if (battle !== mine) return;
+    const arena = document.getElementById("arena").getBoundingClientRect();
+    const from = document.getElementById("battle-boss").getBoundingClientRect(), to = document.getElementById("battle-dino").getBoundingClientRect();
+    const x = from.left + from.width * 0.12, y = from.top + from.height * 0.2;
+    const el = document.createElement("div");
+    el.className = "lava-rock";
+    el.innerHTML = `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 42L18 14L46 6L70 22L74 50L54 74L24 70Z" fill="#46303a" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/><path d="M20 18L38 32L66 24M38 32L34 54L14 54M34 54L52 68" fill="none" stroke="#ffab2e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    el.style.left = x - arena.left + "px";
+    el.style.top = y - arena.top + "px";
+    el.style.setProperty("--dx", to.left + to.width * (blocked ? 0.85 : 0.45) - x + "px");
+    el.style.setProperty("--dy", to.top + to.height * 0.3 - y + "px");
+    document.getElementById("arena").appendChild(el);
+    playClass("battle-boss", "throw", 500);
+    setTimeout(() => { el.remove(); if (battle === mine) starOn("battle-dino", blocked, blocked ? 0.95 : 0.6); }, 420);
+  }, wait);
 }
 function endBossTurn() {
   document.getElementById("battle-boss").classList.remove("rearing");
-  playClass("battle-boss", "slam", 700);
+  if (!battle.boss.rocks) playClass("battle-boss", "slam", 700); // rocks do the hitting instead
   document.getElementById("battle-charge-fill").style.width = "0%";
   document.getElementById("battle-charge").classList.remove("full");
   holdCharge();
@@ -4812,19 +4948,22 @@ function onBlockTyped(elapsedMs, totalChars, errors) {
   else chooseMoves();
 }
 function bossLandsHit() {
-  const damage = Math.round(battle.boss.damage * (1 - getDamageReduction()));
+  const rocks = battle.rocks.length;
+  const damage = Math.round(battle.boss.damage * (rocks || 1) * (1 - getDamageReduction()));
   const mine = battle;
+  for (let i = 0; i < rocks; i++) throwRock(false, i * 160);
+  battle.rocks = [];
   battle.hp = Math.max(0, battle.hp - damage);
   endBossTurn();
   setTimeout(() => {
     if (battle !== mine) return;
-    starOn("battle-dino", false, 0.7);
+    if (!rocks) starOn("battle-dino", false, 0.7);
     playClass("battle-dino", "struck", 450);
     showFloatUp("-" + damage, document.getElementById("battle-dino"));
     document.getElementById("arena").classList.add("rumble");
     setTimeout(() => document.getElementById("arena").classList.remove("rumble"), 500);
     renderBattleBars();
-  }, 320);
+  }, rocks ? 420 : 320);
   if (battle.hp <= 0) endBattle(false);
   else chooseMoves();
 }
@@ -4880,7 +5019,7 @@ function endBattle(won) {
           <button class="btn success" id="battle-done">Keep Going!</button></div>`
       : `<div class="card"><h1>💤 ${dino.name} needs a rest</h1>
           <p>${mine.bossHp <= mine.bossMax * 0.4 ? "So close!" : "Good try!"} ${boss.name} had ${Math.ceil(mine.bossHp / mine.bossMax * 100)}% health left.</p>
-          <p>Tip: when the card turns blue, type the block word first.</p>${levelUp}
+          <p>Tip: ${boss.tip}</p>${levelUp}
           <button class="btn success" id="battle-again">Try Again!</button>
           <button class="btn secondary" id="battle-done">Back to my dino</button></div>`;
     box.classList.remove("hidden");
@@ -5033,10 +5172,11 @@ function celebrate() {
   const dino = getDino(), evo = getCurrentEvolution(dino), stats = gameState.stats;
   const name = (getProfiles()[getActiveProfileId()] || {}).name || "You";
   const box = document.getElementById("home-done");
+  const waiting = GAME_DATA.conquests.filter(c => canBattle(c) && !gameState.conqueredRegions.includes(c.id));
   box.innerHTML = `<div class="hd-art">${dinoPic(dino, evo.level, evo.emoji)}</div>
     <div><h2>🏆 ${escapeHTML(name)} finished the game!</h2>
       <p>${dino.name} grew all the way up into the <b>${evo.name}</b>.</p>
-      <p>100% complete · ${stats.totalWordsTyped} words · best speed ${stats.bestGwam}</p>${comboBadges(gameState).length ? `<p>${comboBadges(gameState).join(" · ")}</p>` : ""}</div>`;
+      <p>100% complete · ${stats.totalWordsTyped} words · best speed ${stats.bestGwam}</p>${comboBadges(gameState).length ? `<p>${comboBadges(gameState).join(" · ")}</p>` : ""}${waiting.length ? `<p>⚔️ Still to beat: ${waiting.map(c => c.boss.name + " (" + c.name + ")").join(" and ")}. Open your save and tap the map.</p>` : ""}</div>`;
   box.classList.remove("hidden");
   confettiBurst(window.innerWidth / 2, window.innerHeight / 3, 90);
 }
