@@ -1392,12 +1392,17 @@ button.btn.success   { background: var(--color-success); }
 .conquest-card .btn { font-size: 16px; padding: 8px 14px; margin-top: 8px; }
 .icon-btn.has-battle { animation: pulse-active 1.2s ease-in-out infinite; box-shadow: 0 0 0 3px var(--color-xp), 0 0 18px rgba(255,215,0,0.8); }
 
+.boost { color: var(--color-xp); font-weight: 700; white-space: nowrap; }
+
 /* ───────── Pause ───────── */
 .pause-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: rgba(20,10,5,0.8); }
 .pause-overlay.hidden { display: none; }
 .pause-overlay .card { background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel)); border-radius: 24px; padding: 28px 40px; width: min(460px, 92vw); text-align: center; box-shadow: 0 0 50px rgba(255,215,0,0.35), 0 10px 0 rgba(0,0,0,0.4); }
 .pause-overlay h1 { font-size: 40px; color: var(--color-xp); }
 .pause-overlay p { font-size: 19px; margin: 10px 0 18px; }
+.pause-overlay .name-input { width: 100%; font-family: 'Fredoka', cursive; font-size: 28px; text-align: center; padding: 12px; margin-top: 18px; border-radius: 14px; border: 3px solid var(--color-xp); background: var(--color-text); color: var(--color-panel); }
+.pause-overlay .saved-name { color: var(--color-xp); overflow-wrap: anywhere; }
+.pause-overlay .link-btn { background: none; border: none; font: inherit; cursor: pointer; padding: 2px 6px; }
 .pause-overlay .btn { display: block; width: 100%; margin-top: 14px; }
 .pause-overlay .hint { font-size: 14px; color: var(--color-text-dim); margin: 16px 0 0; }
 .all-frozen :is(#screen-incubation, #screen-feeding, #screen-battle) :is(*, *::before, *::after) { animation-play-state: paused !important; }
@@ -1752,7 +1757,7 @@ button.btn.success   { background: var(--color-success); }
 <div id="screen-incubation" class="screen">
   <div class="hud" id="hud-incubation">
     <div class="hud-block title"><i class="pic pic-egg"></i> <span id="inc-level">Lv 1</span></div>
-    <div class="hud-block">⭐ XP <div class="bar xp"><div class="fill" id="inc-xp-fill"></div></div> <span id="inc-xp-text">0/100</span></div>
+    <div class="hud-block">⭐ XP <div class="bar xp"><div class="fill" id="inc-xp-fill"></div></div> <span id="inc-xp-text">0/100</span> <span class="boost hidden" title="You type fast, so you level up faster"></span></div>
     <div class="hud-block">❤️ <div class="bar hp"><div class="fill" id="inc-hp-fill"></div></div> <span id="inc-hp-text">100</span></div>
     <button class="icon-btn" id="inc-btn-map" title="Adventure Path">🗺️</button>
     <button class="icon-btn" id="inc-btn-stats" title="Stats">📊</button>
@@ -1812,7 +1817,7 @@ button.btn.success   { background: var(--color-success); }
 <div id="screen-feeding" class="screen">
   <div class="hud" id="hud-feeding">
     <div class="hud-block title"><span id="feed-dino-emoji"></span> <span id="feed-dino-name">Rex</span> <span id="feed-level">Lv 10</span></div>
-    <div class="hud-block">⭐ <div class="bar xp"><div class="fill" id="feed-xp-fill"></div></div> <span id="feed-xp-text">0/1000</span></div>
+    <div class="hud-block">⭐ <div class="bar xp"><div class="fill" id="feed-xp-fill"></div></div> <span id="feed-xp-text">0/1000</span> <span class="boost hidden" title="You type fast, so you level up faster"></span></div>
     <div class="hud-block">❤️ <div class="bar hp"><div class="fill" id="feed-hp-fill"></div></div> <span id="feed-hp-text">100</span></div>
     <button class="icon-btn" id="feed-btn-map" title="Adventure Path">🗺️</button>
     <button class="icon-btn" id="feed-btn-stats" title="Stats">📊</button>
@@ -1954,11 +1959,21 @@ button.btn.success   { background: var(--color-success); }
 <div class="pause-overlay hidden" id="pause-overlay">
   <div class="card">
     <h1>⏸️ Paused</h1>
-    <p>✅ Game saved. It's safe to stop here.</p>
+    <p>✅ Saved as <b class="saved-name" id="pause-name"></b> <button class="link-btn" id="pause-rename" title="Change the name">✏️</button><br>It's safe to stop here.</p>
     <button class="btn success" id="pause-resume">Keep Playing</button>
     <button class="btn secondary" id="pause-quit">Save and Quit</button>
     <p class="hint">Esc also pauses and unpauses</p>
   </div>
+</div>
+
+<!-- ─────────── Name a save ─────────── -->
+<div class="pause-overlay hidden" id="name-overlay">
+  <form class="card" id="name-form">
+    <h1>What's your name?</h1>
+    <input class="name-input" id="name-input" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Your name">
+    <button class="btn success" type="submit" id="name-ok">Start</button>
+    <button class="btn secondary" type="button" id="name-cancel">Cancel</button>
+  </form>
 </div>
 
 <!-- ─────────── Flash overlay ─────────── -->
@@ -2262,6 +2277,7 @@ function createInitialState() {
     equipment: { weapon: null, armor: null, accessory: null },
     unlockedEquipment: [],
     decorations: [],
+    pace: 0,              // recent typing speed, see notePace()
     fasterLevels: true,   // saved after leveling past 10 was sped up
     keyStats: {},   // per key: { hits, misses, trouble } — see recordKey()
     milestones: {
@@ -2349,13 +2365,21 @@ function createNewProfile(name) {
   const profiles = getProfiles();
   gameState = createInitialState();
   profiles[id] = {
-    name: name || autoSaveName(profiles),
+    name: name && name.trim() ? uniqueName(name.trim(), profiles) : autoSaveName(profiles),
     gameState: gameState,
     lastPlayed: Date.now()
   };
   setProfiles(profiles);
   setActiveProfileId(id);
   return id;
+}
+
+// Two players called Max become "Max" and "Max 2"
+function uniqueName(name, profiles, ownId) {
+  const taken = new Set(Object.entries(profiles).filter(([id]) => id !== ownId).map(([, p]) => p.name.toLowerCase()));
+  let result = name;
+  for (let n = 2; taken.has(result.toLowerCase()); n++) result = name + " " + n;
+  return result;
 }
 
 function autoSaveName(profiles) {
@@ -2376,7 +2400,8 @@ function deleteProfile(id) {
 function renameProfile(id, name) {
   const profiles = getProfiles();
   if (!profiles[id]) return;
-  profiles[id].name = (name || "").trim().slice(0, 24) || profiles[id].name;
+  name = (name || "").trim();
+  if (name) profiles[id].name = uniqueName(name, profiles, id);
   setProfiles(profiles);
 }
 
@@ -2472,6 +2497,7 @@ function pauseGame() {
   if (paused || panelOpen() || !canPause()) return;
   setPaused(true);
   saveGame();
+  showSaveName();
   document.getElementById("pause-resume").focus();
 }
 function syncFreeze() {
@@ -2487,6 +2513,7 @@ function syncFreeze() {
   const gap = now - frozenAt;
   frozenAt = 0;
   if (typing.startTime) typing.startTime += gap;
+  typing.shownAt += gap;
   for (const x of [...incRound.predators, ...feedRound.foods]) {
     if (x.startTime) x.startTime += gap;
     if (x.frozenUntil) x.frozenUntil += gap;
@@ -2495,6 +2522,13 @@ function syncFreeze() {
   if (battle) battle.last = now;
   incRound.predators.forEach(p => walkPredator(p, p.msLeft));
 }
+function showSaveName() {
+  document.getElementById("pause-name").textContent = (getProfiles()[getActiveProfileId()] || {}).name || "";
+}
+document.getElementById("pause-rename").addEventListener("click", () => {
+  const id = getActiveProfileId();
+  askName("Save", (getProfiles()[id] || {}).name, name => { renameProfile(id, name); showSaveName(); });
+});
 document.querySelectorAll("[data-pause]").forEach(b => b.addEventListener("click", pauseGame));
 document.getElementById("pause-resume").addEventListener("click", () => setPaused(false));
 document.getElementById("pause-quit").addEventListener("click", () => goToTitle());
@@ -2753,6 +2787,20 @@ function calculateXP(gwam, accuracy, wordLength, streak) {
   return Math.round((base + gwamBonus) * (accMult + weaponBonus + accyBonus)) + streakBonus;
 }
 
+// Fast typists level up faster: they already know the keys, so the easy levels shouldn't drag.
+// `pace` is the typing speed over the last few words. Below 25 words a minute nothing changes.
+const FAST_PACE = 25;
+function notePace(gwam, accuracy, chars) {
+  // one or two letters: too short to time between keys, so count from when the word appeared
+  const speed = chars < 3 ? Math.min(60, chars * 12000 / Math.max(1, performance.now() - typing.shownAt)) : gwam;
+  gameState.pace += (speed * (accuracy / 100) ** 2 - gameState.pace) * 0.2;
+}
+const isFast = () => gameState.pace >= FAST_PACE;
+function speedBoost() {
+  const top = gameState.level < 20 ? 2.5 : 2;
+  return 1 + (top - 1) * clamp((gameState.pace - FAST_PACE) / 25, 0, 1);
+}
+
 function awardXP(amount, anchorEl) {
   gameState.xp += amount;
   gameState.stats.totalXPEarned += amount;
@@ -2814,7 +2862,13 @@ function scoreWord(elapsedMs, totalChars, errors, anchorEl, bonus = 0) {
   if (gwam > gameState.stats.bestGwam) gameState.stats.bestGwam = gwam;
   gameState.stats.averageAccuracy = Math.round((gameState.stats.averageAccuracy * 0.9) + (accuracy * 0.1));
   trackWord(gwam, accuracy);
-  awardXP(calculateXP(gwam, accuracy, totalChars, gameState.session.streak) + bonus, anchorEl);
+  notePace(gwam, accuracy, totalChars);
+  const boost = accuracy >= 90 ? speedBoost() : 1; // racing through with mistakes earns no extra
+  if (boost >= 1.5 && !gameState.milestones.speedySeen) {
+    gameState.milestones.speedySeen = true;
+    toast("🔥 You type fast! You'll level up faster now.", 4500);
+  }
+  awardXP(Math.round((calculateXP(gwam, accuracy, totalChars, gameState.session.streak) + bonus) * boost), anchorEl);
 }
 function trackWord(gwam, accuracy) {
   if (!round) return;
@@ -2913,6 +2967,11 @@ function updateHud() {
   const xpPct = clamp((gameState.xp / xpNeed) * 100, 0, 100);
   const hpPct = clamp((gameState.hp / gameState.maxHp) * 100, 0, 100);
   document.getElementById("feed-btn-map").classList.toggle("has-battle", GAME_DATA.conquests.some(c => canBattle(c) && !gameState.conqueredRegions.includes(c.id)));
+  const boost = speedBoost();
+  document.querySelectorAll(".hud .boost").forEach(el => {
+    el.classList.toggle("hidden", boost < 1.25);
+    el.textContent = "🔥x" + (Math.round(boost * 2) / 2);
+  });
   // incubation
   document.getElementById("inc-level").textContent = "Lv " + gameState.level;
   document.getElementById("inc-xp-fill").style.width = xpPct + "%";
@@ -3142,6 +3201,7 @@ const typing = {
   shift: false,       // true when the letters must be typed with Shift held
   scoredIndex: -1,    // last position counted in keyStats, so each letter counts once
   startTime: null,
+  shownAt: 0,         // when the word came up
   onCorrect: null,    // (char) =>
   onWrong:   null,    // (char) =>
   onComplete: null,   // (timeMs, totalChars, errors) =>
@@ -3162,6 +3222,7 @@ const typing = {
     typing.errors = 0;
     typing.scoredIndex = -1;
     typing.startTime = null;
+    typing.shownAt = performance.now();
     typing.resetInactivity();
     updateFingerGuide();
   },
@@ -3358,7 +3419,7 @@ function spawnPredator() {
   const width = Math.ceil(el.getBoundingClientRect().width) + 1, trackWidth = track.clientWidth;
   const stopLeft = Math.min(trackWidth / 2 + Math.max(60, 130 - width / 2), trackWidth - width - 8);
   el.style.width = width + "px";
-  el.style.right = -Math.min(width + 20, 130) + "px"; // long sentences start mostly in view, ready to read
+  el.style.right = "0px"; // in view, ready to read
   void el.offsetWidth; // place it at the start before the walk begins
   const predator = { id, el, ...plan, name: pdef.name, typedIndex: 0, errors: 0, startTime: null, speedMs, stopRight: trackWidth - width - stopLeft };
   walkPredator(predator, speedMs);
@@ -3448,7 +3509,10 @@ function onIncubationWordComplete(p, elapsedMs, totalChars, errors) {
   updateHud();
   const next = incRound.predators.find(x => x.kind === "quick") || (standing ? p : incRound.predators[0]);
   if (next) setActivePredator(next.id);
-  else { incRound.activeId = null; typing.onComplete = null; typing.setTarget(""); }
+  else {
+    incRound.activeId = null; typing.onComplete = null; typing.setTarget("");
+    if (isFast()) setTimeout(spawnPredator, 250); // no waiting around
+  }
 }
 
 function predatorReachesEgg(p) {
@@ -3615,7 +3679,8 @@ function spawnFood() {
   const field = document.getElementById("feed-field");
   const fieldRect = field.getBoundingClientRect();
   const fromLeft = Math.random() < 0.5;
-  const startX = fromLeft ? -100 : fieldRect.width + 20;
+  const hidden = isFast() ? -110 : 20; // fast typists get it in view straight away
+  const startX = fromLeft ? -80 - hidden : fieldRect.width + hidden;
   const startY = 40 + Math.random() * (fieldRect.height * 0.55);
 
   const el = document.createElement("div");
@@ -3805,7 +3870,7 @@ function onFoodEaten(f, elapsedMs, totalChars, errors) {
   f.el.remove();
   feedRound.foods = feedRound.foods.filter(x => x.id !== f.id);
   scoreWord(elapsedMs, totalChars, errors, dinoEl);
-  gameState.hunger = Math.min(100, gameState.hunger + 18);
+  gameState.hunger = Math.min(100, gameState.hunger + (isFast() ? 9 : 18)); // longer rounds for fast typists
   if (gameState.hunger >= 100) {
     gameState.hunger = 0;
     gameState.feedRounds = (gameState.feedRounds || 0) + 1;
@@ -3817,6 +3882,7 @@ function onFoodEaten(f, elapsedMs, totalChars, errors) {
   }
   updateHud();
   setNextFood();
+  if (isFast() && !feedRound.foods.length) setTimeout(spawnFood, 250); // no waiting around
 }
 
 function foodReachedDino(f) {
@@ -4851,24 +4917,45 @@ document.getElementById("battle-leave").addEventListener("click", leaveBattle);
 /* ────────────────────────────────────────────────────────────────────────────
    BUTTON WIRING
    ────────────────────────────────────────────────────────────────────────── */
-document.getElementById("btn-new-game").addEventListener("click", () => {
-  ensureAudio();
-  createNewProfile();
-  renderEggSelect();
-  showScreen("screen-egg-select");
+// Ask whose save it is. A blank name becomes "Save 1", "Save 2"...
+let onName = null;
+function askName(button, current, done) {
+  onName = done;
+  const input = document.getElementById("name-input");
+  input.value = current || "";
+  document.getElementById("name-ok").textContent = button;
+  document.getElementById("name-overlay").classList.remove("hidden");
+  input.focus();
+  input.select();
+}
+function closeName() { document.getElementById("name-overlay").classList.add("hidden"); }
+document.getElementById("name-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  closeName();
+  onName(document.getElementById("name-input").value);
 });
+document.getElementById("name-cancel").addEventListener("click", closeName);
+document.getElementById("name-overlay").addEventListener("keydown", (e) => {
+  e.stopPropagation(); // these keys are for the name, not the game
+  if (e.key === "Escape") closeName();
+});
+
+function startNewSave() {
+  ensureAudio();
+  askName("Start", "", name => {
+    createNewProfile(name);
+    renderEggSelect();
+    showScreen("screen-egg-select");
+  });
+}
+document.getElementById("btn-new-game").addEventListener("click", startNewSave);
 document.getElementById("btn-continue").addEventListener("click", () => {
   ensureAudio();
   renderProfileSelect();
   showScreen("screen-profile-select");
 });
 document.getElementById("profile-back").addEventListener("click", () => showScreen("screen-title"));
-document.getElementById("profile-new").addEventListener("click", () => {
-  ensureAudio();
-  createNewProfile();
-  renderEggSelect();
-  showScreen("screen-egg-select");
-});
+document.getElementById("profile-new").addEventListener("click", startNewSave);
 
 document.getElementById("inc-btn-stats").addEventListener("click", openStats);
 document.getElementById("feed-btn-stats").addEventListener("click", openStats);
@@ -4952,8 +5039,7 @@ function renderProfileSelect() {
       e.stopPropagation();
       const id = b.dataset.rename;
       const current = (getProfiles()[id] || {}).name || "";
-      const name = prompt("Rename save:", current);
-      if (name && name.trim()) { renameProfile(id, name); renderProfileSelect(); }
+      askName("Save", current, name => { renameProfile(id, name); renderProfileSelect(); });
     });
   });
   list.querySelectorAll("[data-delete]").forEach(b => {
