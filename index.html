@@ -8605,28 +8605,31 @@ async function renderBeat(id) {
   return loop;
 }
 
-/* The player's own songs. They stay in this browser and are never sent anywhere */
+/* The player's own songs. They stay in this browser and are never sent anywhere.
+   A folder my-music next to the game works too, when the game is opened from this computer */
 const mySongs = {
-  list: [], at: 0, player: null, url: "",
+  list: [], folder: [], at: 0, player: null, url: "",
   store(mode, fn) { return new Promise((ok, no) => { const open = indexedDB.open("dinoType_songs", 1); open.onupgradeneeded = () => open.result.createObjectStore("songs", { autoIncrement: true }); open.onerror = () => no(open.error); open.onsuccess = () => { const db = open.result, job = db.transaction("songs", mode), ask = fn(job.objectStore("songs")); job.oncomplete = () => { ok(ask && ask.result); db.close(); }; job.onerror = job.onabort = () => { no(job.error); db.close(); }; }; }); },
-  async read() { try { this.list = await this.store("readonly", s => s.getAll()) || []; } catch (e) { this.list = []; } music.label(); if (music.mode === "mine") { music.now = null; music.update(); } },
+  async read() { let kept = []; try { kept = await this.store("readonly", s => s.getAll()) || []; } catch (e) { /* no songs, then */ } this.kept = kept.length; this.list = [...kept, ...this.folder]; this.started = false; music.label(); if (music.mode === "mine") { music.now = null; music.update(); } },
   async add(files) {
-    const songs = [...files].filter(f => f.type.startsWith("audio/") || /\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(f.name)).map(f => ({ name: f.name.replace(/\.[^.]+$/, ""), file: f }));
+    const songs = [...files].filter(f => f.type.startsWith("audio/") || /\.(mp3|m4a|wav|ogg|opus|flac|aac|webm|weba|mkv|mp4)$/i.test(f.name)).map(f => ({ name: f.name.replace(/\.[^.]+$/, ""), file: f }));
     if (!songs.length) { toast("Those are not music files.", 3000); return; }
     try { await this.store("readwrite", s => { songs.forEach(x => s.add(x)); }); } catch (e) { toast("There is no room to keep these songs in this browser.", 4000); return; }
     await this.read();
     music.set("mine");
     toast(`💿 ${songs.length} ${songs.length === 1 ? "song" : "songs"} added! They stay on this computer.`, 4000);
   },
-  async clear() { this.stop(); try { await this.store("readwrite", s => s.clear()); } catch (e) { /* nothing was kept */ } this.list = []; if (music.mode === "mine") music.set("on"); else music.label(); },
+  async clear() { this.stop(); try { await this.store("readwrite", s => s.clear()); } catch (e) { /* nothing was kept */ } this.kept = 0; this.list = [...this.folder]; if (music.mode === "mine") music.set(this.list.length ? "mine" : "on"); else music.label(); },
   play() {
     if (!this.list.length) return;
     if (this.player && this.url) { this.player.play().catch(() => {}); return; }
-    this.player = this.player || Object.assign(new Audio(), { volume: 0.18, onended: () => this.next(), onerror: () => { if (this.url && ++this.bad < this.list.length) this.next(); } });
+    this.player = this.player || Object.assign(new Audio(), { onended: () => this.next(), onerror: () => { if (this.url && ++this.bad < this.list.length) this.next(); } });
     this.bad = this.bad || 0;
     const fresh = !this.started; // the first song after opening the game: any of them, and from any point
-    if (fresh) { this.started = true; this.at = Math.floor(Math.random() * this.list.length); }
-    this.url = URL.createObjectURL(this.list[this.at % this.list.length].file);
+    if (fresh) { this.started = true; this.at = 0; this.list = this.list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
+    const song = this.list[this.at % this.list.length];
+    this.url = song.file ? URL.createObjectURL(song.file) : song.url;
+    this.player.volume = song.volume || 0.12;
     this.player.src = this.url;
     this.player.onloadedmetadata = () => { const secs = this.player.duration; if (fresh && Number.isFinite(secs)) this.player.currentTime = Math.random() * secs * 0.85; };
     this.player.play().then(() => { this.bad = 0; }).catch(() => {});
@@ -8709,12 +8712,12 @@ const music = {
   label() {
     const [icon, name] = MUSIC[music.mode];
     document.querySelectorAll("[data-music]").forEach(b => { b.textContent = icon + (b.dataset.music ? ` Music: ${name}` : ""); if (!b.dataset.music) b.title = `Music: ${name}. Click to change`; });
-    document.querySelectorAll("[data-drop-songs]").forEach(b => { b.classList.toggle("hidden", !mySongs.list.length); b.textContent = `🗑️ Remove my songs (${mySongs.list.length})`; });
+    document.querySelectorAll("[data-drop-songs]").forEach(b => { b.classList.toggle("hidden", !mySongs.kept); b.textContent = `🗑️ Remove my songs (${mySongs.kept})`; });
   }
 };
 document.querySelectorAll("[data-music]").forEach(b => b.addEventListener("click", () => { music.toggle(); b.blur(); }));
 document.querySelectorAll("[data-add-songs]").forEach(b => b.addEventListener("click", () => {
-  const ask = Object.assign(document.createElement("input"), { type: "file", accept: "audio/*", multiple: true });
+  const ask = Object.assign(document.createElement("input"), { type: "file", accept: "audio/*,.webm,.mkv,.mp4,.m4a,.opus", multiple: true });
   ask.onchange = () => mySongs.add(ask.files);
   ask.click();
   b.blur();
@@ -8722,6 +8725,11 @@ document.querySelectorAll("[data-add-songs]").forEach(b => b.addEventListener("c
 document.querySelectorAll("[data-drop-songs]").forEach(b => b.addEventListener("click", () => { mySongs.clear(); b.blur(); }));
 music.label();
 if (window.indexedDB) mySongs.read();
+if (location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) document.head.appendChild(Object.assign(document.createElement("script"), { src: "my-music/list.js", onload() {
+  mySongs.folder = window.MY_MUSIC || [];
+  if (mySongs.folder.length && !localStorage.getItem("dinoType_folder")) { localStorage.setItem("dinoType_folder", "1"); music.mode = "mine"; localStorage.setItem("dinoType_music", "mine"); } // the first time they become the music of the game
+  mySongs.read();
+} }));
 for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, () => { ensureAudio(); if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); music.update(); });
 document.addEventListener("visibilitychange", () => music.update());
 
