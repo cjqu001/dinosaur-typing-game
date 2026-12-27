@@ -365,7 +365,8 @@ button.btn.success   { background: var(--color-success); }
 .mh-card li:first-child { border-top: 0; }
 .mh-card li b { white-space: nowrap; color: var(--color-xp); text-align: right; }
 .mh-card li .btn { font-size: 16px; padding: 5px 14px; box-shadow: 0 3px 0 rgba(0,0,0,0.4); }
-.mh-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+/* On the right, where an open panel leaves them free to click again */
+.mh-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 .mh-links .btn { font-size: 17px; padding: 8px 18px; }
 @media (max-width: 720px) {
   .mh-top { flex-wrap: wrap; }
@@ -373,6 +374,7 @@ button.btn.success   { background: var(--color-success); }
   .mh-step { flex: 0 0 33.3%; }
   .mh-step::before { display: none; }
   .mh-cards { grid-template-columns: 1fr; }
+  .mh-links { justify-content: center; }
 }
 
 /* ───────── Power-up card ───────── */
@@ -866,6 +868,8 @@ button.btn.success   { background: var(--color-success); }
   background-size: contain;
   background-repeat: no-repeat;
 }
+.pic:has(> .worn) { position: relative; }
+.armor-art, .worn { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dino-pic { position: relative; display: inline-block; line-height: 1; }
 .pic-badge { position: absolute; right: -0.1em; bottom: -0.05em; font-size: 0.38em; line-height: 1; }
 
@@ -1253,6 +1257,14 @@ button.btn.success   { background: var(--color-success); }
   margin-bottom: 14px;
 }
 .panel-header h2 { font-size: 28px; }
+.panel-switch, .panel-header { align-self: stretch; }
+.panel-switch { display: flex; gap: 8px; margin-bottom: 14px; }
+.panel-switch button {
+  flex: 1; padding: 9px 4px; border: 2px solid transparent; border-radius: 12px; cursor: pointer;
+  background: rgba(0,0,0,0.3); color: var(--color-text); font: 600 16px 'Fredoka', cursive; white-space: nowrap;
+}
+.panel-switch button:hover { background: rgba(255,215,0,0.15); }
+.panel-switch button.on { border-color: var(--color-xp); color: var(--color-xp); }
 .close-btn {
   background: var(--color-accent);
   color: var(--color-text);
@@ -1516,21 +1528,55 @@ button.btn.success   { background: var(--color-success); }
 .bar.charge .fill { background: linear-gradient(90deg, #FFB347, #E84855); transition: none; }
 .bar.charge.full .fill { animation: pulse-bright 0.35s linear infinite; }
 .battle-buttons .btn { font-size: 15px; padding: 6px 12px; box-shadow: 0 3px 0 rgba(0,0,0,0.4); }
-.arena { max-width: 1100px; }
-.arena-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arena { max-width: 1100px; isolation: isolate; --cam: 0; --horizon: 50%; }
+.arena-bg { position: absolute; left: -3%; top: 0; width: 106%; height: 60%; transform: translateX(calc(var(--cam) * -1.2%)); transition: transform 0.35s ease-out; }
+.floor { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--horizon); }
+.floor .tilt { transform: matrix(1, 0, calc(var(--cam) * -0.08), 1, 0, 0); transition: transform 0.35s ease-out; }
+.lane { opacity: 0.55; }
+.lane.danger { fill: #ff2f2f; animation: lane-danger 0.5s ease-in-out infinite alternate; }
+.lane.safe { fill: #56d364; opacity: 0.75; }
+/* Something standing in the arena: --x is its lane, --s how near it is, --lift how high up */
+.thing {
+  position: absolute; --lift: 0px;
+  left: calc(50% + (var(--x) * 33% - var(--cam) * 8%) * var(--s));
+  bottom: calc(var(--horizon) * (1 - var(--s)) + var(--lift) * var(--s));
+  transform: translateX(-50%) scale(var(--s)); transform-origin: 50% 100%;
+  transition: left 0.35s ease-out, bottom 0.12s linear, transform 0.12s linear;
+}
+.thing.prop { width: 200px; pointer-events: none; }
+.thing svg { display: block; width: 100%; overflow: visible; }
+#boss-place, #dino-place { width: max-content; will-change: transform; }
+#boss-place::before, #dino-place::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -14px; height: 34px; border-radius: 50%; background: rgba(0,0,0,0.42); }
+.thing.sweep { width: 99%; filter: drop-shadow(0 6px 5px rgba(0,0,0,0.5)); }
+.sweep.low svg { animation: sweep-roll 0.24s linear infinite alternate; }
+.sweep.high::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -118px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.4); }
+.thing.lava-rock { width: 96px; }
+.thing.lava-rock svg { filter: drop-shadow(0 0 12px #FF7A1A); animation: rock-spin 0.6s linear infinite; }
+.thing.spikes { width: 27%; }
+.thing.spikes svg { animation: spikes-up 0.7s ease-out both; transform-origin: 50% 100%; }
+#battle-evades .thing { z-index: 24; width: max-content; }
+@keyframes lane-danger { from { opacity: 0.45; } to { opacity: 0.95; } }
+@keyframes sweep-roll { from { transform: translateY(0) rotate(-0.4deg); } to { transform: translateY(-5px) rotate(0.4deg); } }
+@keyframes rock-spin { to { transform: rotate(-360deg); } }
+@keyframes spikes-up { 0% { transform: scaleY(0); } 25%, 60% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
 .firefly { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #F6FF9E; box-shadow: 0 0 12px 4px rgba(230,255,120,0.7); animation: firefly 5s ease-in-out infinite; }
-.battle-dino { position: absolute; left: 9%; bottom: 22px; font-size: clamp(100px, 14vw, 150px); line-height: 1; filter: drop-shadow(0 8px 8px rgba(0,0,0,0.5)); z-index: 3; }
-.battle-dino .face { display: inline-block; transform: scaleX(-1); } /* the pictures look left */
-.battle-dino .face > span { display: inline-block; animation: battle-breathe 1.8s ease-in-out infinite; transform-origin: 50% 100%; }
+.battle-dino { position: relative; font-size: clamp(110px, 17vw, 180px); line-height: 1; transform-origin: 50% 100%; filter: drop-shadow(0 5px 4px rgba(0,0,0,0.45)); }
+.battle-dino .face { display: inline-block; transform: scaleX(-1); transition: transform 0.2s; } /* the pictures look left */
+.battle-dino.face-left .face { transform: none; }
+.battle-dino.face-left .pic-badge { transform: none !important; }
+.battle-dino .face > span { display: inline-block; animation: battle-breathe 1.8s ease-in-out infinite; transform-origin: 50% 100%; will-change: transform; }
 .battle-dino .pic-badge { transform: scaleX(-1); }
-.battle-dino.strike { animation: dino-strike 0.6s; z-index: 5; }
-.battle-dino.power  { animation: dino-power 0.75s; z-index: 5; }
+.battle-dino.strike { animation: dino-strike 0.6s; }
+.battle-dino.power  { animation: dino-power 0.75s; }
+.battle-dino.jump   { animation: dino-jump 0.8s; }
+.battle-dino.duck   { animation: dino-duck 0.8s; }
+.battle-dino.hop    { animation: dino-hop 0.4s; }
 .battle-dino.struck { animation: struck 0.45s ease-out; }
 .battle-dino.guard::after {
   content: ""; position: absolute; inset: -12%; border-radius: 50%; transform: scale(1);
   background: radial-gradient(circle, rgba(143,211,255,0.15) 40%, rgba(143,211,255,0.6)); border: 4px solid #8FD3FF; animation: guard-pop 0.7s ease-out both;
 }
-.boss { position: absolute; right: 3%; bottom: 4px; width: clamp(250px, 35vw, 360px); z-index: 2; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.55)); }
+.boss { position: relative; width: clamp(340px, min(60vw, 72vh), 620px); filter: drop-shadow(0 10px 10px rgba(0,0,0,0.55)); transform-origin: 50% 100%; }
 .boss svg { display: block; width: 100%; overflow: visible; }
 .boss svg g[class] { transform-box: fill-box; }
 .boss .b-body  { animation: battle-breathe 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -1551,25 +1597,27 @@ button.btn.success   { background: var(--color-success); }
 .boss.rearing { animation: boss-rear 0.5s ease-in-out infinite alternate; }
 .boss.rearing .b-arm-l { animation: none; transform: rotate(58deg); transition: transform 0.4s; }
 .boss.rearing .b-arm-r { animation: none; transform: rotate(-58deg); transition: transform 0.4s; }
-.boss.slam { animation: boss-slam 0.7s; z-index: 6; }
-.boss.throw { animation: boss-throw 0.5s; }
+.boss.slam { animation: boss-slam 0.7s; }
 .boss.dizzy { animation: boss-dizzy 1.6s ease-in-out infinite; }
 .boss.dizzy::before { content: "💫"; position: absolute; left: 38%; top: 6%; font-size: 72px; z-index: 3; }
 .boss.beaten { animation: boss-beaten 1.3s ease-in both; }
-.lava-rock { position: absolute; width: 74px; z-index: 6; pointer-events: none; animation: rock-fly 0.42s linear both; }
-.lava-rock svg { display: block; width: 100%; filter: drop-shadow(0 0 12px #FF7A1A); }
 .ember { position: absolute; bottom: 0; width: 6px; height: 6px; border-radius: 50%; background: #FFC24A; box-shadow: 0 0 10px 3px rgba(255,120,30,0.8); animation: ember 6s linear infinite; }
-.battle-moves { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; z-index: 7; pointer-events: none; padding: 0 16px; }
+.battle-moves { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: space-between; gap: 22px; z-index: 26; pointer-events: none; padding: 0 16px; }
+.battle-moves:has(.finish) { justify-content: center; }
 .move { background: rgba(45,27,16,0.92); border: 3px solid rgba(255,245,225,0.25); border-radius: 16px; padding: 8px 18px 10px; text-align: center; transition: opacity 0.15s, transform 0.15s; }
 .move .label { font-size: 15px; font-weight: 700; color: var(--color-text-dim); }
 .move .word-bubble { font-family: 'Fredoka', cursive; font-size: clamp(26px, 3.4vw, 38px); letter-spacing: 1px; }
 .move .typed { color: var(--color-success); }
 .move.chosen { border-color: var(--color-xp); transform: scale(1.06); }
 .move.dimmed { opacity: 0.35; }
-.move.block { border-color: #8FD3FF; background: rgba(20,45,70,0.95); animation: pulse-active 0.7s ease-in-out infinite; }
+.move.block { border-color: #8FD3FF; background: rgba(20,45,70,0.95); }
+.move.block .word-bubble { font-size: clamp(28px, 3.8vw, 42px); }
+.move.right-one { border-color: #7dff8a; background: rgba(18,66,34,0.96); animation: pulse-active 0.7s ease-in-out infinite; }
+.move.rock svg { width: 84px; margin: -34px auto -6px; filter: drop-shadow(0 0 10px #FF7A1A); }
+.move .label b { color: var(--color-xp); }
 .move.finish { border-color: var(--color-xp); max-width: 760px; box-shadow: 0 0 30px rgba(255,215,0,0.6); }
 .move .timer { height: 8px; border-radius: 4px; background: #8FD3FF; margin-top: 6px; transform-origin: 0 50%; }
-.battle-banner { position: absolute; top: 42%; left: 0; right: 0; text-align: center; font-family: 'Fredoka', cursive; font-size: clamp(30px, 5vw, 54px); color: var(--color-xp); text-shadow: 0 4px 0 rgba(0,0,0,0.6); z-index: 8; pointer-events: none; animation: battle-banner 1.8s ease-out both; }
+.battle-banner { position: absolute; top: 42%; left: 0; right: 0; text-align: center; font-family: 'Fredoka', cursive; font-size: clamp(30px, 5vw, 54px); color: var(--color-xp); text-shadow: 0 4px 0 rgba(0,0,0,0.6); z-index: 28; pointer-events: none; animation: battle-banner 1.8s ease-out both; }
 .battle-result { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); z-index: 20; }
 .battle-result.hidden { display: none; }
 .battle-result .card { background: linear-gradient(180deg, var(--color-panel-light), var(--color-panel)); border-radius: 24px; padding: 26px 36px; width: min(620px, 92vw); text-align: center; box-shadow: 0 0 60px rgba(255,215,0,0.4), 0 10px 0 rgba(0,0,0,0.4); animation: levelup-burst 0.5s ease-out; }
@@ -1585,16 +1633,17 @@ button.btn.success   { background: var(--color-success); }
 @keyframes boss-glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; filter: drop-shadow(0 0 9px #FFE45C); } }
 @keyframes boss-hurt { 0%, 100% { transform: translateX(0); filter: brightness(1); } 20% { transform: translateX(26px) rotate(5deg); filter: brightness(2); } 60% { transform: translateX(-8px) rotate(-2deg); } }
 @keyframes boss-rear { from { transform: translateX(10px) rotate(2deg); } to { transform: translateX(18px) rotate(4deg) scale(1.05); } }
-@keyframes boss-slam { 0% { transform: translateX(14px) rotate(6deg) scale(1.06); } 45% { transform: translateX(-82%) translateY(-24px) rotate(-14deg) scale(1.08); } 60% { transform: translateX(-82%) rotate(-10deg) scale(1.08); } 100% { transform: translateX(0) rotate(0); } }
-@keyframes boss-throw { 0% { transform: translateX(16px) rotate(6deg) scale(1.05); } 40% { transform: translateX(-46px) translateY(-12px) rotate(-9deg) scale(1.05); } 100% { transform: translateX(0) rotate(0); } }
-@keyframes rock-fly { 0% { transform: translate(0,0) scale(0.6) rotate(0); } 50% { transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5 - 70px)) scale(1) rotate(-240deg); } 100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(-480deg); } }
+@keyframes boss-slam { 0% { transform: translateY(-10px) scale(1.05); } 40% { transform: translateY(46px) scale(1.3); } 60% { transform: translateY(40px) scale(1.26); } 100% { transform: none; } }
 @keyframes lava-glow { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
 @keyframes lava-drop { 0% { transform: translateY(18px) scale(0.6); opacity: 0; } 25% { opacity: 1; } 60% { transform: translateY(-22px) scale(1); opacity: 1; } 100% { transform: translateY(6px) scale(0.7); opacity: 0; } }
 @keyframes ember { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(50px,-420px); opacity: 0; } }
 @keyframes boss-dizzy { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(6px); } }
 @keyframes boss-beaten { 0% { transform: rotate(0); } 25% { transform: translateX(-10px) rotate(-5deg); } 100% { transform: translateX(40px) translateY(70%) rotate(38deg) scale(0.7); opacity: 0; } }
-@keyframes dino-strike { 0%, 100% { transform: translate(0,0); } 20% { transform: translate(-18px,4px) scale(1.06,0.9); } 50% { transform: translate(min(30vw,330px),-46px) rotate(12deg) scale(1.1); } 62% { transform: translate(min(32vw,350px),-14px) rotate(4deg) scale(1.1); } }
-@keyframes dino-power  { 0%, 100% { transform: translate(0,0); } 22% { transform: translate(-34px,8px) scale(1.12,0.8); } 48% { transform: translate(min(26vw,280px),-130px) rotate(-14deg) scale(1.25); } 60% { transform: translate(min(33vw,360px),-20px) rotate(22deg) scale(1.35); } 72% { transform: translate(min(32vw,350px),-10px) scale(1.25); } }
+@keyframes dino-strike { 0%, 100% { transform: none; } 18% { transform: translateY(6px) scale(1.06,0.88); } 50%, 62% { transform: translate(var(--tx), var(--ty)) scale(0.62); } }
+@keyframes dino-power { 0%, 100% { transform: none; } 20% { transform: translateY(10px) scale(1.14,0.76); } 42% { transform: translate(calc(var(--tx) * 0.7), calc(var(--ty) - 130px)) rotate(-14deg) scale(0.95); } 58%, 68% { transform: translate(var(--tx), var(--ty)) rotate(14deg) scale(0.78); } }
+@keyframes dino-jump { 0%, 100% { transform: none; } 12% { transform: scale(1.1,0.8); } 45%, 60% { transform: translateY(-150px) rotate(-6deg); } 90% { transform: scale(1.08,0.88); } }
+@keyframes dino-duck { 0%, 100% { transform: none; } 18%, 78% { transform: scale(1.12,0.46); } }
+@keyframes dino-hop { 0%, 100% { transform: none; } 45% { transform: translateY(-46px); } }
 @keyframes guard-pop { 0% { transform: scale(0.4); opacity: 0; } 25% { transform: scale(1.08); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
 @keyframes battle-banner { 0% { transform: scale(0.5); opacity: 0; } 18% { transform: scale(1.12); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
 
@@ -1647,36 +1696,23 @@ button.btn.success   { background: var(--color-success); }
 /* ───────── Equipment screen ───────── */
 .equip-section { margin-bottom: 16px; }
 .equip-section h3 { font-size: 18px; color: var(--color-xp); margin-bottom: 8px; }
-.equip-slot {
-  background: rgba(0,0,0,0.4);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 2px dashed rgba(255,255,255,0.2);
-}
-.equip-slot.filled { border-style: solid; border-color: rgba(255,215,0,0.5); }
-.equip-slot .equipped-name { font-family: 'Fredoka', cursive; font-size: 16px; }
-.equip-slot .empty { color: var(--color-text-dim); font-style: italic; }
-.equip-cards { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.equip-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .equip-card {
-  background: var(--color-panel-light);
-  border-radius: 12px;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-size: 13px;
-  min-width: 130px;
-  text-align: left;
-  border: 2px solid transparent;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; text-align: center; cursor: pointer;
+  color: var(--color-text); font: 700 12px 'Nunito', sans-serif; background: var(--color-panel-light); border: 3px solid transparent; border-radius: 12px;
   transition: transform 0.15s, border-color 0.15s;
 }
+.equip-card .art { height: 74px; font-size: 48px; line-height: 74px; }
 .equip-card:hover:not(.locked) { transform: translateY(-2px); border-color: var(--color-xp); }
-.equip-card.equipped { border-color: var(--color-success); background: rgba(76,175,80,0.18); }
-.equip-card.locked { opacity: 0.5; cursor: not-allowed; }
-.equip-card .name { font-family: 'Fredoka', cursive; font-size: 14px; margin-bottom: 2px; }
-.equip-card .bonus { color: var(--color-xp); font-size: 12px; }
+.equip-card.equipped { border-color: var(--color-success); background: rgba(76,175,80,0.22); }
+.equip-card.locked { cursor: default; background: rgba(0,0,0,0.25); }
+.equip-card.locked .art { filter: brightness(0); opacity: 0.55; }
+.equip-card .name { font-family: 'Fredoka', cursive; font-weight: 500; font-size: 14px; line-height: 1.15; }
+.equip-card .bonus { margin-top: auto; color: var(--color-xp); }
+.armor-pic { width: 74px; height: 74px; display: block; }
+.powerup .armor-pic { width: 68px; height: 68px; }
+.gear-preview { position: sticky; top: -16px; z-index: 2; margin: 0 -16px; padding: 26px 0 14px; font-size: 150px; line-height: 1; text-align: center; background: radial-gradient(circle at 50% 55%, #a8622f, var(--color-panel) 72%); }
+.gear-hint { margin: 10px 0 14px; text-align: center; font-size: 14px; color: var(--color-text-dim); }
 
 /* ───────── Keyboard graphic ───────── */
 .keyboard {
@@ -1878,10 +1914,10 @@ button.btn.success   { background: var(--color-success); }
     <section class="mh-card"><h2>➡️ What's next</h2><ul id="mh-next"></ul></section>
   </div>
   <div class="mh-links">
+    <button class="btn secondary" id="mh-all">👥 All Players</button>
     <button class="btn secondary" id="mh-map">🗺️ Map</button>
     <button class="btn secondary" id="mh-gear">🗡️ Gear</button>
     <button class="btn secondary" id="mh-stats">📊 Stats</button>
-    <button class="btn secondary" id="mh-all">👥 All Players</button>
   </div>
 </div>
 
@@ -2028,6 +2064,7 @@ button.btn.success   { background: var(--color-success); }
 
 <!-- ─────────── Screen: Stats Panel ─────────── -->
 <div id="screen-stats" class="screen">
+  <div class="panel-switch"></div>
   <div class="panel-header">
     <h2>Your Dino</h2>
     <button class="close-btn" id="stats-close">✕</button>
@@ -2046,6 +2083,7 @@ button.btn.success   { background: var(--color-success); }
 
 <!-- ─────────── Screen: Equipment Panel ─────────── -->
 <div id="screen-equipment" class="screen">
+  <div class="panel-switch"></div>
   <div class="panel-header">
     <h2>Equipment</h2>
     <button class="close-btn" id="equip-close">✕</button>
@@ -2055,6 +2093,7 @@ button.btn.success   { background: var(--color-success); }
 
 <!-- ─────────── Screen: Adventure Roadmap ─────────── -->
 <div id="screen-roadmap" class="screen">
+  <div class="panel-switch"></div>
   <div class="panel-header">
     <h2>🗺️ Adventure Path</h2>
     <button class="close-btn" id="roadmap-close">✕</button>
@@ -2081,8 +2120,10 @@ button.btn.success   { background: var(--color-success); }
   </div>
   <div class="play-field arena" id="arena">
     <div id="arena-scene"></div>
-    <div class="battle-dino" id="battle-dino"></div>
-    <div class="boss" id="battle-boss"></div>
+    <div class="thing" id="boss-place"><div class="boss" id="battle-boss"></div></div>
+    <div class="thing" id="dino-place"><div class="battle-dino" id="battle-dino"></div></div>
+    <div id="arena-fx"></div>
+    <div id="battle-evades"></div>
     <div class="battle-moves" id="battle-moves"></div>
   </div>
   <div class="keyboard" id="kb-battle"></div>
@@ -2122,6 +2163,9 @@ button.btn.success   { background: var(--color-success); }
     <button class="btn secondary" type="button" id="name-cancel">Cancel</button>
   </form>
 </div>
+
+<!-- ─────────── Colors and patterns for the armor drawings ─────────── -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="armor-defs"></defs></svg>
 
 <!-- ─────────── Flash overlay ─────────── -->
 <div class="flash-overlay" id="flash-overlay"></div>
@@ -2184,7 +2228,12 @@ const GAME_DATA = {
       equipment: {
         weapons:     ["Reinforced Jaw", "Spike Tail Club", "Iron Claws"],
         armor:       ["Scale Armor", "Bone Plate", "Lava Shell"],
-        accessories: ["Hunter's Mark", "Alpha Roar", "Apex Instinct"]
+        accessories: ["Hunter's Mark", "Alpha Roar", "Apex Instinct"],
+        helms:       ["Hunter Helm", "Skull Helm", "Inferno Crown"],
+        shoulders:   ["Scale Shoulders", "Bonespike Shoulders", "Volcano Shoulders"],
+        claws:       ["Bronze Talons", "Bone Talons", "Magma Talons"],
+        tails:       ["Scale Tail Guard", "Bone Tail Blades", "Lava Tail Blade"],
+        backs:       ["Hunter Back Blades", "Bone Back Spikes", "Flame Back Blades"]
       },
       evolutionTree: {
         baby: { id: "baby-trex", name: "Baby Rex", emoji: "🦖", description: "Tiny but fierce — already roaring!" },
@@ -2240,7 +2289,12 @@ const GAME_DATA = {
       equipment: {
         weapons:     ["Sharpened Horns", "Reinforced Frill", "Boulder Stomp"],
         armor:       ["Fern Weave", "Rock Shell", "Ancient Bark Armor"],
-        accessories: ["Herd Aura", "Growth Spurt", "Iron Will"]
+        accessories: ["Herd Aura", "Growth Spurt", "Iron Will"],
+        helms:       ["Leaf Helm", "Stone Helm", "Elderwood Crown"],
+        shoulders:   ["Fern Shoulders", "Boulder Shoulders", "Elderwood Shoulders"],
+        claws:       ["Vine Boots", "Stone Boots", "Elderwood Boots"],
+        tails:       ["Thorn Tail", "Stone Tail Hammer", "Elderwood Tail Blade"],
+        backs:       ["Leaf Back Plates", "Crystal Back Spikes", "Elderwood Back Spires"]
       },
       evolutionTree: {
         baby: { id: "baby-trike", name: "Baby Trike", emoji: "🦕", description: "Three tiny horn nubs — cute but tough!" },
@@ -2296,7 +2350,12 @@ const GAME_DATA = {
       equipment: {
         weapons:     ["Steel Beak", "Wing Blades", "Sonic Screech"],
         armor:       ["Feather Shield", "Wind Cloak", "Crystal Wings"],
-        accessories: ["Tailwind", "Eagle Eye", "Updraft"]
+        accessories: ["Tailwind", "Eagle Eye", "Updraft"],
+        helms:       ["Steel Helm", "Storm Helm", "Dragon Helm"],
+        shoulders:   ["Feather Shoulders", "Storm Shoulders", "Dragon Shoulders"],
+        claws:       ["Steel Talons", "Storm Talons", "Dragon Talons"],
+        tails:       ["Feather Tail", "Storm Tail Fin", "Dragon Tail Blade"],
+        backs:       ["Steel Wing Guards", "Storm Wing Armor", "Dragon Wings"]
       },
       evolutionTree: {
         baby: { id: "baby-ptery", name: "Baby Pterry", emoji: "🐣", description: "Tiny wings, big dreams of soaring!" },
@@ -2318,17 +2377,17 @@ const GAME_DATA = {
   conquests: [
     { id: "fern-forest",     name: "Fern Forest",      emoji: "🌲", unlockLevel: 11,  description: "Something with thorns is guarding the ferns",
       boss: {
-        name: "Bramblejaw", art: "bramblejaw", hp: 150,
-        chargeMs: 17000, damage: 22,   // how long it takes to get ready, and how hard it hits
-        tip: "when the card turns blue, type the block word first.",
+        name: "Bramblejaw", art: "bramblejaw", hp: 190, threats: ["lane", "low", "high"],
+        chargeMs: 9000, damage: 22,   // how long it takes to get ready, and how hard it hits
+        tip: "watch the boss. When it attacks, leave your word and dodge first!",
         finisher: "Ferns are even older than the dinosaurs."
       } },
     { id: "lava-mountain",   name: "Lava Mountain",    emoji: "🌋", unlockLevel: 30,  description: "Something with hot horns is throwing rocks up there",
       boss: {
-        name: "Cinderhorn", art: "cinderhorn", hp: 220,
-        chargeMs: 16000, damage: 13, rocks: 2,   // throws this many rocks (one more when angry); damage is for each
+        name: "Cinderhorn", art: "cinderhorn", hp: 280, threats: ["rocks", "lane", "low", "high"],
+        chargeMs: 8000, damage: 13, rocks: 2,   // throws this many rocks (one more when angry); damage is for each, and other attacks count as this many
         blockWords: ["ash", "burn", "crust", "dust", "ember", "heat", "lava", "magma", "rock", "smoke"],
-        tip: "when the rocks fly, type their words first. Any order works!",
+        tip: "watch what it throws. Get out of the way first, then hit it while it's dizzy!",
         finisher: "Lava is rock that got so hot it melted."
       } },
     { id: "deep-jungle",     name: "Deep Jungle",      emoji: "🌴", unlockLevel: 60,  description: "Conquer the tangled vines of the wildest jungle" },
@@ -2390,18 +2449,33 @@ const GAME_DATA = {
     "Updraft":            { xpMult: 0.15 }
   },
 
-  // What each level gives, straight away
+  // What each level gives, straight away. From the hatch on, pieces of armor to wear
   rewards: {
     2:  { slot: "weapon",    tier: 0 },
     4:  { nest: true },
     5:  { slot: "armor",     tier: 0 },
     7:  { slot: "accessory", tier: 0 },
+    11: { slot: "helm",      tier: 0 },
     12: { slot: "weapon",    tier: 1 },
+    13: { slot: "shoulders", tier: 0 },
     14: { slot: "armor",     tier: 1 },
+    15: { slot: "claws",     tier: 0 },
     16: { slot: "accessory", tier: 1 },
+    17: { slot: "tail",      tier: 0 },
+    18: { slot: "back",      tier: 0 },
+    19: { slot: "helm",      tier: 1 },
+    21: { slot: "shoulders", tier: 1 },
+    22: { slot: "claws",     tier: 1 },
+    23: { slot: "tail",      tier: 1 },
+    24: { slot: "back",      tier: 1 },
     25: { slot: "weapon",    tier: 2 },
+    27: { slot: "helm",      tier: 2 },
+    28: { slot: "shoulders", tier: 2 },
     30: { slot: "armor",     tier: 2 },
-    35: { slot: "accessory", tier: 2 }
+    32: { slot: "claws",     tier: 2 },
+    35: { slot: "accessory", tier: 2 },
+    37: { slot: "tail",      tier: 2 },
+    40: { slot: "back",      tier: 2 }
   }
 };
 
@@ -2435,7 +2509,7 @@ function createInitialState() {
       averageAccuracy: 100,
       totalXPEarned: 0
     },
-    equipment: { weapon: null, armor: null, accessory: null },
+    equipment: { weapon: null, armor: null, accessory: null, helm: null, shoulders: null, claws: null, tail: null, back: null },
     unlockedEquipment: [],
     decorations: [],
     pace: 0,              // recent typing speed, see notePace()
@@ -2642,8 +2716,21 @@ let activeScreen = "screen-title";
 let paused = false;
 let frozenAt = 0; // when everything stopped, or 0 while the game is running
 
+const PANELS = ["screen-stats", "screen-equipment", "screen-roadmap"];
 function panelOpen() {
-  return ["screen-stats", "screen-equipment", "screen-roadmap"].some(id => document.getElementById(id).classList.contains("active"));
+  return PANELS.some(id => document.getElementById(id).classList.contains("active"));
+}
+// Only one side panel at a time: opening one closes the others. No id closes them all
+function showPanel(id) {
+  PANELS.forEach(p => document.getElementById(p).classList.toggle("active", p === id));
+  syncFreeze();
+}
+// The button that opened a panel closes it again. True when it did
+function closedPanel(id) {
+  if (!document.getElementById(id).classList.contains("active")) return false;
+  showPanel();
+  document.activeElement.blur(); // or the space bar would press the button again
+  return true;
 }
 const canPause = () => typing.active && ["screen-incubation", "screen-feeding", "screen-battle", "screen-milestone"].includes(activeScreen);
 
@@ -2695,7 +2782,7 @@ document.getElementById("pause-resume").addEventListener("click", () => setPause
 document.getElementById("pause-quit").addEventListener("click", goToMyHome);
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.repeat) return;
-  if (panelOpen()) { closeStats(); closeEquip(); closeRoadmap(); }
+  if (panelOpen()) showPanel();
   else if (paused) setPaused(false);
   else pauseGame();
 });
@@ -2889,11 +2976,351 @@ function critterAttack(el, targetSelector, side, offscreen, blocked) {
   }, 430);
   setTimeout(() => critterFlee(el, side, offscreen), 750);
 }
-// The dino itself, plus a small badge for the evolution path it chose (shield, crown, ...)
+/* ────────────────────────────────────────────────────────────────────────────
+   ARMOR ART
+   Every piece is drawn on the same 256 x 256 grid as the dino pictures, so it can lie
+   exactly on top (or behind, for things on the back). Each dino has three sets:
+   the shapes grow with the set, and the colors and patterns come from ARMOR_SETS.
+   ────────────────────────────────────────────────────────────────────────── */
+const ARMOR_SETS = {
+  // plate: light, dark · trim: light, dark · spike: tip, base · glow only on the last set
+  trex: [
+    { name: "Hunter",  plate: ["#e0a366", "#8a4f2a"], trim: ["#fff0b8", "#c98a2b"], spike: ["#f6f8ff", "#7f8ba6"], line: "#3d2114", gem: "#e84855", tex: "scale" },
+    { name: "Bone",    plate: ["#8d6f6a", "#4a3236"], trim: ["#fffbe9", "#cdb58a"], spike: ["#fffdf0", "#c9ab7c"], line: "#2b1a1c", gem: "#ff4d5e", tex: "rib" },
+    { name: "Lava",    plate: ["#5a4a5e", "#1d1420"], trim: ["#ffd76a", "#e0631b"], spike: ["#ffe27a", "#d8330f"], line: "#140a10", gem: "#ffb52e", glow: "#ff7a1a", tex: "crack" }
+  ],
+  triceratops: [
+    { name: "Fern",    plate: ["#b98a54", "#6b4526"], trim: ["#d8f07a", "#5f9a2c"], spike: ["#c9ee6e", "#3f8a34"], line: "#33200f", gem: "#ff8fc0", tex: "leaf" },
+    { name: "Stone",   plate: ["#b9c2cc", "#5d6878"], trim: ["#ffe9a0", "#c08a2e"], spike: ["#d8f6ff", "#4aa3d0"], line: "#252c38", gem: "#4fd2ff", tex: "stone" },
+    { name: "Elder",   plate: ["#7d5236", "#2f1a12"], trim: ["#ffe88a", "#d79a1c"], spike: ["#fff6b0", "#8a5a2a"], line: "#1c0e08", gem: "#8dff6a", glow: "#7dff4d", tex: "bark" }
+  ],
+  pterodactyl: [
+    { name: "Steel",   plate: ["#e6edf7", "#7c8ba6"], trim: ["#fff2b0", "#d09a2c"], spike: ["#ffffff", "#8f9dba"], line: "#2a3350", gem: "#ff5a78", tex: "feather" },
+    { name: "Storm",   plate: ["#4fc3d0", "#17596f"], trim: ["#fff0a8", "#d99a24"], spike: ["#fdf6c8", "#d9a63a"], line: "#0d2b3a", gem: "#ffe14d", tex: "swirl" },
+    { name: "Dragon",  plate: ["#8b2f52", "#2c0c22"], trim: ["#ffe08a", "#d8842a"], spike: ["#c8fbff", "#2f8fc4"], line: "#1a0614", gem: "#5ff2ff", glow: "#39e6ff", tex: "crystal" }
+  ]
+};
+const ARMOR_TEXTURES = {
+  scale:   [14, 12, "M0 0Q7 13 14 0M-7 6Q0 19 7 6M7 6Q14 19 21 6"],
+  rib:     [40, 13, "M0 4Q20 11 40 4"],
+  crack:   [46, 40, "M0 9L11 13L17 5L27 11L46 7M17 5L14 0M27 11L25 24L33 31L31 40M25 24L10 29L0 26M33 31L46 28"],
+  leaf:    [20, 18, "M10 1Q19 9 10 17Q1 9 10 1M10 3V15"],
+  stone:   [34, 24, "M0 1H34M0 13H34M9 1V13M26 13V24"],
+  bark:    [16, 34, "M3 0Q7 9 3 17T3 34M10 0Q5 12 11 20T10 34"],
+  feather: [12, 17, "M0 0Q0 12 6 14Q12 12 12 0M-6 8Q-6 20 0 22Q6 20 6 8M6 8Q6 20 12 22Q18 20 18 8"],
+  swirl:   [30, 24, "M2 14Q9 3 17 10Q21 16 14 17M17 10Q24 5 30 12"],
+  crystal: [28, 24, "M0 24L14 0L28 24M0 0L14 24L28 0"]
+};
+const armorId = (dinoId, tier) => dinoId.slice(0, 3) + tier;
+function armorDefs() {
+  const grad = (id, [a, b]) => `<linearGradient id="${id}" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  return Object.entries(ARMOR_SETS).flatMap(([dinoId, sets]) => sets.map((m, tier) => {
+    const id = armorId(dinoId, tier), [w, h, d] = ARMOR_TEXTURES[m.tex], cut = m.glow || m.line;
+    return grad(id + "p", m.plate) + grad(id + "t", m.trim) + grad(id + "s", m.spike)
+      + `<pattern id="${id}x" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><path d="${d}" fill="none" stroke="${m.glow && m.tex !== "crack" ? m.trim[1] : cut}" stroke-width="${m.tex === "crack" ? 2.4 : 1.7}" stroke-linejoin="round" opacity="${m.tex === "crack" ? 0.95 : 0.42}"/></pattern>`
+      + `<radialGradient id="${id}g"><stop stop-color="${m.glow || m.gem}" stop-opacity=".85"/><stop offset="1" stop-color="${m.glow || m.gem}" stop-opacity="0"/></radialGradient>`;
+  })).join("");
+}
+
+// The tools every piece is made with
+function armorKit(dinoId, tier) {
+  const m = ARMOR_SETS[dinoId][tier], id = armorId(dinoId, tier), r = n => Math.round(n * 10) / 10;
+  const k = {
+    m, tier,
+    // a metal plate with the set's pattern on it
+    plate: (d, plain) => `<path d="${d}" fill="url(#${id}p)" stroke="${m.line}" stroke-width="3" stroke-linejoin="round" fill-rule="evenodd"/>`
+      + (plain ? "" : `<path d="${d}" fill="url(#${id}x)" fill-rule="evenodd"/>`),
+    gold: d => `<path d="${d}" fill="url(#${id}t)" stroke="${m.line}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    // a raised golden edge along a line
+    edge: (d, w = 4) => `<path d="${d}" fill="none" stroke="${m.line}" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${m.trim[1]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${m.trim[0]}" stroke-width="${w * 0.45}" stroke-linecap="round" stroke-linejoin="round"/>`,
+    shine: d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`,
+    // horn, claw or blade from (x, y) to its tip; bend curves it sideways
+    spike(x, y, tx, ty, w, bend = 0) {
+      const len = Math.hypot(tx - x, ty - y) || 1, nx = -(ty - y) / len, ny = (tx - x) / len, h = w / 2;
+      const mx = x + (tx - x) * 0.55 + nx * bend, my = y + (ty - y) * 0.55 + ny * bend;
+      const at = (px, py, o) => r(px + nx * o) + " " + r(py + ny * o);
+      return `<path d="M${at(x, y, h)}Q${at(mx, my, h * 0.75)} ${r(tx)} ${r(ty)}Q${at(mx, my, -h * 0.75)} ${at(x, y, -h)}Z" fill="url(#${id}s)" stroke="${m.line}" stroke-width="2.5" stroke-linejoin="round"/>`
+        + `<path d="M${at(x + (tx - x) * 0.12, y + (ty - y) * 0.12, h * 0.35)}Q${at(mx, my, h * 0.3)} ${r(x + (tx - x) * 0.86)} ${r(y + (ty - y) * 0.86)}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".6"/>`;
+    },
+    gem(x, y, s) {
+      return `<circle cx="${x}" cy="${y}" r="${s * (m.glow ? 2.6 : 1.7)}" fill="url(#${id}g)"/><circle cx="${x}" cy="${y}" r="${s + 2.5}" fill="url(#${id}t)" stroke="${m.line}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${s}" fill="${m.gem}"/><circle cx="${x - s * 0.3}" cy="${y - s * 0.35}" r="${s * 0.35}" fill="#fff" opacity=".9"/>`;
+    },
+    // glowing lines, only on sets that glow
+    rune: (d, w = 3) => m.glow ? `<path d="${d}" fill="none" stroke="${m.glow}" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/><path d="${d}" fill="none" stroke="#fff6c8" stroke-width="${w * 0.7}" stroke-linecap="round" stroke-linejoin="round"/>` : "",
+    halo: (x, y, s) => m.glow ? `<circle cx="${x}" cy="${y}" r="${s}" fill="url(#${id}g)"/>` : "",
+    rivets: list => list.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${m.trim[0]}" stroke="${m.line}" stroke-width="1.4"/>`).join(""),
+    // a ring around a leg, a horn or the tail
+    band(x, y, angle, width, len) {
+      const a = width / 2, b = len / 2;
+      return `<g transform="translate(${x} ${y}) rotate(${angle})">${k.plate(`M${-b} ${-a}Q0 ${-a - 4} ${b} ${-a}Q${b + 3} 0 ${b} ${a}Q0 ${a + 4} ${-b} ${a}Q${-b + 3} 0 ${-b} ${-a}Z`)}${k.edge(`M${b} ${-a}Q${b + 3} 0 ${b} ${a}`, 2.5)}</g>`;
+    },
+    // plates along the front edge of a wing, metal bones, and claws where they end
+    wing(w) {
+      const [p0, c1, c2, p3] = w.lead, n = w.plates;
+      const pt = t => [0, 1].map(i => (1 - t) ** 3 * p0[i] + 3 * (1 - t) ** 2 * t * c1[i] + 3 * (1 - t) * t * t * c2[i] + t ** 3 * p3[i]);
+      let s = "";
+      if (tier === 2) s += `<path d="${w.skin}" fill="url(#${id}p)" opacity=".93" stroke="${m.line}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      w.ribs.forEach(([d, tx, ty, ex, ey]) => {
+        s += k.edge(d, tier ? 4 : 3) + (tier === 2 ? k.rune(d, 1.6) : "");
+        s += k.spike(tx, ty, tx + ex * (0.6 + tier * 0.4), ty + ey * (0.6 + tier * 0.4), 9 + tier * 2);
+      });
+      for (let i = n - 1; i >= 0; i--) { // from the tip back, so plates overlap like roof tiles
+        const t0 = w.from + (1 - w.from) * i / n, t1 = Math.min(1, w.from + (1 - w.from) * (i + 1.25) / n);
+        const a = pt(t0), b = pt(t1), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len;
+        const side = w.side, th = w.thick * (1 - 0.45 * i / n), nx = -uy * side, ny = ux * side, q = (p, along, off) => r(p[0] + ux * along + nx * off) + " " + r(p[1] + uy * along + ny * off);
+        if (tier && i < n - 1) s += k.spike(a[0] + ux * len * 0.45 + nx * 3, a[1] + uy * len * 0.45 + ny * 3, a[0] + ux * len * 0.75 + nx * (11 + tier * 6), a[1] + uy * len * 0.75 + ny * (11 + tier * 6), 10);
+        s += k.plate(`M${q(a, -2, 5)}Q${q(a, len * 0.5, 9)} ${q(b, 0, 3)}L${q(b, 0, -th * 0.6)}Q${q(a, len * 0.5, -th * 0.9)} ${q(a, 0, -th)}Z`, true)
+          + k.edge(`M${q(a, -2, 5)}Q${q(a, 4, -th * 0.4)} ${q(a, 0, -th)}`, 2.5);
+      }
+      const tip = pt(1), near = pt(0.9), l = Math.hypot(tip[0] - near[0], tip[1] - near[1]), tl = w.tip * (0.6 + tier * 0.4);
+      return s + k.spike(tip[0], tip[1], tip[0] + (tip[0] - near[0]) / l * tl, tip[1] + (tip[1] - near[1]) / l * tl, 11 + tier * 2, 4 * w.side);
+    }
+  };
+  return k;
+}
+
+document.getElementById("armor-defs").innerHTML = armorDefs();
+
+/* Which drawing fits which picture. Babies wear the grown-up pieces moved and resized to fit,
+   unless they have their own. Each entry is slot: k => svg, with "Under" for what goes behind the dino. */
+const at = (x, y, s, sy = s) => svg => `<g transform="translate(${x} ${y}) scale(${s} ${sy})">${svg}</g>`;
+const ARMOR_ART = {
+  trex: {
+    helm(k) {
+      const back = ["", k.spike(104, 32, 150, 26, 20, -16), k.spike(112, 42, 158, 20, 20, -8) + k.spike(116, 62, 160, 52, 17, -7)][k.tier];
+      const top = [
+        k.spike(66, 28, 84, 6, 13, 3) + k.spike(88, 28, 112, 4, 15, 4),
+        k.spike(34, 32, 18, 6, 15, 5) + k.spike(64, 27, 70, 6, 11) + k.spike(84, 27, 94, 6, 11),
+        k.halo(78, 14, 44) + k.spike(30, 34, 8, 4, 17, 6) + k.spike(50, 28, 50, 2, 13, -2) + k.spike(70, 27, 80, -8, 16, 3) + k.spike(92, 28, 116, -6, 17, 5)][k.tier];
+      return back + top
+        + k.plate("M20 51C19 34 34 24 56 24L92 24C114 24 126 38 126 58L126 95C117 103 104 102 98 96L91 80C85 73 85 65 87 56C87 42 78 35 62 36C46 37 37 44 33 54C29 58 22 57 20 51Z")
+        + (k.tier ? k.plate("M88 66L64 70L56 92L76 101L104 100L100 78Z") + k.edge("M64 70L56 92L76 101", 3) : "")
+        + k.edge("M20 51C24 58 31 57 33 54C37 44 46 37 62 36C78 35 87 42 87 56C85 65 85 73 91 80L98 96C104 102 117 103 126 95")
+        + k.shine("M42 30Q56 27 86 28") + k.rivets([[106, 90], [118, 88]]) + k.rune("M98 36L108 46L104 58L112 70") + k.gem(k.tier ? 108 : 106, k.tier ? 58 : 50, 5 + k.tier);
+    },
+    shoulders(k) {
+      const t = k.tier;
+      return k.spike(104, 98, [112, 122, 126][t], [72, 62, 52][t], 18 + t * 2, 4) + (t ? k.spike(122, 102, [0, 150, 160][t], [0, 78, 68][t], 17 + t * 2, 6) : "") + (t === 2 ? k.spike(88, 98, 88, 60, 17, 2) : "")
+        + k.halo(110, 100, 44)
+        + k.plate("M74 136C76 118 96 112 112 114C130 116 142 128 144 144C124 132 96 130 74 136Z")
+        + k.plate("M66 122C64 96 84 84 108 85C134 87 148 106 144 130C122 114 92 112 66 122Z")
+        + k.edge("M66 122C92 112 122 114 144 130") + k.edge("M74 137C96 131 124 133 144 145", 3)
+        + k.shine("M78 104Q90 92 108 92") + k.gem(108, 102, 6 + t);
+    },
+    shouldersUnder: k => k.spike(52, 104, 24 - k.tier * 5, 92 - k.tier * 8, 18, -4) + k.plate("M64 92C48 92 40 104 42 120L66 124Z"),
+    armor(k) {
+      return k.plate("M54 100C52 130 54 156 72 176C90 193 118 195 138 191C124 176 124 156 134 146C144 138 156 140 166 148C162 124 148 108 122 102C100 96 76 96 54 100Z M72 118L104 116C104 128 98 130 95 135L84 151C77 155 71 150 71 142Z")
+        + k.edge("M54 101C76 96 100 96 122 102C148 108 162 124 166 147") + k.edge("M72 176C90 193 118 195 138 191", 3.5)
+        + k.rune("M112 128L122 140L114 156L122 172L112 184") + (k.tier === 1 ? [122, 138, 154, 170].map((y, i) => k.edge(`M${57 + i * 3} ${y}Q${64 + i} ${y + 5} ${70 + i * 2} ${y + 4}`, 4)).join("") : "")
+        + k.rivets([[62, 108], [146, 124], [158, 137]]);
+    },
+    claws(k) {
+      const boot = k.spike(136, 234, 112 - k.tier * 4, 228, 11 + k.tier, 3) + k.spike(134, 238, 106 - k.tier * 5, 241, 12 + k.tier, 4) + k.spike(148, 238, 126 - k.tier * 3, 248, 11 + k.tier, 3)
+        + k.spike(164, 214, 178 + k.tier * 4, 200 - k.tier * 5, 11 + k.tier, -3)
+        + k.plate("M150 204C158 200 166 202 169 208L168 240L136 241C127 239 126 232 133 227Z") + k.edge("M150 204C158 200 166 202 169 208") + k.gem(156, 224, 3.5 + k.tier);
+      return `<g transform="translate(-49 0)">${boot}</g>` + boot;
+    },
+    tail(k, worn) {
+      const t = k.tier, out = 10 + t * 9;
+      const spikes = t ? k.spike(194, 178, 204, 186 + out, 14, 3) + k.spike(218, 166, 232 + out * 0.5, 172 + out * 0.6, 14, 3) + k.spike(234, 140, 246 + out * 0.6, 142 + out * 0.3, 13, 3) : "";
+      const tip = worn.weapon === "Spike Tail Club" ? "" : [k.spike(222, 92, 216, 62, 13, -3),
+        k.spike(222, 92, 206, 56, 14, -5) + k.spike(226, 92, 238, 60, 12, 3),
+        k.halo(222, 70, 40) + k.spike(218, 94, 192, 62, 15, -6) + k.spike(228, 92, 250, 58, 15, 5) + k.spike(223, 92, 220, 36, 20, -3)][t];
+      return spikes + tip + k.band(186, 164, -4, 46, 15) + k.band(210, 153, -36, 38, 14) + k.band(226, 131, -66, 27, 13) + k.band(227, 104, -97, 17, 12);
+    },
+    backUnder(k) {
+      const g = k.tier * 9, s = (x, y, tx, ty, w) => k.spike(x, y, tx + g, ty - g, w + k.tier * 3, -5);
+      return k.halo(160, 90, 60) + s(116, 76, 140, 60, 18) + s(122, 98, 158, 78, 22) + s(140, 112, 182, 92, 23) + s(156, 130, 196, 116, 20) + s(166, 148, 198, 140, 15);
+    },
+    weapon: {
+      "Reinforced Jaw": k => [26, 38, 50, 62].map(x => k.spike(x, 76, x - 1, 60, 10)).join("") + k.plate("M15 66L24 74L70 75L88 80L86 95L34 96C20 95 14 84 15 66Z") + k.edge("M15 66L24 74L70 75L88 80", 3.5) + k.rivets([[30, 85], [48, 86], [66, 86]]),
+      "Spike Tail Club": k => [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a / 57.3), s = Math.sin(a / 57.3); return k.spike(222 + c * 12, 76 + s * 12, 222 + c * 32, 76 + s * 32, 12); }).join("") + k.plate("M222 58A18 18 0 1 1 221.9 58Z") + k.shine("M210 72Q213 64 221 63") + k.band(224, 98, -97, 18, 10),
+      "Iron Claws": k => [[40, 146], [80, 148]].map(([x, y], i) => k.halo(x - 14, y + 18, 26) + k.spike(x + 5, y + 2, x - 6, y + 42, 9, 6) + k.spike(x, y, x - 19, y + 36, 9, 6) + k.spike(x - 4, y - 5, x - 29, y + 24, 9, 6)
+        + (i ? k.plate("M74 128L98 124L88 150C80 156 72 152 71 146Z") + k.edge("M74 128L98 124", 3) : k.plate("M34 128L51 126L48 148C42 154 33 152 33 146Z") + k.edge("M34 128L51 126", 3))).join("")
+    }
+  },
+  trike: {
+    crest(k) {
+      const t = k.tier;
+      return [
+        [[-72, 22], [-50, 26], [-28, 22]].map(([a, l]) => frillSpike(k, a, l, 17)).join(""),
+        [[-84, 24], [-62, 36], [-40, 28]].map(([a, l]) => frillSpike(k, a, l, 19)).join(""),
+        k.halo(140, 24, 60) + frillSpike(k, -94, 22, 14) + k.spike(108, 24, 96, -16, 10, 6) + k.spike(130, 34, 168, -14, 16, -12) + k.spike(148, 18, 150, -18, 10, 3) + k.spike(150, 52, 196, 26, 15, -10) + k.spike(176, 34, 188, 4, 9, 3)][t]
+        + (t ? k.edge("M64 34A64 64 0 0 1 166 74", 6) : "");
+    },
+    rings: k => k.band(47, 80, 52, 19, 7) + k.band(70, 56, 65, 20, 7),
+    face(k) {
+      const t = k.tier;
+      return k.plate("M34 117C42 96 62 81 90 79C114 81 126 100 123 126C121 140 114 152 104 158L93 147C92 140 95 134 93 126C93 112 85 104 73 104C61 104 54 112 50 122C46 127 38 125 34 117Z")
+        + k.edge("M34 117C38 125 46 127 50 122C54 112 61 104 73 104C85 104 93 112 93 126C95 134 92 140 93 147L104 158")
+        + (t ? k.spike(108, 148, 118 + t * 6, 168 + t * 4, 13, -3) : "")
+        + k.shine("M70 88Q84 83 98 86") + k.rune("M104 96L112 108L106 120L112 132") + k.gem(t ? 108 : 104, t ? 114 : 100, 5 + t);
+    },
+    helm: k => ARMOR_ART.trike.crest(k) + ARMOR_ART.trike.face(k) + ARMOR_ART.trike.rings(k),
+    shoulders(k) {
+      const t = k.tier;
+      return k.spike(150, 130, [164, 174, 178][t], [104, 94, 84][t], 18 + t * 2, 4) + (t ? k.spike(164, 142, [0, 196, 204][t], [0, 116, 110][t], 17 + t, 5) : "") + (t === 2 ? k.spike(132, 128, 142, 78, 17, 4) : "")
+        + k.halo(136, 144, 46)
+        + k.plate("M104 184C104 164 122 158 140 159C158 160 170 172 172 188C152 178 124 176 104 184Z")
+        + k.plate("M98 170C94 140 116 122 140 123C166 125 178 148 174 174C152 160 122 160 98 170Z")
+        + k.edge("M98 170C122 160 152 160 174 174") + k.edge("M104 185C124 177 152 179 172 189", 3)
+        + k.shine("M110 144Q120 131 138 130") + k.gem(138, 144, 6 + t);
+    },
+    armor(k) {
+      return k.plate("M150 190L153 210L161 197L168 214L175 196L182 208L186 186Z", true)
+        + k.plate("M168 92C190 92 207 103 217 120C225 135 232 143 241 147L232 160L225 162L224 178C210 166 192 172 184 192C168 199 156 199 148 194C146 178 122 172 109 184C98 172 91 160 92 148C104 156 122 154 138 144C154 132 166 116 168 92Z")
+        + k.edge("M168 92C190 92 207 103 217 120C225 135 232 143 241 147") + k.edge("M224 178C210 166 192 172 184 192C168 199 156 199 148 194", 3.5)
+        + k.rune("M182 108L194 122L186 136L198 150L190 164") + k.rivets([[180, 102], [200, 112], [214, 130], [214, 162]]);
+    },
+    claws(k) {
+      const boot = k.spike(118, 232, 98 - k.tier * 4, 232, 12, 3) + k.spike(116, 236, 98 - k.tier * 3, 245, 12, 3) + k.spike(130, 238, 118 - k.tier, 250, 11, 2)
+        + (k.tier ? k.spike(112, 210, 94 - k.tier * 3, 198 - k.tier * 3, 12, 3) : "")
+        + k.plate("M107 208Q129 200 150 208L150 230Q150 243 137 243L121 243Q107 243 107 230Z") + k.edge("M107 208Q129 200 150 208") + k.gem(129, 224, 4 + k.tier);
+      return boot + `<g transform="translate(75 0)">${boot}</g>`;
+    },
+    tail(k) {
+      const t = k.tier;
+      const tip = [
+        k.spike(238, 142, 240, 122, 11, 2) + k.spike(246, 144, 266, 130, 11, 2) + k.spike(246, 150, 266, 160, 11, -2),
+        k.plate("M240 124L262 120L272 134L272 160L260 172L240 168L246 146Z") + k.edge("M262 120L272 134L272 160L260 172", 3),
+        k.halo(254, 146, 40) + k.spike(246, 146, 268, 104, 18, -8) + k.spike(246, 148, 268, 190, 18, 8) + k.spike(248, 147, 284, 147, 15)][t];
+      return tip + k.band(232, 146, 26, 26, 12) + k.band(245, 148, 10, 15, 9);
+    },
+    backUnder(k) {
+      const g = k.tier * 9, s = (x, y, tx, ty, w) => k.spike(x, y, tx + g * 0.4, ty - g, w + k.tier * 3, -4);
+      return k.halo(200, 70, 60) + s(172, 100, 184, 64, 23) + s(190, 104, 211, 66, 24) + s(206, 114, 235, 84, 22) + s(219, 130, 249, 110, 17);
+    },
+    weapon: {
+      "Sharpened Horns": k => k.spike(47, 78, 6, 24, 20, 6) + k.spike(70, 52, 42, -12, 21, 6) + k.spike(30, 108, 6, 76, 15, 4) + k.band(48, 79, 52, 22, 8) + k.band(70, 53, 66, 22, 8),
+      "Reinforced Frill": k => [-105, -84, -63, -42, -21, 0, 21, 42].map(a => frillSpike(k, a, 26, 16)).join("") + k.edge("M80 21A66 66 0 0 1 142 137", 9) + k.rivets([-90, -58, -26, 6, 38].map(a => frillAt(a, 66))),
+      "Boulder Stomp": k => [0, 75].map(dx => `<g transform="translate(${dx} 0)">${k.halo(116, 226, 34)}${k.spike(110, 236, 82, 228, 14, 3)}${k.spike(112, 242, 88, 250, 14, 3)}${k.plate("M100 214L112 200L132 200L146 208L152 226L146 244L120 248L102 240L96 226Z")}${k.edge("M100 214L112 200L132 200L146 208", 3.5)}${k.gem(126, 224, 8)}</g>`).join("")
+    }
+  },
+  pterry: {
+    helm(k) {
+      const t = k.tier;
+      return [k.spike(94, 104, 148, 62, 18, 5),
+        k.spike(94, 104, 154, 56, 20, 7) + k.spike(108, 112, 150, 90, 15, 6),
+        k.halo(124, 84, 44) + k.spike(92, 102, 156, 40, 21, 14) + k.spike(108, 110, 170, 76, 19, 12) + k.spike(114, 140, 146, 146, 13, 5) + k.spike(110, 150, 132, 164, 11, 4)][t]
+        + (t ? k.spike(70, 108, 54 - t * 3, 88 - t * 6, 13, 4) : "")
+        + k.plate("M57 127C55 106 70 93 90 94C110 96 121 112 121 132C121 147 113 157 102 158L98 146C106 136 105 122 100 114C95 107 84 106 77 111C70 116 65 124 57 127Z")
+        + k.edge("M57 127C65 124 70 116 77 111C84 106 95 107 100 114C105 122 106 136 98 146L102 158", 3.5)
+        + k.shine("M72 104Q82 98 94 100") + k.gem(110, 126, 4 + t);
+    },
+    shoulders(k) {
+      const t = k.tier;
+      return k.spike(136, 122, [130, 128, 126][t], [98, 86, 76][t], 15 + t * 2, -4) + k.spike(152, 124, [164, 170, 176][t], [102, 92, 84][t], 15 + t * 2, 4) + (t === 2 ? k.spike(144, 120, 150, 68, 16, 2) : "")
+        + k.halo(142, 134, 42)
+        + k.plate("M114 168C116 152 130 148 142 149C156 150 168 160 170 172C154 164 132 162 114 168Z")
+        + k.plate("M110 158C106 130 124 115 144 116C166 118 178 138 172 162C154 148 130 148 110 158Z")
+        + k.edge("M110 158C130 148 154 148 172 162", 3.5) + k.edge("M114 169C132 163 154 165 170 173", 3)
+        + k.shine("M120 136Q128 124 142 123") + k.gem(143, 134, 5 + t);
+    },
+    armor(k) {
+      return k.plate("M112 154C119 148 122 136 121 122C144 118 164 128 178 142C198 164 192 191 164 191C136 192 108 180 97 158C104 159 108 158 112 154Z")
+        + k.edge("M97 158C108 180 136 192 164 191C192 191 198 164 178 142") + (k.tier === 2 ? k.spike(178, 150, 206, 132, 15, 4) + k.spike(188, 164, 216, 156, 14, 4) + k.spike(120, 178, 108, 200, 13, 3) + k.spike(142, 188, 136, 210, 13, 3) : "")
+        + k.rune("M130 176L146 170L158 180L174 172") + k.rivets([[112, 166], [126, 178], [176, 178], [184, 160]]);
+    },
+    claws(k) {
+      const g = 4 + k.tier * 5;
+      return k.spike(178, 214, 194 + g, 220 + g * 0.4, 11, -4) + k.spike(176, 216, 186 + g * 0.8, 232 + g * 0.6, 11, -4) + k.spike(170, 214, 170 + g * 0.3, 234 + g * 0.6, 11, -4)
+        + k.band(168, 204, 38, 19, 16) + k.gem(168, 204, 3 + k.tier);
+    },
+    tail(k) {
+      const t = k.tier, tip = [
+        k.spike(0, 0, 34, -14, 12, -3) + k.spike(0, 0, 34, 14, 12, 3) + k.spike(0, 0, 40, 0, 14),
+        k.spike(2, -2, 26, -28, 14, -7) + k.spike(2, 2, 26, 28, 14, 7) + k.spike(0, 0, 38, 0, 14),
+        k.halo(18, 0, 40) + k.spike(2, -4, 8, -34, 15, -8) + k.spike(2, 4, 8, 34, 15, 8) + k.plate("M-4 0L10 -20L46 0L10 20Z") + k.edge("M10 -20L46 0L10 20", 3) + k.gem(12, 0, 6)][t];
+      return (t ? k.spike(204, 176, 218 + t * 4, 162 - t * 4, 12, -3) + k.spike(218, 188, 234 + t * 4, 174 - t * 3, 11, -3) : "")
+        + `<g transform="translate(230 200) rotate(42)">${tip}</g>` + k.band(196, 178, 30, 30, 14) + k.band(214, 189, 36, 23, 12) + k.band(227, 199, 40, 16, 10);
+    },
+    back(k) {
+      return k.wing({ lead: [[126, 128], [126, 90], [104, 40], [60, 12]], from: 0.42, plates: 3, thick: 15, side: -1, tip: 16,
+          skin: "M112 74C104 46 86 26 58 11C52 9 48 13 50 19C56 44 54 62 46 82C62 80 72 86 78 98L92 88Z",
+          ribs: [["M100 70Q78 44 60 30", 58, 28, -9, -3], ["M96 78Q70 66 50 80", 48, 81, -12, 3]] })
+        + k.wing({ lead: [[122, 142], [130, 90], [168, 34], [236, 12]], from: 0.12, plates: 5, thick: 17, side: -1, tip: 22,
+          skin: "M122 142C130 90 168 34 236 12C243 10 248 16 244 23C234 46 234 66 242 88C222 86 210 94 206 112C190 108 180 116 178 134C168 134 160 142 156 158Z",
+          ribs: [["M138 136C156 100 196 56 236 40", 236, 40, 14, -2], ["M142 142C166 92 204 74 238 86", 240, 88, 14, 8], ["M150 146C164 118 184 100 205 110", 206, 111, 10, 12]] });
+    },
+    weapon: {
+      "Steel Beak": k => k.spike(12, 156, 0, 186, 13, 4) + k.plate("M70 109C46 119 22 135 3 157C0 164 5 170 15 164C36 155 54 147 72 136C79 129 77 116 70 109Z") + k.edge("M8 166C36 155 54 147 72 136", 3) + k.shine("M22 146Q42 128 62 119") + k.rivets([[64, 126], [50, 134]]),
+      "Wing Blades": k => k.spike(232, 14, 268, -18, 16, 6) + k.spike(238, 50, 274, 38, 15, 5) + k.spike(238, 86, 276, 96, 16, 5) + k.spike(206, 110, 226, 142, 15, 5) + k.spike(56, 14, 34, -14, 15, -5) + k.spike(48, 80, 16, 92, 15, -5),
+      "Sonic Screech": k => `<g fill="none" stroke="${k.m.gem}" stroke-linecap="round"><path d="M-2 148Q-14 166 2 182" stroke-width="5"/><path d="M-14 138Q-32 166 -8 194" stroke-width="5" opacity=".7"/><path d="M-26 128Q-50 168 -18 206" stroke-width="4" opacity=".45"/></g>` + k.band(62, 133, -28, 36, 12) + k.gem(100, 156, 7)
+    }
+  }
+};
+const frillAt = (a, d) => [Math.round(103 + Math.cos(a / 57.3) * d), Math.round(84 + Math.sin(a / 57.3) * d)];
+const frillSpike = (k, a, len, w) => k.spike(...frillAt(a, 60), ...frillAt(a, 64 + len), w);
+
+// How babies wear the grown-up pieces
+const TRIKE_BODY = at(27, 72, 0.86, 0.7), PTERRY_HEAD = at(-36, -109, 1.6);
+ARMOR_ART["trike-baby"] = {
+  helm: k => at(15, 8, 1)(ARMOR_ART.trike.crest(k)) + at(8, -10, 1.1)(ARMOR_ART.trike.face(k)),
+  shoulders: k => at(35, 60, 0.8)(ARMOR_ART.trike.shoulders(k)),
+  weapon: {
+    "Sharpened Horns": k => k.spike(72, 78, 40, 26, 22, 6) + k.spike(100, 66, 78, 12, 21, 6) + k.spike(43, 112, 18, 84, 16, 4) + k.band(71, 78, 58, 24, 8) + k.band(100, 66, 66, 22, 8),
+    "Reinforced Frill": k => at(15, 8, 1)(ARMOR_ART.trike.weapon["Reinforced Frill"](k)),
+    "Boulder Stomp": k => at(30, 48, 0.84, 0.8)(ARMOR_ART.trike.weapon["Boulder Stomp"](k))
+  }
+};
+for (const slot of ["armor", "claws", "tail", "backUnder"]) ARMOR_ART["trike-baby"][slot] = k => TRIKE_BODY(ARMOR_ART.trike[slot](k));
+ARMOR_ART["pterry-baby"] = {
+  helm: k => PTERRY_HEAD(ARMOR_ART.pterry.helm(k)),
+  shoulders: k => at(-12, 60, 0.7)(ARMOR_ART.pterry.shoulders(k)) + at(72, 60, 0.7)(ARMOR_ART.pterry.shoulders(k)),
+  armor: k => k.plate("M89 172C100 150 170 146 187 172C196 206 172 229 138 229C104 229 82 204 89 172Z") + k.edge("M89 172C100 184 174 182 187 172") + k.edge("M92 206C104 236 172 236 184 206", 3.5) + k.rune("M120 196L130 208L142 198L154 210") + k.gem(138, 190, 6 + k.tier),
+  claws: k => [0, 38].map(dx => `<g transform="translate(${dx} 0)">${k.spike(104, 238, 90 - k.tier * 3, 246, 10, 2)}${k.spike(112, 240, 106 - k.tier, 254, 10, 2)}${k.spike(122, 239, 124 + k.tier, 252, 10, -2)}${k.band(120, 226, 90, 24, 14)}</g>`).join(""),
+  tail: k => at(38, 68, 0.76)(ARMOR_ART.pterry.tail(k)),
+  back: k => k.wing({ lead: [[94, 160], [72, 149], [48, 151], [28, 167]], from: 0.1, plates: 3, thick: 13, side: -1, tip: 14,
+      skin: "M92 160C70 150 48 152 30 166C25 170 28 176 34 176C44 176 50 180 54 190C64 186 72 190 78 200C84 196 90 194 96 194Z",
+      ribs: [["M88 166Q66 168 54 188", 54, 189, -5, 13], ["M92 172Q82 182 78 198", 78, 199, -2, 13]] })
+    + k.wing({ lead: [[152, 166], [172, 140], [204, 128], [238, 135]], from: 0.08, plates: 4, thick: 15, side: -1, tip: 16,
+      skin: "M152 166C172 140 204 128 236 134C243 136 243 143 237 146C226 152 222 160 222 172C210 170 202 176 198 188C188 184 178 188 172 198C160 192 150 182 152 166Z",
+      ribs: [["M160 166Q196 146 222 170", 222, 171, 8, 12], ["M160 172Q184 164 198 186", 198, 187, 6, 13], ["M158 176Q168 180 172 196", 172, 197, 2, 13]] }),
+  weapon: {
+    "Steel Beak": k => k.spike(24, 122, 16, 150, 14, 4) + k.plate("M78 83C56 89 32 103 17 121C13 128 19 133 29 127C48 123 66 119 84 111C92 101 88 89 78 83Z") + k.edge("M20 130C48 123 66 119 84 111", 3) + k.shine("M34 110Q54 96 72 91") + k.rivets([[76, 98], [60, 105]]),
+    "Wing Blades": k => k.spike(236, 138, 266, 126, 15, 4) + k.spike(222, 170, 246, 190, 14, 4) + k.spike(198, 186, 212, 212, 14, 4) + k.spike(32, 170, 6, 160, 14, -4) + k.spike(54, 188, 40, 212, 14, -4) + k.spike(78, 198, 72, 222, 13, -3),
+    "Sonic Screech": k => at(20, -40, 1)(ARMOR_ART.pterry.weapon["Sonic Screech"](k).replace(/<g transform="translate\(62.*$/, "")) + k.gem(118, 150, 8)
+  }
+};
+const ARMOR_ORDER = ["back", "tail", "armor", "claws", "shoulders", "helm", "weapon"]; // later ones lie on top
+// One piece, as { under, over }
+function armorPiece(dino, picName, slot, name, worn = {}) {
+  const tier = dino.equipment[GEAR[slot].items].indexOf(name), art = ARMOR_ART[picName];
+  if (tier < 0) return { under: "", over: "" };
+  const k = armorKit(dino.id, tier);
+  if (slot === "weapon") return { under: "", over: art.weapon[name](k) };
+  return { under: art[slot + "Under"] ? art[slot + "Under"](k, worn) : "", over: art[slot] ? art[slot](k, worn) : "" };
+}
+const armorSVG = (cls, inner, box = "0 0 256 256") => inner ? `<svg class="armor-art ${cls}" viewBox="${box}" aria-hidden="true">${inner}</svg>` : "";
+function wearArmor(dino, picName, worn) {
+  let under = "", over = "";
+  for (const slot of ARMOR_ORDER) {
+    if (!worn[slot]) continue;
+    const piece = armorPiece(dino, picName, slot, worn[slot], worn);
+    under += piece.under; over += piece.over;
+  }
+  return `<span class="pic">${armorSVG("under", under)}<i class="pic pic-${picName} worn" aria-hidden="true"></i>${armorSVG("over", over)}</span>`;
+}
+// Shrinks a drawing's frame to fit what is in it. Needs to be on screen
+function fitArmorPics(box) {
+  box.querySelectorAll(".armor-pic").forEach(svg => {
+    const b = svg.firstElementChild.getBBox(), side = Math.max(b.width, b.height) + 10;
+    svg.setAttribute("viewBox", [b.x + b.width / 2 - side / 2, b.y + b.height / 2 - side / 2, side, side].map(Math.round).join(" "));
+  });
+}
+// A picture of one piece by itself
+function gearPic(dino, slot, name) {
+  if (slot === "accessory") return GEAR.accessory.icon;
+  const piece = armorPiece(dino, dino.pics[gameState.level < GROW_LEVEL ? "baby" : "adult"], slot, name);
+  return `<svg class="armor-pic" viewBox="0 0 256 256" aria-hidden="true"><g>${piece.under}${piece.over}</g></svg>`;
+}
+
+// The dino itself in the gear it wears, plus a small badge for the evolution path it chose (shield, crown, ...)
 const DINO_EMOJI = ["🦖", "🦕", "🦏", "🐣", "🦅"];
-function dinoPic(dino, level, badge) {
+function dinoPic(dino, level, badge, worn) {
   if (level < HATCH_LEVEL) return pic("🥚");
-  const body = picTag(level < GROW_LEVEL ? dino.pics.baby : dino.pics.adult);
+  const picName = level < GROW_LEVEL ? dino.pics.baby : dino.pics.adult;
+  const body = worn ? wearArmor(dino, picName, worn) : picTag(picName);
   const extra = badge && !DINO_EMOJI.includes(badge) ? `<span class="pic-badge">${pic(badge)}</span>` : "";
   return `<span class="dino-pic">${body}${extra}</span>`;
 }
@@ -2921,12 +3348,10 @@ function getCurrentEvolution(dino) {
   return dino.evolutions[3];
 }
 
-function getEquippedWeaponXPBonus() {
-  const w = gameState.equipment.weapon;
-  if (!w) return 0;
-  const b = GAME_DATA.equipmentBonuses[w];
-  return b && b.xpMult ? b.xpMult : 0;
-}
+// One kind of bonus, added up over the gear being worn in these slots
+const wornBonus = (kind, slots) => slots.reduce((sum, slot) => sum + ((GAME_DATA.equipmentBonuses[gameState.equipment[slot]] || {})[kind] || 0), 0);
+// Weapon, claws and tail: more XP, and harder hits on a boss
+function getEquippedWeaponXPBonus() { return wornBonus("xpMult", ["weapon", "claws", "tail"]); }
 function getEquippedAccessoryXPBonus() {
   const a = gameState.equipment.accessory;
   if (!a) return 0;
@@ -2937,16 +3362,21 @@ function getEquippedAccessoryXPBonus() {
 function accessoryBonus() {
   return GAME_DATA.equipmentBonuses[gameState.equipment.accessory] || {};
 }
-// Armor plus accessory
-function getDamageReduction() {
-  const armor = GAME_DATA.equipmentBonuses[gameState.equipment.armor] || {};
-  return (armor.damageReduction || 0) + (accessoryBonus().damageReduction || 0);
-}
+function getDamageReduction() { return wornBonus("damageReduction", ["armor", "accessory", "helm", "shoulders", "back"]); }
+// `small` pieces share one bonus that grows with the set: the first, second or third
 const GEAR = {
+  helm:      { items: "helms",       icon: "🪖", title: "Helm",          small: "damageReduction" },
+  shoulders: { items: "shoulders",   icon: "🛡️", title: "Shoulder Pads", small: "damageReduction" },
+  armor:     { items: "armor",       icon: "🛡️", title: "Body Armor" },
+  back:      { items: "backs",       icon: "🐉", title: "Back",          small: "damageReduction" },
   weapon:    { items: "weapons",     icon: "🗡️", title: "Weapon" },
-  armor:     { items: "armor",       icon: "🛡️", title: "Armor" },
+  claws:     { items: "claws",       icon: "🐾", title: "Claws",         small: "xpMult" },
+  tail:      { items: "tails",       icon: "🐉", title: "Tail",          small: "xpMult" },
   accessory: { items: "accessories", icon: "💍", title: "Accessory" }
 };
+for (const dino of Object.values(GAME_DATA.dinos)) for (const gear of Object.values(GEAR)) if (gear.small) {
+  dino.equipment[gear.items].forEach((name, tier) => { GAME_DATA.equipmentBonuses[name] = { [gear.small]: [0.02, 0.03, 0.05][tier] }; });
+}
 const rewardName = (dino, reward) => reward.nest ? "Cozy Nest" : dino.equipment[GEAR[reward.slot].items][reward.tier];
 // Hand over everything earned up to this level, and put it on
 function grantRewards(announce) {
@@ -2963,7 +3393,7 @@ function grantRewards(announce) {
     const items = dino.equipment[GEAR[reward.slot].items];
     const wear = !eq[reward.slot] || (reward.slot !== "accessory" && items.indexOf(eq[reward.slot]) < reward.tier);
     if (wear) eq[reward.slot] = name;
-    if (announce) showPowerup(GEAR[reward.slot].icon, name, describeBonus(GAME_DATA.equipmentBonuses[name]) + (wear ? "" : " · tap 🗡️ to wear it"));
+    if (announce) showPowerup(gearPic(dino, reward.slot, name), name, describeBonus(GAME_DATA.equipmentBonuses[name]) + (wear ? "" : " · tap 🗡️ to wear it"));
   }
 }
 // One card at a time, beside the action
@@ -2976,6 +3406,7 @@ function showPowerup(icon, name, effect) {
 function nextPowerup() {
   const el = document.getElementById("powerup");
   el.innerHTML = powerups[0];
+  fitArmorPics(el);
   el.classList.add("show");
   powerupTimer = setTimeout(() => {
     el.classList.remove("show");
@@ -3205,8 +3636,12 @@ function updateHud() {
     const dino = getDino();
     const evo = getCurrentEvolution(dino);
     document.getElementById("feed-dino-name").textContent = gameState.milestones.hatched ? dino.name : "???";
-    document.getElementById("feed-dino-emoji").innerHTML = dinoPic(dino, evo.level);
-    document.getElementById("feed-dino").innerHTML = dinoPic(dino, evo.level, evo.emoji);
+    const look = [dino.id, evo.level, evo.emoji, JSON.stringify(gameState.equipment)].join(), box = document.getElementById("feed-dino");
+    if (box.dataset.look !== look) { // drawing it again on every keystroke would be slow
+      box.dataset.look = look;
+      box.innerHTML = dinoPic(dino, evo.level, evo.emoji, gameState.equipment);
+      document.getElementById("feed-dino-emoji").innerHTML = dinoPic(dino, evo.level, "", gameState.equipment);
+    }
   }
   for (const id of ["inc-btn-equip", "feed-btn-equip"]) document.getElementById(id).disabled = !gameState.unlockedEquipment.length;
   // the nest holds the egg and the baby; a grown dino has outgrown it
@@ -3413,6 +3848,8 @@ const typing = {
   typedIndex: 0,
   errors: 0,
   choices: null,      // words to pick from: the first letter typed decides which
+  urgent: null,       // words that can be started halfway through another one
+  half: null,         // the word that was left for one of those
   mod: null,          // "shift", "ctrl" or "alt" when that key must be held
   scoredIndex: -1,    // last position counted in keyStats, so each letter counts once
   startTime: null,
@@ -3432,7 +3869,7 @@ const typing = {
   setTarget(t, mod = null) {
     typing.target = t;
     typing.mod = mod;
-    typing.choices = null;
+    typing.choices = typing.urgent = typing.half = null;
     typing.typedIndex = 0;
     typing.errors = 0;
     typing.scoredIndex = -1;
@@ -3525,6 +3962,16 @@ document.addEventListener("keydown", (e) => {
   if (!typing.startTime) typing.startTime = performance.now();
   if (typing.choices && typing.typedIndex === 0) {
     typing.target = typing.choices.find(w => w[0].toLowerCase() === key) || typing.target;
+  }
+  if (typing.urgent && typing.typedIndex > 0 && key !== typing.target.charAt(typing.typedIndex).toLowerCase()) {
+    const next = typing.urgent.find(w => w[0] === key && w !== typing.target);
+    if (next) {
+      if (!typing.urgent.includes(typing.target)) {
+        const { target, typedIndex, errors, scoredIndex, startTime } = typing;
+        typing.half = { target, typedIndex, errors, scoredIndex, startTime, at: performance.now() };
+      }
+      Object.assign(typing, { target: next, typedIndex: 0, errors: 0, scoredIndex: -1, startTime: performance.now() });
+    }
   }
   const expected = typing.target.charAt(typing.typedIndex);
   const hit = key === expected.toLowerCase();
@@ -4261,14 +4708,10 @@ function finishGame() {
 /* ────────────────────────────────────────────────────────────────────────────
    STATS PANEL
    ────────────────────────────────────────────────────────────────────────── */
-function openStats() {
+function toggleStats() {
+  if (closedPanel("screen-stats")) return;
   renderStatsPanel();
-  document.getElementById("screen-stats").classList.add("active");
-  syncFreeze();
-}
-function closeStats() {
-  document.getElementById("screen-stats").classList.remove("active");
-  syncFreeze();
+  showPanel("screen-stats");
 }
 
 function renderStatsPanel() {
@@ -4279,7 +4722,7 @@ function renderStatsPanel() {
 
   document.getElementById("stats-tab-dino").innerHTML = `
     <div class="stat-block" style="text-align:center;">
-      <div style="font-size:120px;line-height:1;">${dinoPic(dino, evo.level, evo.emoji)}</div>
+      <div style="font-size:120px;line-height:1;padding-top:16px;">${dinoPic(dino, evo.level, evo.emoji, gameState.equipment)}</div>
       <h3 style="margin-top:10px;">${nameDisplay}</h3>
       <div style="color:var(--color-text-dim);">${dino.typeIcon} ${dino.type} · ${evo.name}</div>
       <div style="margin-top:10px;color:var(--color-text-dim);font-style:italic;">${gameState.milestones.hatched ? dino.description : "What could be inside?"}</div>
@@ -4299,8 +4742,8 @@ function renderStatsPanel() {
     </div>
     <div class="stat-block">
       <h3>Equipment Bonuses</h3>
-      <div class="record-row"><span>Weapon XP Bonus</span><span class="val">+${Math.round(wxp*100)}%</span></div>
-      <div class="record-row"><span>Accessory XP Bonus</span><span class="val">+${Math.round(axp*100)}%</span></div>
+      <div class="record-row"><span>Weapon, Claws and Tail XP</span><span class="val">+${Math.round(wxp*100)}%</span></div>
+      <div class="record-row"><span>Accessory XP</span><span class="val">+${Math.round(axp*100)}%</span></div>
       <div class="record-row"><span>Damage Reduction</span><span class="val">${Math.round(arm*100)}%</span></div>
     </div>
   `;
@@ -4336,7 +4779,7 @@ function renderStatsPanel() {
   `;
 }
 
-document.getElementById("stats-close").addEventListener("click", closeStats);
+document.getElementById("stats-close").addEventListener("click", () => showPanel());
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -4349,89 +4792,64 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 /* ────────────────────────────────────────────────────────────────────────────
    EQUIPMENT PANEL
    ────────────────────────────────────────────────────────────────────────── */
-function openEquip() {
+function toggleEquip() {
+  if (closedPanel("screen-equipment")) return;
+  showPanel("screen-equipment"); // first, so the pictures can be measured
   renderEquipPanel();
-  document.getElementById("screen-equipment").classList.add("active");
-  syncFreeze();
 }
-function closeEquip() {
-  document.getElementById("screen-equipment").classList.remove("active");
-  syncFreeze();
-}
-document.getElementById("equip-close").addEventListener("click", closeEquip);
+document.getElementById("equip-close").addEventListener("click", () => showPanel());
 
 function renderEquipPanel() {
   if (!gameState.selectedDino) return;
   const dino = getDino();
-  const eq = gameState.equipment;
-  const unlocked = gameState.unlockedEquipment;
-  const body = document.getElementById("equip-body");
+  const eq = gameState.equipment, body = document.getElementById("equip-body");
+  const hatched = gameState.level >= HATCH_LEVEL;
 
-  function section(slotKey) {
-    const gear = GEAR[slotKey], items = dino.equipment[gear.items];
-    const equipped = eq[slotKey];
-    const slot = `
-      <div class="equip-slot ${equipped ? 'filled' : ''}">
-        <div class="equipped-name">${equipped || '<span class="empty">Empty Slot</span>'}</div>
-        ${equipped ? `<button class="btn secondary" style="font-size:13px;padding:6px 12px;" data-unequip="${slotKey}">Unequip</button>` : ''}
-      </div>
-    `;
-    const cards = items.map((it, i) => {
-      const isUnlocked = unlocked.includes(it);
-      const isEquipped = equipped === it;
-      const bonusObj = GAME_DATA.equipmentBonuses[it] || {};
-      const bonusStr = describeBonus(bonusObj);
-      if (!isUnlocked) {
-        return `<div class="equip-card locked">
-          <div class="name">🔒 ${it}</div>
-          <div class="bonus">${bonusStr} at Lv ${Object.keys(GAME_DATA.rewards).find(l => GAME_DATA.rewards[l].slot === slotKey && GAME_DATA.rewards[l].tier === i)}</div>
-        </div>`;
-      }
-      return `<div class="equip-card ${isEquipped ? 'equipped' : ''}" data-equip="${slotKey}" data-name="${it}">
-        <div class="name">${it}</div>
-        <div class="bonus">${bonusStr}</div>
-      </div>`;
+  function section(slot) {
+    const gear = GEAR[slot], title = slot === "back" && dino.id === "pterodactyl" ? "Wings" : gear.title;
+    const cards = dino.equipment[gear.items].map((name, tier) => {
+      const has = gameState.unlockedEquipment.includes(name), on = eq[slot] === name;
+      const level = Object.keys(GAME_DATA.rewards).find(l => GAME_DATA.rewards[l].slot === slot && GAME_DATA.rewards[l].tier === tier);
+      return `<button class="equip-card ${on ? "equipped" : ""} ${has ? "" : "locked"}" ${has ? `data-equip="${slot}" data-name="${escapeHTML(name)}" aria-pressed="${on}"` : "disabled"}>
+        <span class="art">${gearPic(dino, slot, name)}</span>
+        <span class="name">${name}</span>
+        <span class="bonus">${has ? describeBonus(GAME_DATA.equipmentBonuses[name]) : "🔒 Level " + level}</span>
+      </button>`;
     }).join("");
-    return `<div class="equip-section">
-      <h3>${gear.icon} ${gear.title}</h3>
-      ${slot}
-      <div class="equip-cards">${cards}</div>
-    </div>`;
+    return `<div class="equip-section"><h3>${title}</h3><div class="equip-cards">${cards}</div></div>`;
   }
 
-  body.innerHTML =
-    Object.keys(GEAR).map(section).join("");
+  body.innerHTML = `<div class="gear-preview">${dinoPic(dino, gameState.level, "", eq)}</div>
+    <p class="gear-hint">${hatched ? "Tap a piece to put it on. Tap it again to take it off." : "Your dino will wear its armor when it hatches!"}</p>`
+    + Object.keys(GEAR).map(section).join("");
+  fitArmorPics(body);
 
-  body.querySelectorAll("[data-equip]").forEach(c => {
-    c.addEventListener("click", () => {
-      const slot = c.dataset.equip;
-      const name = c.dataset.name;
-      gameState.equipment[slot] = name;
-      saveGame();
-      renderEquipPanel();
-      toast("Equipped: " + name);
-    });
-  });
-  body.querySelectorAll("[data-unequip]").forEach(b => {
-    b.addEventListener("click", () => {
-      gameState.equipment[b.dataset.unequip] = null;
-      saveGame();
-      renderEquipPanel();
-    });
-  });
+  body.querySelectorAll("[data-equip]").forEach(card => card.addEventListener("click", () => {
+    const { equip: slot, name } = card.dataset;
+    eq[slot] = eq[slot] === name ? null : name;
+    saveGame();
+    const top = document.getElementById("screen-equipment").scrollTop;
+    renderEquipPanel();
+    document.getElementById("screen-equipment").scrollTop = top;
+    body.querySelector(`[data-name="${CSS.escape(name)}"]`).focus({ preventScroll: true });
+    refreshLook();
+  }));
+}
+// Show a change of gear on the screen behind the panel too
+function refreshLook() {
+  if (activeScreen === "screen-my-home") {
+    const dino = getDino();
+    document.getElementById("mh-art").innerHTML = dinoPic(dino, gameState.level, getCurrentEvolution(dino).emoji, gameState.equipment);
+  } else updateHud();
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
    ROADMAP / ADVENTURE PATH
    ────────────────────────────────────────────────────────────────────────── */
-function openRoadmap() {
+function toggleRoadmap() {
+  if (closedPanel("screen-roadmap")) return;
   renderRoadmap();
-  document.getElementById("screen-roadmap").classList.add("active");
-  syncFreeze();
-}
-function closeRoadmap() {
-  document.getElementById("screen-roadmap").classList.remove("active");
-  syncFreeze();
+  showPanel("screen-roadmap");
 }
 
 function renderRoadmap() {
@@ -4555,12 +4973,12 @@ function renderRoadmap() {
     ${placesFirst ? "" : conquestsHtml}
   `;
   document.querySelectorAll("#roadmap-body [data-battle]").forEach(btn => btn.addEventListener("click", () => {
-    closeRoadmap();
+    showPanel();
     startBattle(btn.dataset.battle);
   }));
 }
 
-document.getElementById("roadmap-close").addEventListener("click", closeRoadmap);
+document.getElementById("roadmap-close").addEventListener("click", () => showPanel());
 
 /* ────────────────────────────────────────────────────────────────────────────
    EVOLUTION CHOICE
@@ -4613,10 +5031,10 @@ function describeBonus(b) {
 
 /* ────────────────────────────────────────────────────────────────────────────
    BOSS BATTLES (map places)
-   Pick a move by typing its word. When the boss's bar fills up it attacks, and
-   the block word has to be typed in time. At zero health one last sentence wins.
+   Attack by typing a word while the boss walks up. When it attacks, look at what is coming and
+   type the word that gets the dino out of the way; that leaves the boss open for a moment.
+   At zero health one last sentence wins.
    ────────────────────────────────────────────────────────────────────────── */
-const BLOCK_WORDS = ["block", "dodge", "duck", "guard", "jump", "roll", "shield"];
 
 // A fern leaf: a curved stem with leaflets that shrink towards the tip
 function frond(x, y, length, lean, color) {
@@ -4635,7 +5053,7 @@ function frond(x, y, length, lean, color) {
 const ARENAS = {
   "fern-forest": () => {
     const trunk = (x, w, c) => `<path d="M${x} 0L${x + w * 0.1} 380Q${x - w * 0.1} 420 ${x - w * 0.4} 440L${x + w * 1.4} 440Q${x + w * 1.1} 420 ${x + w * 0.9} 380L${x + w} 0Z" fill="${c}"/>`;
-    return `<svg class="arena-bg" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    return `<svg class="arena-bg" viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="ff-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0f3b34"/><stop offset=".6" stop-color="#3f8a55"/><stop offset="1" stop-color="#8dbb5c"/></linearGradient>
         <linearGradient id="ff-ray" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7ffc2" stop-opacity=".5"/><stop offset="1" stop-color="#f7ffc2" stop-opacity="0"/></linearGradient>
@@ -4654,7 +5072,7 @@ const ARENAS = {
     const cone = (x, w, h, c) => `<path d="M${x - w} 400Q${x - w * 0.35} ${400 - h * 0.45} ${x - w * 0.16} ${400 - h}H${x + w * 0.16}Q${x + w * 0.35} ${400 - h * 0.45} ${x + w} 400Z" fill="${c}"/>`;
     const smoke = (x, y, k, c) => `<g fill="${c}" transform="translate(${x} ${y}) scale(${k})"><circle r="34"/><circle cx="34" cy="-26" r="42"/><circle cx="-24" cy="-44" r="36"/><circle cx="26" cy="-84" r="52"/><circle cx="92" cy="-104" r="46"/><circle cx="154" cy="-118" r="36"/></g>`;
     const rock = (x, w, h, c) => `<path d="M${x} 440L${x + w * 0.12} ${440 - h * 0.7}L${x + w * 0.38} ${440 - h}L${x + w * 0.7} ${440 - h * 0.82}L${x + w} 440Z" fill="${c}"/>`;
-    return `<svg class="arena-bg" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    return `<svg class="arena-bg" viewBox="0 0 1000 440" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="lm-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a1024"/><stop offset=".55" stop-color="#8c2f27"/><stop offset="1" stop-color="#f08a3c"/></linearGradient>
         <linearGradient id="lm-lava" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset=".4" stop-color="#ff9a2e"/><stop offset="1" stop-color="#e0401c"/></linearGradient>
@@ -4774,21 +5192,81 @@ const canBattle = (place) => !!place.boss && gameState.milestones.hatched && gam
 
 let battle = null;
 
+/* The arena has depth. Everything in it stands at x (the lane: -1 left, 0 middle, 1 right) and s
+   (how near it is: small is far away, 1 is right in front of the screen). CSS turns those two into
+   a place and a size, so moving something closer makes it grow. */
+const DINO_NEAR = 0.86, BOSS_FAR = 0.34, BOSS_MID = 0.45, BOSS_NEAR = 0.52;
+function placeAt(el, x, s, lift = 0) {
+  el.style.setProperty("--x", x);
+  el.style.setProperty("--s", s.toFixed(3));
+  el.style.setProperty("--lift", lift + "px");
+  el.style.zIndex = Math.round(s * 20);
+}
+const FLOORS = {
+  "fern-forest": { ground: ["#4f8a45", "#1c3a20"], lane: "#6b5a34", line: "#a5c96a",
+    prop: () => frond(100, 198, 130, -60, "#1f5a35") + frond(100, 198, 160, 10, "#2f7a4b") + frond(100, 198, 120, 65, "#17442c") },
+  "lava-mountain": { ground: ["#5e3230", "#1d1116"], lane: "#3a2226", line: "#ff8a2e",
+    prop: () => `<path d="M10 200L34 96L62 120L88 20L118 92L146 66L192 200Z" fill="#2a171d" stroke="#140a0e" stroke-width="5" stroke-linejoin="round"/><path d="M88 40L80 90L98 118L86 160L102 200M146 90L138 140L152 200" fill="none" stroke="#ff8a2e" stroke-width="6" stroke-linejoin="round"/>` }
+};
+function arenaFloor(placeId) {
+  const f = FLOORS[placeId], edge = i => 50 + (i - 1.5) * 33;
+  const lanes = [0, 1, 2].map(i => `<path class="lane" data-lane="${i - 1}" d="M50 0L${edge(i)} 100H${edge(i + 1)}Z" fill="${f.lane}"/>`).join("");
+  const across = [0.3, 0.38, 0.48, 0.6, 0.76, 0.95].map(s => `M${50 - 49.5 * s} ${s * 100}H${50 + 49.5 * s}`).join("");
+  const along = [0, 1, 2, 3].map(i => `M50 0L${edge(i)} 100`).join("");
+  const props = [[-2.3, 0.3], [2.4, 0.33], [-2.1, 0.46], [2.05, 0.5], [-1.95, 0.7], [1.9, 0.74], [-1.72, 1.02], [1.72, 1.02]];
+  return `<svg class="floor" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="floor-ground" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${f.ground[0]}"/><stop offset="1" stop-color="${f.ground[1]}"/></linearGradient>
+      <linearGradient id="floor-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".12" stop-color="${f.ground[0]}"/><stop offset=".5" stop-color="${f.ground[0]}" stop-opacity="0"/></linearGradient></defs>
+      <rect width="100" height="100" fill="url(#floor-ground)"/>
+      <g class="tilt">${lanes}<path d="${across}${along}" fill="none" stroke="${f.line}" stroke-width="2" opacity=".45" vector-effect="non-scaling-stroke"/></g>
+      <rect width="100" height="60" fill="url(#floor-fade)"/>
+    </svg>` + props.map(([x, s]) => `<div class="thing prop" style="--x:${x};--s:${s};z-index:${Math.round(s * 20)}"><svg viewBox="0 0 200 200" aria-hidden="true">${f.prop()}</svg></div>`).join("");
+}
+// What comes at the dino: along the ground, or swinging from above. The same log or lava bar either way
+function sweepHTML(high) {
+  const lava = battle.boss.art === "cinderhorn", [a, b, c, d] = lava ? ["#ffe07a", "#e0401c", "#4a1410", "#ff7a1a"] : ["#a9743f", "#5a3519", "#24120a", "#d9e08a"];
+  const thorns = Array.from({ length: 13 }, (_, i) => `<path d="M${28 + i * 43} 22L${40 + i * 43} ${i % 2 ? -8 : -2}L${52 + i * 43} 22ZM${28 + i * 43} 52L${40 + i * 43} ${i % 2 ? 78 : 72}L${52 + i * 43} 52Z" fill="${d}" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`).join("");
+  const ropes = high ? [90, 510].map(x => `<path d="M${x} 20V-420" stroke="${c}" stroke-width="16"/><path d="M${x} 20V-420" stroke="${lava ? "#8d8790" : "#5f9a3c"}" stroke-width="9" ${lava ? 'stroke-dasharray="16 8"' : ""}/>`).join("") : "";
+  return `<svg viewBox="0 0 600 74" aria-hidden="true"><defs><linearGradient id="sweep" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+    ${ropes}${thorns}<rect x="6" y="14" width="588" height="46" rx="23" fill="url(#sweep)" stroke="${c}" stroke-width="5"/>
+    <path d="M40 28H180M230 24H330M390 30H540M80 46H260M320 48H470" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".45"/></svg>`;
+}
+const rockSVG = () => `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 42L18 14L46 6L70 22L74 50L54 74L24 70Z" fill="#46303a" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/><path d="M20 18L38 32L66 24M38 32L34 54L14 54M34 54L52 68" fill="none" stroke="#ffab2e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const spikesSVG = () => battle.boss.art === "cinderhorn"
+  ? `<svg viewBox="0 0 200 200"><path d="M10 200Q30 90 62 130Q70 10 100 60Q130 -10 138 110Q172 80 190 200Z" fill="#ff7a1a" stroke="#7a1a0c" stroke-width="6" stroke-linejoin="round"/><path d="M50 200Q66 130 84 160Q98 70 112 150Q136 120 150 200Z" fill="#ffe07a"/></svg>`
+  : `<svg viewBox="0 0 200 200"><path d="M4 200L34 70L58 160L92 10L118 150L156 48L196 200Z" fill="#8a5a30" stroke="#24120a" stroke-width="7" stroke-linejoin="round"/><path d="M34 90L40 180M92 40L94 180M156 72L150 180" stroke="#d9b07a" stroke-width="6" stroke-linecap="round"/></svg>`;
+// Something that flies from one place in the arena to another, then is gone
+function flyThing(cls, html, from, to, ms, then) {
+  const el = document.createElement("div"), mine = battle;
+  el.className = "thing fx " + cls;
+  el.innerHTML = html;
+  placeAt(el, ...from);
+  document.getElementById("arena-fx").appendChild(el);
+  void el.offsetWidth;
+  el.style.transition = `left ${ms}ms linear, bottom ${ms}ms linear, transform ${ms}ms linear, opacity ${ms}ms ease-in`;
+  placeAt(el, ...to);
+  setTimeout(() => { el.remove(); if (battle === mine && then) then(); }, ms);
+}
+
 function startBattle(placeId) {
   const place = GAME_DATA.conquests.find(c => c.id === placeId);
   const boss = place.boss, dino = getDino();
   cleanupBattle();
   cleanupFeed();
   resetRound();
-  const bossMax = Math.min(boss.hp * 2, boss.hp + (gameState.level - place.unlockLevel) * 4); // keeps up with your level
+  const bossMax = Math.round(Math.min(boss.hp * 2, boss.hp + (gameState.level - place.unlockLevel) * 4) * (isAdvanced() ? 1.5 : 1)); // keeps up with your level
   battle = {
     place, boss, phase: "choose",
     hp: gameState.maxHp, bossHp: bossMax, bossMax,
-    charge: 0, chargeHeld: 0, waiting: 0, blockLeft: 0, blockTotal: 1,
-    power: "", rocks: [], angry: false, last: performance.now(), timer: null
+    charge: 0, chargeHeld: 0, blockLeft: 0, blockTotal: 1,
+    lane: 0, bossX: 0, bossS: BOSS_FAR,        // where the two of them stand
+    threat: null, turn: 0,    // the attack being dodged, and how many there have been
+    nextIn: 0, chained: false, // an angry boss attacks twice in a row
+    open: 0,                  // time left to hit it for double
+    attacks: [], evades: [], moves: [], rocks: [], angry: false, last: performance.now(), timer: null
   };
-  document.getElementById("arena-scene").innerHTML = ARENAS[place.id]();
-  document.getElementById("battle-dino").innerHTML = `<span class="face"><span>${dinoPic(dino, gameState.level, getCurrentEvolution(dino).emoji)}</span></span>`;
+  document.getElementById("arena-scene").innerHTML = ARENAS[place.id]() + arenaFloor(place.id);
+  document.getElementById("battle-dino").innerHTML = `<span class="face"><span>${dinoPic(dino, gameState.level, getCurrentEvolution(dino).emoji, gameState.equipment)}</span></span>`;
   document.getElementById("battle-dino").className = "battle-dino";
   document.getElementById("battle-boss").innerHTML = BOSS_ART[boss.art]();
   document.getElementById("battle-boss").className = "boss";
@@ -4797,16 +5275,21 @@ function startBattle(placeId) {
   document.getElementById("battle-result").classList.add("hidden");
   buildKeyboard("kb-battle");
   showScreen("screen-battle");
+  moveDino(0);
+  placeBoss();
   renderBattleBars();
   battleBanner(boss.name + "!");
   playGrowl();
   typing.start();
+  typing.onCorrect = renderMoves;
+  typing.onWrong = () => playClass("battle-moves", "wrong-flash", 200);
+  typing.onComplete = onBattleWord;
   holdCharge();
-  chooseMoves();
+  newAttacks();
   battle.timer = setInterval(battleTick, 50);
   if (!gameState.milestones.battleSeen) {
     gameState.milestones.battleSeen = true;
-    toast("Type a word to attack. Long words hit harder!", 5000);
+    toast("Type a word to attack, and keep watching the boss. It gets closer!", 5500);
   }
 }
 
@@ -4817,7 +5300,8 @@ function cleanupBattle() {
     typing.setTarget("");
   }
   battle = null;
-  document.querySelectorAll(".battle-banner, .lava-rock").forEach(b => b.remove());
+  document.querySelectorAll(".battle-banner").forEach(b => b.remove());
+  for (const id of ["arena-fx", "battle-evades"]) document.getElementById(id).innerHTML = "";
 }
 
 function renderBattleBars() {
@@ -4830,6 +5314,7 @@ function renderBattleBars() {
 }
 function battleBanner(text) {
   const el = document.createElement("div");
+  document.querySelectorAll(".battle-banner").forEach(b => b.remove());
   el.className = "battle-banner";
   el.textContent = text;
   document.getElementById("arena").appendChild(el);
@@ -4847,57 +5332,97 @@ function starOn(id, blocked, side = 0.5) {
   const b = document.getElementById(id).getBoundingClientRect();
   impactStar(b.left + b.width * side, b.top + b.height * 0.55, blocked);
 }
+function moveDino(lane) {
+  battle.lane = lane;
+  placeAt(document.getElementById("dino-place"), lane, DINO_NEAR);
+  document.getElementById("arena").style.setProperty("--cam", lane); // the view follows, near things more than far ones
+  document.getElementById("battle-dino").classList.toggle("face-left", lane > 0);
+}
+// It walks up while it gets ready, and comes closer still while it attacks
+function placeBoss() {
+  const { phase, charge, blockLeft, blockTotal, open, threat } = battle;
+  const s = phase === "finish" || phase === "over" || open > 0 ? BOSS_NEAR
+    : phase === "block" ? BOSS_MID + (BOSS_NEAR - BOSS_MID) * (1 - clamp(blockLeft / blockTotal, 0, 1))
+    : BOSS_FAR + (BOSS_MID - BOSS_FAR) * charge;
+  const x = threat && threat.kind === "lane" ? (threat.danger[0] + threat.danger[1]) / 2 : phase === "choose" && !open ? Math.sin(charge * 9) * 0.35 : 0;
+  battle.bossX += (x - battle.bossX) * 0.15;
+  battle.bossS += (s - battle.bossS) * 0.2;
+  placeAt(document.getElementById("boss-place"), battle.bossX.toFixed(3), battle.bossS);
+}
 
-// Each card shows a word; `moves` is [{ label, word, cls }]
-function renderMoves(moves) {
-  battle.moves = moves;
+/* The words in play: attacks at the top, and while the boss attacks, ways to get out of the way,
+   shown where they lead. Each is { word, label, cls, ... } */
+function renderMoves() {
   const started = typing.typedIndex > 0;
-  document.getElementById("battle-moves").innerHTML = moves.map(m => {
+  const card = (m) => {
     const mine = m.word === typing.target, n = mine ? typing.typedIndex : 0;
-    const state = started && moves.length > 1 ? (mine ? "chosen" : "dimmed") : "";
-    return `<div class="move ${m.cls || ""} ${state}"><div class="label">${m.label}</div>
+    const state = started && battle.moves.length > 1 ? (mine ? "chosen" : battle.evades.includes(m) ? "" : "dimmed") : "";
+    const evade = battle.evades.includes(m);
+    const html = `<div class="move ${m.cls || ""} ${state}">${m.art || ""}<div class="label">${m.label}${battle.open > 0 ? " <b>x2</b>" : ""}</div>
       <div class="word-bubble ${mine ? "active" : ""}"><span class="typed">${escapeHTML(m.word.slice(0, n))}</span><span>${escapeHTML(m.word.slice(n))}</span></div>
-      ${m.cls === "block" ? `<div class="timer"></div>` : ""}</div>`;
-  }).join("");
+      ${evade ? `<div class="timer" style="transform:scaleX(${clamp(battle.blockLeft / battle.blockTotal, 0, 1)})"></div>` : ""}</div>`;
+    return evade ? `<div class="thing evade" data-word="${m.word}" style="--x:${m.x};--s:${m.s};--lift:${m.lift || 0}px">${html}</div>` : html;
+  };
+  document.getElementById("battle-moves").innerHTML = battle.attacks.map(card).join("");
+  document.getElementById("battle-evades").innerHTML = battle.evades.map(card).join("");
 }
-function battleTarget(word, moves, onDone) {
-  typing.setTarget(word);
-  if (moves.length > 1) typing.choices = moves.map(m => m.word);
-  typing.onCorrect = () => renderMoves(battle.moves);
-  typing.onWrong = () => playClass("battle-moves", "wrong-flash", 200);
-  typing.onComplete = onDone;
-  renderMoves(moves);
+// After the words changed: go on with a half-typed one if it is still there
+function refreshWords() {
+  battle.moves = [...battle.attacks, ...battle.evades];
+  const words = battle.moves.map(m => m.word), half = typing.half;
+  if (!words.includes(typing.target) || typing.typedIndex >= typing.target.length || !typing.typedIndex) {
+    const hint = !isAdvanced() && battle.evades.find(m => m.safe); // beginners are shown the right key too
+    typing.setTarget((hint || battle.moves[0]).word);
+    if (half && words.includes(half.target)) {
+      Object.assign(typing, { target: half.target, typedIndex: half.typedIndex, errors: half.errors, scoredIndex: half.scoredIndex, startTime: half.startTime + performance.now() - half.at });
+      updateFingerGuide();
+    }
+  }
+  typing.choices = words.length > 1 ? words : null;
+  typing.urgent = battle.evades.map(m => m.word);
+  renderMoves();
 }
 
-function chooseMoves() {
+function newAttacks() {
   const lists = GAME_DATA.wordLists, level = gameState.level;
-  const quick = level < 20 ? [...lists[4], ...lists[5]] : level < 35 ? lists[5] : lists[6];
+  const taken = battle.evades.map(m => m.word[0]), old = battle.attacks.map(m => m.word);
+  const free = list => { const f = list.filter(w => !taken.includes(w[0]) && !old.includes(w)); return f.length ? f : list; };
+  const quick = free(level < 20 ? [...lists[4], ...lists[5]] : level < 35 ? lists[5] : lists[6]);
   const quickWord = pickForPractice([quick]) || pick(quick);
-  const strong = [...(level < 20 ? lists[6] : []), ...lists[7]].filter(w => w[0] !== quickWord[0]);
-  const power = pickForPractice([strong]) || pick(strong);
-  battle.phase = "choose";
-  battle.power = power;
-  battleTarget(quickWord, [{ label: "⚔️ Bite", word: quickWord }, { label: "💥 Power leap", word: power }], onAttackTyped);
+  const strong = free([...(level < 20 ? lists[6] : []), ...lists[7]].filter(w => w[0] !== quickWord[0]));
+  battle.attacks = [{ label: "⚔️ Bite", word: quickWord }, { label: "💥 Power leap", word: pickForPractice([strong]) || pick(strong), power: true }];
+  refreshWords();
 }
-
-function onAttackTyped(elapsedMs, totalChars, errors) {
-  const isPower = typing.target === battle.power;
-  let damage = totalChars * 1.5 + (isPower ? 3 : 0);
-  if (errors === 0) damage *= 1.25;
-  damage = Math.round(damage * (1 + getEquippedWeaponXPBonus()));
+function onBattleWord(elapsedMs, totalChars, errors) {
+  const done = battle.moves.find(m => m.word === typing.target);
   scoreWord(elapsedMs, totalChars, errors, document.getElementById("battle-dino"));
-  playClass("battle-dino", isPower ? "power" : "strike", isPower ? 750 : 600);
-  hurtBoss(damage, isPower ? 430 : 320);
-  if (battle.bossHp <= 0) { startFinisher(); return; }
-  if (battle.charge >= 1) startBlock();
-  else chooseMoves();
+  if (battle.phase === "finish") winBattle();
+  else if (battle.evades.includes(done)) onEvade(done);
+  else onAttack(done, totalChars, errors);
+}
+function onAttack(move, totalChars, errors) {
+  let damage = totalChars * 1.5 + (move.power ? 3 : 0);
+  if (errors === 0) damage *= 1.25;
+  if (battle.open > 0) damage *= 2;
+  damage = Math.round(damage * (1 + getEquippedWeaponXPBonus()));
+  leapAtBoss(move.power);
+  hurtBoss(damage, move.power ? 430 : 320);
+  if (battle.bossHp <= 0) startFinisher();
+  else newAttacks();
+}
+// Away from us, into the distance, and back
+function leapAtBoss(power) {
+  const el = document.getElementById("battle-dino"), from = document.getElementById("dino-place").getBoundingClientRect(), to = document.getElementById("boss-place").getBoundingClientRect();
+  el.style.setProperty("--tx", (to.left + to.width / 2 - from.left - from.width / 2) / DINO_NEAR + "px");
+  el.style.setProperty("--ty", (to.bottom - from.bottom - to.height * 0.25) / DINO_NEAR + "px");
+  playClass("battle-dino", power ? "power" : "strike", power ? 750 : 600);
 }
 function hurtBoss(damage, delay) {
   const mine = battle;
   battle.bossHp = Math.max(0, battle.bossHp - damage);
   setTimeout(() => {
     if (battle !== mine) return;
-    starOn("battle-boss", false, 0.35);
+    starOn("battle-boss", false);
     playClass("battle-boss", "hurt", 450);
     showFloatUp("-" + damage, document.getElementById("battle-boss"));
     playNom();
@@ -4911,9 +5436,10 @@ function hurtBoss(damage, delay) {
   }
 }
 
+// Milliseconds this player needs for a letter, so the fight is as quick as they are
+const letterMs = () => clamp(12000 / gameState.pace, 220, 1500);
 function holdCharge() {
   battle.charge = 0;
-  battle.waiting = 0;
   battle.chargeHeld = accessoryBonus().predatorPause ? 4000 : 0; // Alpha Roar
 }
 function battleTick() {
@@ -4923,132 +5449,218 @@ function battleTick() {
   const dt = Math.min(200, now - battle.last) * (1 - (accessoryBonus().slowField || 0));
   battle.last = now;
   if (battle.phase === "choose") {
-    if (battle.chargeHeld > 0) { battle.chargeHeld -= dt; return; }
-    battle.charge = Math.min(1, battle.charge + dt / (battle.boss.chargeMs * (battle.angry ? 0.75 : 1)));
-    document.getElementById("battle-charge-fill").style.width = battle.charge * 100 + "%";
-    document.getElementById("battle-charge").classList.toggle("full", battle.charge >= 1);
-    if (battle.charge >= 1) {
-      battle.waiting += dt; // let a half-typed word finish first
-      if (typing.typedIndex === 0 || battle.waiting > 5000) startBlock();
+    if (battle.open > 0) {
+      battle.open -= dt;
+      if (battle.open <= 0) { closeOpening(); renderMoves(); }
+    } else if (battle.nextIn > 0) {
+      battle.nextIn -= dt;
+      if (battle.nextIn <= 0) startThreat();
+    } else if (battle.chargeHeld > 0) battle.chargeHeld -= dt;
+    else {
+      battle.charge = Math.min(1, battle.charge + dt / (battle.boss.chargeMs * clamp(letterMs() / 900, 0.35, 1) * (battle.angry ? 0.75 : 1)));
+      document.getElementById("battle-charge-fill").style.width = battle.charge * 100 + "%";
+      if (battle.charge >= 1) startThreat();
     }
   } else if (battle.phase === "block") {
     battle.blockLeft -= dt;
-    document.querySelectorAll("#battle-moves .timer").forEach(bar => { bar.style.transform = `scaleX(${clamp(battle.blockLeft / battle.blockTotal, 0, 1)})`; });
+    const left = clamp(battle.blockLeft / battle.blockTotal, 0, 1);
+    document.querySelectorAll("#battle-evades .timer").forEach(bar => { bar.style.transform = `scaleX(${left})`; });
+    moveThreat(1 - left);
     if (battle.blockLeft <= 0) bossLandsHit();
   }
+  placeBoss();
 }
 
-function startBlock() {
+/* What the boss does. Each kind can be seen coming, and only one way out is right:
+   lane   two lanes light up red: move to the third
+   low    something rolls along the ground: jump
+   high   something swings in from above: duck
+   rocks  several rocks, each with a word: knock them all away, in any order */
+const EVADE_WORDS = {
+  move: ["roll", "dash", "dart", "zip", "slide", "run", "skip", "move", "step", "go", "quick", "hurry", "turn", "away"],
+  jump: ["jump", "hop", "leap", "up", "bounce", "over", "fly"],
+  duck: ["duck", "low", "crouch", "bend", "squat", "under", "kneel"]
+};
+const THREAT_HELP = {
+  lane: "Red lanes get hit! Type the word in the safe lane.",
+  low: "It's coming along the ground. Jump over it!",
+  high: "It's swinging in up high. Duck under it!",
+  rocks: "Rocks! Type every word to knock them back, in any order."
+};
+// A word whose first letter can't be mixed up with anything else on the screen
+function evadeWord(list, used) {
+  const taken = [...used, ...battle.attacks.map(m => m.word)].map(w => w[0]), letters = battle.attacks.map(m => m.word).join("");
+  const free = [...list, "-", ...GAME_DATA.wordLists[4], ...GAME_DATA.wordLists[5]].filter(w => !taken.includes(w[0]) && !battle.evades.some(m => m.word === w));
+  const own = free.slice(0, free.indexOf("-")), clear = own.filter(w => !letters.includes(w[0]));
+  return pick(clear.length ? clear : own.length ? own : free.filter(w => w !== "-"));
+}
+function startThreat() {
+  const kinds = battle.boss.threats, seen = gameState.milestones, last = battle.threat ? battle.threat.kind : battle.lastKind;
+  const kind = battle.turn < kinds.length ? kinds[battle.turn] : pick(kinds.filter(k => k !== last));
+  battle.turn++;
+  battle.lastKind = kind;
   battle.phase = "block";
+  const t = battle.threat = { kind };
+  document.getElementById("battle-charge").classList.add("full");
   document.getElementById("battle-boss").classList.add("rearing");
   playGrowl();
-  if (battle.boss.rocks) { startRocks(); return; }
-  const word = pick(BLOCK_WORDS);
-  battle.blockTotal = battle.blockLeft = 3000 + word.length * 1500; // enough at 8 words a minute
-  battleTarget(word, [{ label: "🛡️ Quick, block it!", word, cls: "block" }], onBlockTyped);
-}
-// Several rocks at once, each with its own word and first letter, blocked in any order
-function startRocks() {
-  battle.rocks = [];
-  for (let i = battle.boss.rocks + (battle.angry ? 1 : 0); i > 0; i--) {
-    battle.rocks.push(pick(battle.boss.blockWords.filter(w => !battle.rocks.some(r => r[0] === w[0]))));
+  if (kind === "lane") {
+    const others = [-1, 0, 1].filter(l => l !== battle.lane);
+    t.safe = pick(others);
+    t.danger = [-1, 0, 1].filter(l => l !== t.safe);
+    document.querySelectorAll("#arena-scene .lane").forEach(l => {
+      if (+l.dataset.lane !== t.safe) l.classList.add("danger");
+      else if (!isAdvanced()) l.classList.add("safe");
+    });
+  } else if (kind === "rocks") {
+    const { rocks, blockWords } = battle.boss;
+    battle.rocks = [];
+    for (let i = rocks + (battle.angry ? 1 : 0); i > 0; i--) battle.rocks.push(evadeWord(blockWords, battle.rocks));
+    t.spots = Object.fromEntries(battle.rocks.map((w, i) => [w, battle.rocks.length === 2 ? [-0.75, 0.75][i] : [-1, 1, 0][i]]));
+  } else {
+    t.el = document.createElement("div");
+    t.el.className = "thing sweep " + kind;
+    t.el.innerHTML = sweepHTML(kind === "high");
+    document.getElementById("arena-fx").appendChild(t.el);
   }
-  battle.blockTotal = battle.blockLeft = battle.rocks.reduce((ms, w) => ms + 1000 + w.length * 1100, 1500); // enough at about 11 words a minute
-  showRocks();
-  if (!gameState.milestones.rocksSeen) {
-    gameState.milestones.rocksSeen = true;
-    toast("Rocks! Type every word to block them, in any order.", 5000);
+  newEvades();
+  const letters = kind === "rocks" ? battle.rocks.reduce((n, w) => n + w.length + 1, 0) : Math.max(...battle.evades.map(m => m.word.length));
+  battle.blockTotal = battle.blockLeft = (isAdvanced() ? 1300 + letters * letterMs() * 1.2 : 2300 + letters * letterMs() * 1.35) * (battle.chained ? 0.85 : 1);
+  moveThreat(0);
+  renderMoves(); // now with full timers
+  if (!seen[kind + "Seen"]) toast(THREAT_HELP[kind], 5000);
+  seen[kind + "Seen"] = true;
+}
+function newEvades() {
+  const { kind, safe } = battle.threat, lane = battle.lane, easy = !isAdvanced();
+  if (kind === "rocks") {
+    battle.evades = battle.rocks.map(word => ({ word, label: "Knock it back!", cls: "block rock", art: rockSVG(), x: battle.threat.spots[word], s: 0.6, lift: 90, safe: true }));
+  } else if (kind === "lane") {
+    const words = [];
+    battle.evades = [-1, 0, 1].filter(l => l !== lane).map(l => {
+      const word = evadeWord(EVADE_WORDS.move, words);
+      words.push(word);
+      return { word, lane: l, x: l, s: DINO_NEAR, lift: 26, safe: l === safe, label: l < lane ? "⬅️ Go left" : "➡️ Go right", cls: "block" + (easy && l === safe ? " right-one" : "") };
+    });
+  } else {
+    const side = lane > 0 ? 0 : lane + 1, jump = evadeWord(EVADE_WORDS.jump, []), duck = evadeWord(EVADE_WORDS.duck, [jump]);
+    battle.evades = [["jump", jump, "⬆️ Jump", 122, kind === "low"], ["duck", duck, "⬇️ Duck", 0, kind === "high"]]
+      .map(([act, word, label, lift, good]) => ({ word, act, label, lift, x: side, s: DINO_NEAR, safe: good, cls: "block" + (easy && good ? " right-one" : "") }));
+  }
+  refreshWords();
+}
+// The closer to the end of its time, the closer it is to the dino
+function moveThreat(done) {
+  const t = battle.threat;
+  if (t.el) placeAt(t.el, 0, BOSS_MID + (DINO_NEAR - 0.06 - BOSS_MID) * done, t.kind === "high" ? 118 : 0);
+  if (t.kind === "rocks") for (const m of battle.evades) {
+    m.s = +(0.52 + 0.4 * done).toFixed(3);
+    const el = document.querySelector(`#battle-evades [data-word="${m.word}"]`);
+    if (el) el.style.setProperty("--s", m.s);
   }
 }
-function showRocks() {
-  battleTarget(battle.rocks[0], battle.rocks.map(word => ({ label: "🛡️ Block!", word, cls: "block" })), onRockTyped);
+function onEvade(move) {
+  if (battle.threat.kind === "rocks") {
+    battle.rocks = battle.rocks.filter(w => w !== move.word);
+    battle.evades = battle.evades.filter(m => m !== move);
+    playClass("battle-dino", "guard", 700);
+    flyThing("lava-rock", rockSVG(), [move.x, move.s, move.lift], [battle.bossX, battle.bossS, 60], 420);
+    hurtBoss(6, 420); // it hits the boss instead
+    if (battle.bossHp <= 0) startFinisher();
+    else if (battle.rocks.length) refreshWords();
+    else dodged();
+    return;
+  }
+  if (move.act) playClass("battle-dino", move.act, 800);
+  else { moveDino(move.lane); playClass("battle-dino", "hop", 400); }
+  if (move.safe) { dodged(); return; }
+  battleBanner(move.act ? "Look again!" : "Still not safe!");
+  newEvades();
 }
-function onRockTyped(elapsedMs, totalChars, errors) {
-  scoreWord(elapsedMs, totalChars, errors, document.getElementById("battle-dino"));
-  battle.rocks = battle.rocks.filter(w => w !== typing.target);
-  throwRock(true);
-  playClass("battle-dino", "guard", 700);
-  hurtBoss(6, 700); // it bounces back
-  if (battle.bossHp > 0 && battle.rocks.length) { showRocks(); return; }
-  endBossTurn();
-  if (battle.bossHp <= 0) startFinisher();
-  else chooseMoves();
-}
-function throwRock(blocked, wait = 0) {
-  const mine = battle;
-  setTimeout(() => {
-    if (battle !== mine) return;
-    const arena = document.getElementById("arena").getBoundingClientRect();
-    const from = document.getElementById("battle-boss").getBoundingClientRect(), to = document.getElementById("battle-dino").getBoundingClientRect();
-    const x = from.left + from.width * 0.12, y = from.top + from.height * 0.2;
-    const el = document.createElement("div");
-    el.className = "lava-rock";
-    el.innerHTML = `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 42L18 14L46 6L70 22L74 50L54 74L24 70Z" fill="#46303a" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/><path d="M20 18L38 32L66 24M38 32L34 54L14 54M34 54L52 68" fill="none" stroke="#ffab2e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-    el.style.left = x - arena.left + "px";
-    el.style.top = y - arena.top + "px";
-    el.style.setProperty("--dx", to.left + to.width * (blocked ? 0.85 : 0.45) - x + "px");
-    el.style.setProperty("--dy", to.top + to.height * 0.3 - y + "px");
-    document.getElementById("arena").appendChild(el);
-    playClass("battle-boss", "throw", 500);
-    setTimeout(() => { el.remove(); if (battle === mine) starOn("battle-dino", blocked, blocked ? 0.95 : 0.6); }, 420);
-  }, wait);
-}
-function endBossTurn() {
-  document.getElementById("battle-boss").classList.remove("rearing");
-  if (!battle.boss.rocks) playClass("battle-boss", "slam", 700); // rocks do the hitting instead
-  document.getElementById("battle-charge-fill").style.width = "0%";
+// The attack comes down, on the dino or on nothing
+function finishThreat() {
+  const t = battle.threat, boss = document.getElementById("battle-boss");
+  boss.classList.remove("rearing");
   document.getElementById("battle-charge").classList.remove("full");
+  document.getElementById("battle-charge-fill").style.width = "0%";
+  document.querySelectorAll("#arena-scene .lane").forEach(l => l.classList.remove("safe", "danger"));
+  if (!t) return;
+  if (t.kind === "lane") {
+    playClass("battle-boss", "slam", 700);
+    for (const lane of t.danger) flyThing("spikes", spikesSVG(), [lane, DINO_NEAR + 0.02], [lane, DINO_NEAR + 0.02], 700);
+    const arena = document.getElementById("arena");
+    arena.classList.add("rumble");
+    setTimeout(() => arena.classList.remove("rumble"), 500);
+  } else if (t.el) { // rushes past, out of the picture
+    const el = t.el;
+    el.style.transition = "bottom 0.55s ease-in, transform 0.55s ease-in, opacity 0.55s ease-in 0.1s";
+    placeAt(el, 0, 1.35, t.kind === "high" ? 118 : 0);
+    el.style.opacity = 0;
+    setTimeout(() => el.remove(), 700);
+  }
+  battle.threat = null;
+  battle.evades = [];
+  battle.rocks = [];
+  battle.phase = "choose";
   holdCharge();
 }
-function onBlockTyped(elapsedMs, totalChars, errors) {
-  scoreWord(elapsedMs, totalChars, errors, document.getElementById("battle-dino"));
-  endBossTurn();
-  playClass("battle-dino", "guard", 700);
-  setTimeout(() => starOn("battle-dino", true, 0.9), 320);
-  hurtBoss(8, 560); // it bounces off your shield
-  if (battle.bossHp <= 0) startFinisher();
-  else chooseMoves();
+function dodged() {
+  finishThreat();
+  if (battle.angry && !battle.chained) {
+    battle.chained = true;
+    battle.nextIn = 1000;
+    battleBanner("Here comes another!");
+  } else {
+    battle.chained = false;
+    battle.open = 2000 + letterMs() * 7;
+    document.getElementById("battle-boss").classList.add("dizzy");
+    battleBanner("You dodged it! Hit it now: x2!");
+  }
+  refreshWords();
+}
+function closeOpening() {
+  battle.open = 0;
+  document.getElementById("battle-boss").classList.remove("dizzy");
 }
 function bossLandsHit() {
-  const rocks = battle.rocks.length;
-  const damage = Math.round(battle.boss.damage * (rocks || 1) * (1 - getDamageReduction()));
-  const mine = battle;
-  for (let i = 0; i < rocks; i++) throwRock(false, i * 160);
-  battle.rocks = [];
+  const { rocks, evades, threat, lane } = battle, mine = battle;
+  const damage = Math.round(battle.boss.damage * (threat.kind === "rocks" ? rocks.length : battle.boss.rocks || 1) * (1 - getDamageReduction()));
+  if (threat.kind === "rocks") evades.forEach(m => flyThing("lava-rock", rockSVG(), [m.x, m.s, m.lift], [lane, DINO_NEAR, 40], 300));
   battle.hp = Math.max(0, battle.hp - damage);
-  endBossTurn();
+  battle.chained = false;
+  finishThreat();
   setTimeout(() => {
     if (battle !== mine) return;
-    if (!rocks) starOn("battle-dino", false, 0.7);
+    starOn("battle-dino", false);
     playClass("battle-dino", "struck", 450);
     showFloatUp("-" + damage, document.getElementById("battle-dino"));
-    document.getElementById("arena").classList.add("rumble");
-    setTimeout(() => document.getElementById("arena").classList.remove("rumble"), 500);
     renderBattleBars();
-  }, rocks ? 420 : 320);
+  }, 320);
   if (battle.hp <= 0) endBattle(false);
-  else chooseMoves();
+  else refreshWords();
 }
 
 function startFinisher() {
+  const text = battle.boss.finisher;
+  finishThreat();
   battle.phase = "finish";
-  const bossEl = document.getElementById("battle-boss"), text = battle.boss.finisher;
-  bossEl.classList.remove("rearing");
-  bossEl.classList.add("dizzy");
-  document.getElementById("battle-charge-fill").style.width = "0%";
+  battle.open = 0;
+  battle.evades = [];
+  battle.attacks = [{ label: "⭐ It's dizzy! Type this to win. Take your time.", word: text, cls: "finish" }];
+  document.getElementById("battle-boss").classList.add("dizzy");
   battleBanner("Finish it!");
-  battleTarget(text, [{ label: "⭐ It's dizzy! Type this to win. Take your time.", word: text, cls: "finish" }], (elapsedMs, totalChars, errors) => {
-    scoreWord(elapsedMs, totalChars, errors, document.getElementById("battle-dino"));
-    playClass("battle-dino", "power", 750);
-    const mine = battle;
-    setTimeout(() => {
-      if (battle !== mine) return;
-      starOn("battle-boss", false, 0.4);
-      bossEl.className = "boss angry beaten";
-      playHatch();
-    }, 430);
-    endBattle(true);
-  });
+  refreshWords();
+}
+function winBattle() {
+  const mine = battle;
+  leapAtBoss(true);
+  setTimeout(() => {
+    if (battle !== mine) return;
+    starOn("battle-boss", false);
+    document.getElementById("battle-boss").className = "boss angry beaten";
+    playHatch();
+  }, 430);
+  endBattle(true);
 }
 
 function endBattle(won) {
@@ -5056,6 +5668,7 @@ function endBattle(won) {
   clearInterval(battle.timer);
   typing.stop();
   typing.setTarget("");
+  document.getElementById("battle-evades").innerHTML = "";
   const { place, boss } = battle, mine = battle, dino = getDino();
   const first = won && !gameState.conqueredRegions.includes(place.id);
   if (won) {
@@ -5178,12 +5791,12 @@ document.getElementById("btn-continue").addEventListener("click", () => {
 document.getElementById("profile-back").addEventListener("click", showHome);
 document.getElementById("profile-new").addEventListener("click", startNewSave);
 
-document.getElementById("inc-btn-stats").addEventListener("click", openStats);
-document.getElementById("feed-btn-stats").addEventListener("click", openStats);
-document.getElementById("inc-btn-equip").addEventListener("click", openEquip);
-document.getElementById("feed-btn-equip").addEventListener("click", openEquip);
-document.getElementById("inc-btn-map").addEventListener("click", openRoadmap);
-document.getElementById("feed-btn-map").addEventListener("click", openRoadmap);
+document.getElementById("inc-btn-stats").addEventListener("click", toggleStats);
+document.getElementById("feed-btn-stats").addEventListener("click", toggleStats);
+document.getElementById("inc-btn-equip").addEventListener("click", toggleEquip);
+document.getElementById("feed-btn-equip").addEventListener("click", toggleEquip);
+document.getElementById("inc-btn-map").addEventListener("click", toggleRoadmap);
+document.getElementById("feed-btn-map").addEventListener("click", toggleRoadmap);
 document.getElementById("inc-btn-title").addEventListener("click", goToMyHome);
 document.getElementById("feed-btn-title").addEventListener("click", goToMyHome);
 
@@ -5216,7 +5829,7 @@ function showHome() {
   document.getElementById("home-saves").innerHTML = saves.map(([id, p]) => {
     const gs = p.gameState, done = progressPercent(gs);
     return `<button class="home-save ${gs.finishedAt ? "finished" : ""}" data-id="${id}" title="Open this player's home page">
-      <span class="hs-art">${dinoPic(GAME_DATA.dinos[gs.selectedDino], gs.level || 1)}</span>
+      <span class="hs-art">${dinoPic(GAME_DATA.dinos[gs.selectedDino], gs.level || 1, "", gs.equipment)}</span>
       <span class="hs-info"><b>${gs.finishedAt ? "🏆 " : ""}${escapeHTML(p.name)}</b>
         <span class="bar xp"><span class="fill" style="width:${done}%"></span></span>
         <small>Level ${gs.level || 1} · ${done}% complete</small>${comboBadges(gs).map(b => `<small class="hs-badge">${b}</small>`).join("")}</span>
@@ -5259,7 +5872,7 @@ function showMyHome() {
   const dino = getDino(), evo = getCurrentEvolution(dino), gs = gameState, stats = gs.stats, done = progressPercent(gs);
   const set = (id, html) => { document.getElementById(id).innerHTML = html; };
   const li = (label, value) => `<li><span>${label}</span>${value}</li>`;
-  set("mh-art", dinoPic(dino, gs.level, evo.emoji));
+  set("mh-art", dinoPic(dino, gs.level, evo.emoji, gs.equipment));
   set("mh-name", (gs.finishedAt ? "🏆 " : "") + escapeHTML((getProfiles()[getActiveProfileId()] || {}).name || "My dino"));
   set("mh-dino", `${gs.milestones.hatched ? dino.name + " · " + evo.name : "Mystery Egg"} · Level ${gs.level} · ${isAdvanced() ? "Advanced" : "Beginner"}`);
   document.getElementById("mh-fill").style.width = done + "%";
@@ -5290,9 +5903,19 @@ function showMyHome() {
   document.getElementById("mh-play").focus({ preventScroll: true }); // Enter starts playing
 }
 document.getElementById("mh-play").addEventListener("click", () => { ensureAudio(); resumeGame(); });
-document.getElementById("mh-map").addEventListener("click", openRoadmap);
-document.getElementById("mh-gear").addEventListener("click", openEquip);
-document.getElementById("mh-stats").addEventListener("click", openStats);
+// The same three buttons on top of every side panel, which can cover the ones behind it
+document.querySelectorAll(".panel-switch").forEach(row => {
+  for (const [id, label, open] of [["screen-roadmap", "🗺️ Map", toggleRoadmap], ["screen-equipment", "🗡️ Gear", toggleEquip], ["screen-stats", "📊 Stats", toggleStats]]) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.classList.toggle("on", row.parentElement.id === id);
+    b.addEventListener("click", open);
+    row.appendChild(b);
+  }
+});
+document.getElementById("mh-map").addEventListener("click", toggleRoadmap);
+document.getElementById("mh-gear").addEventListener("click", toggleEquip);
+document.getElementById("mh-stats").addEventListener("click", toggleStats);
 document.getElementById("mh-all").addEventListener("click", showHome);
 // The player who just finished gets a banner on their page
 function celebrate() {
@@ -5331,7 +5954,7 @@ function renderProfileSelect() {
     const dino = dinoId ? GAME_DATA.dinos[dinoId] : null;
     let art = pic("🥚");
     if (dino) {
-      art = dinoPic(dino, gs.level || 1);
+      art = dinoPic(dino, gs.level || 1, "", gs.equipment);
     }
     const lvl = gs.level || 1;
     const dinoName = dino ? (gs.milestones && gs.milestones.hatched ? dino.name : "???") : "New egg";
