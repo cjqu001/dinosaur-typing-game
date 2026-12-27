@@ -1827,6 +1827,7 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 @keyframes k-hit { 0% { filter: brightness(3); transform: scale(1.15, 0.85); } 100% { transform: none; } }
 @keyframes k-away { to { transform: translate(var(--away, 2.5em), -2.2em) rotate(500deg) scale(0.4); opacity: 0; } }
 @keyframes k-swipe { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.k-push { width: 10em; height: 10em; margin: -5em; border-radius: 50%; border: 0.1em solid #fff; background: radial-gradient(circle, transparent 55%, rgba(120,220,255,0.45)); pointer-events: none; animation: k-roar 0.42s ease-out both; }
 @keyframes k-roar { from { transform: scale(0.1); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 @keyframes k-fade { to { opacity: 0; } }
 @keyframes k-smash { from { transform: translate(-50%, -190%); } 45% { transform: translate(-50%, -50%) scale(1.25, 0.8); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.1); opacity: 0; } }
@@ -2161,7 +2162,7 @@ button.hud-block:hover { filter: brightness(1.2); }
       <div class="bar xp"><div class="fill" id="mh-fill"></div></div>
       <p id="mh-done"></p>
     </div>
-    <button class="btn success" id="mh-play">🗺️ Level Map</button>
+    <button class="btn success" id="mh-play">🗺️ Level Map <kbd>ENTER</kbd></button>
   </div>
   <div class="mh-path" id="mh-path"></div>
   <div class="mh-cards">
@@ -2249,7 +2250,7 @@ button.hud-block:hover { filter: brightness(1.2); }
   </div>
   <div id="hatch-message"></div>
   <div id="hatch-stats"></div>
-  <button class="btn success" id="hatch-continue">Let's Fight! ⚔️</button>
+  <button class="btn success" id="hatch-continue">Let's Fight! ⚔️ <kbd>ENTER</kbd></button>
 </div>
 
 <!-- ─────────── Screen: Feeding ─────────── -->
@@ -2297,7 +2298,7 @@ button.hud-block:hover { filter: brightness(1.2); }
       <div style="font-size:12px;color:var(--color-text-dim);margin-top:4px;"><span id="sum-xp-cur">0</span> / <span id="sum-xp-need">100</span> XP</div>
     </div>
     <div id="summary-practice" class="summary-practice"></div>
-    <button class="btn success" id="summary-continue">Keep Going! ⏵</button>
+    <button class="btn success" id="summary-continue">Keep Going! <kbd>ENTER</kbd></button>
     <button class="btn secondary" id="summary-home">🏠 Home</button>
   </div>
 </div>
@@ -6222,11 +6223,11 @@ function endBattle(won) {
           <p>${place.name} belongs to ${dino.name} now.</p>
           <p class="prize">+${first ? 400 : 100} XP${first ? " and +10 health, forever" : ""}</p>${levelUp}
           <p>${round.wordsTyped} words · ${acc}% accuracy · best speed ${round.bestGwam || "–"}</p>
-          <button class="btn success" id="battle-done">Keep Going!</button></div>`
+          <button class="btn success" id="battle-done">Keep Going! <kbd>ENTER</kbd></button></div>`
       : `<div class="card"><h1>💤 ${dino.name} needs a rest</h1>
           <p>${mine.bossHp <= mine.bossMax * 0.4 ? "So close!" : "Good try!"} ${boss.name} had ${Math.ceil(mine.bossHp / mine.bossMax * 100)}% health left.</p>
           <p>Tip: ${boss.tip}</p>${levelUp}
-          <button class="btn success" id="battle-again">Try Again!</button>
+          <button class="btn success" id="battle-again">Try Again! <kbd>ENTER</kbd></button>
           <button class="btn secondary" id="battle-done">Back to my dino</button></div>`;
     box.classList.remove("hidden");
     holdFinds = false;
@@ -6350,7 +6351,7 @@ const STAGE = { name: "Wild Jungle", levels: [
   { id: "1-1", name: "First Steps", skill: "type", also: ["keys"], move: "keys", board: true, letters: true, calm: 1.5, bonus: 100, max: 3, gap: 1.7, foes: ["raptor", "raptor", "snake", "raptor", "raptor", "snake", "raptor", "scorpion", "raptor", "snake", "raptor", "snake", "scorpion", "raptor"],
     goal: "See a critter? Type the letter above it to attack!",
     words: [["f", "j", "k", "l", "g", "h"], ["fa", "la", "go", "hi", "jo", "ki", "if"], ["jag", "lad", "gas", "kid", "fig", "had", "leg"], ["fall", "half", "glad", "jail", "kick", "lion"]],
-    how: [["Type", "See a critter? Type the letter above it. You can hit it from far away!"], ["Red circle", "An attack is coming! Type the red DODGE or BLOCK letter."], ["W A S D", "Fast already? Run out of the red circles instead."]],
+    how: [["Type", "See a critter? Type the letter above it. Each hit pushes the others back!"], ["Red circle", "An attack is coming! Type the red DODGE or BLOCK letter."], ["W A S D", "Fast already? Run out of the red circles instead."]],
     map: ["######E######",
           "#...........#",
           "#..^.....^..#",
@@ -6790,6 +6791,11 @@ function foeTick(dt) {
     const def = FOES[f.kind], gap = gapTo(f);
     let go = null;
     f.stun = Math.max(0, f.stun - dt);
+    if (f.push) { // sliding back from a shockwave
+      const t = clamp(f.push.left, 0, dt), step = PUSH.far * t / PUSH.time;
+      nudge(f, f.push.x * step, 0); nudge(f, 0, f.push.y * step);
+      if ((f.push.left -= dt) <= -0.25) f.push = null; // and a moment to find its feet
+    }
     if (f.state === "enter") {
       const [x, y] = f.inside, d = Math.hypot(x - f.x, y - f.y);
       if (d < 0.05) f.state = "walk"; else go = [x, y];
@@ -6820,7 +6826,7 @@ function foeTick(dt) {
         go = [best[0] + 0.5, best[1] + 0.5];
       }
     }
-    if (go) {
+    if (go && !f.push) {
       const dx = go[0] - f.x, dy = go[1] - f.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, def.speed * (f.state === "enter" ? Math.max(pace, 0.7) : pace) * (f.calm > 0 && f.state === "walk" ? 0.6 : 1) * (f.word && typing.typedIndex && typing.target === f.word ? 0.3 : 1) * dt);
       f.x += dx / d * v; f.y += dy / d * v;
       if (Math.abs(dx) > 0.1) f.el.classList.toggle("flip", def.faces * dx < 0);
@@ -7103,10 +7109,10 @@ function startFighting() {
     practiceSkill("type");
     questDo("words");
     if (!errors) questDo("clean");
-    if (k.defend && (word === k.defend.dodge || word === k.defend.block)) { defendWith(word === k.defend.dodge ? "dodge" : "block"); aimWords(); return; }
+    if (k.defend && (word === k.defend.dodge || word === k.defend.block)) { defendWith(word === k.defend.dodge ? "dodge" : "block"); shockwave(); aimWords(); return; }
     const f = k.foes.find(x => x.word === word);
     typing.setTarget("");
-    if (f) attack(f);
+    if (f) { attack(f); if (arena === k && k.state === "play") shockwave(f); }
     if (arena === k && k.state === "play") aimWords();
   };
   typing.start();
@@ -7129,6 +7135,16 @@ function attack(f) {
   }
   if (f.hp > damage) f.word = foeWord();
   hurtFoe(f, damage, "word");
+}
+// Every finished word pushes all critters around the dino back a little
+const PUSH = { reach: 5, far: 0.6, time: 0.18 };
+function shockwave(but) { // but: the one that was hit, it is knocked back already
+  const { me, foes } = arena, ring = kThing("k-push", me.x, me.y - 0.2, "", -50);
+  setTimeout(() => ring.remove(), 480);
+  for (const f of foes) if (f !== but && f.state !== "enter" && gapTo(f) < PUSH.reach) {
+    const dx = f.x - me.x, dy = f.y - me.y, d = Math.hypot(dx, dy) || 1;
+    f.push = { x: (dx || 0.01) / d, y: dy / d, left: PUSH.time };
+  }
 }
 // Rings of sound from the player to a critter
 function wave(f) {
@@ -8073,6 +8089,14 @@ document.addEventListener("keydown", (e) => {
   else if (e.code === "Space") { e.preventDefault(); if (!e.repeat && !run.jump && !run.stuck) { run.actions++; run.jump = 0.001; tone(300, 0.1, "sine", 0.1); tone(600, 0.1, "sine", 0.08, 0.05); } }
 });
 
+/* ───────── ENTER presses the big green button of a screen that waits for one ───────── */
+const MAIN_BUTTON = { "screen-hatch": "#hatch-continue.show", "screen-round-summary": "#summary-continue", "screen-my-home": "#mh-play",
+  "screen-battle": "#battle-result:not(.hidden) .btn.success", "screen-arena": "#k-result:not(.hidden) .btn.success", "screen-run": "#r-card:not(.hidden) .btn.success" };
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.repeat || e.defaultPrevented || frozenAt || paused || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("button, a, input, textarea")) return;
+  const find = MAIN_BUTTON[activeScreen], button = find && document.querySelector(find);
+  if (button) { e.preventDefault(); button.click(); }
+});
 /* ───────── Music: four free songs, kept next to the game in the music folder ───────── */
 const SONGS = { walk: 33.100045, town: 52.845708, wild: 152, boss: 129.6 };
 window.DINO_SONGS = window.DINO_SONGS || {};
