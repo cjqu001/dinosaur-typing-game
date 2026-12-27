@@ -1,0 +1,15 @@
+DinoType music
+All four songs come from OpenGameArt.org and are CC0 (public domain).
+Free to use, change and share. Thank you to the people who made them!
+
+walk.js  "Overworld Theme" by Louswan
+         https://opengameart.org/content/overworld-theme-0
+town.js  "Happy Town" by Guy G. Gamerson
+         https://opengameart.org/content/happy-town
+wild.js  "Chiptune Battle Music" by pmiller
+         https://opengameart.org/content/chiptune-battle-music
+boss.js  "Rin's Theme" by request (the author's user name)
+         https://opengameart.org/content/rins-theme-loopable-chiptune-adventurebattle-bgm
+
+Changed for the game: saved as smaller mp3 files, and stored as text inside
+.js files so the game also has music when index.html is opened from a folder.

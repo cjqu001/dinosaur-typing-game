@@ -1233,7 +1233,7 @@ button.btn.success   { background: var(--color-success); }
 .milestone-stat .value { font-family: 'Fredoka', cursive; font-size: 26px; color: var(--color-xp); }
 
 /* ───────── Stats screen (slide panel) ───────── */
-#screen-stats, #screen-equipment {
+#screen-stats, #screen-equipment, #screen-book {
   display: none;
   position: fixed;
   top: 0;
@@ -1249,7 +1249,7 @@ button.btn.success   { background: var(--color-success); }
   transform: translateX(100%);
   transition: transform 0.3s ease;
 }
-#screen-stats.active, #screen-equipment.active { display: flex; transform: translateX(0); }
+#screen-stats.active, #screen-equipment.active, #screen-book.active { display: flex; transform: translateX(0); }
 .panel-header {
   display: flex;
   justify-content: space-between;
@@ -1515,7 +1515,7 @@ button.btn.success   { background: var(--color-success); }
 .play-settings small { font-size: 14px; color: var(--color-text-dim); }
 .home-save small.hs-badge { display: inline-block; margin: 3px 8px 0 0; color: var(--color-xp); }
 .pause-overlay .hint { font-size: 14px; color: var(--color-text-dim); margin: 16px 0 0; }
-.all-frozen :is(#screen-incubation, #screen-feeding, #screen-battle) :is(*, *::before, *::after) { animation-play-state: paused !important; }
+.all-frozen :is(#screen-incubation, #screen-feeding, #screen-battle, #screen-world, #screen-wild) :is(*, *::before, *::after) { animation-play-state: paused !important; }
 .battle-buttons { flex: none; display: flex; flex-direction: column; gap: 10px; }
 
 /* ───────── Boss battle ───────── */
@@ -1646,6 +1646,132 @@ button.btn.success   { background: var(--color-success); }
 @keyframes dino-hop { 0%, 100% { transform: none; } 45% { transform: translateY(-46px); } }
 @keyframes guard-pop { 0% { transform: scale(0.4); opacity: 0; } 25% { transform: scale(1.08); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
 @keyframes battle-banner { 0% { transform: scale(0.5); opacity: 0; } 18% { transform: scale(1.12); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
+
+/* ───────── The world: 1em is one tile ───────── */
+#screen-world { padding: 0; }
+.world-view { position: relative; width: 100%; height: 100%; overflow: hidden; background: #2a5f3c; cursor: pointer; touch-action: none; }
+.world { position: absolute; left: 0; top: 0; width: 76em; height: 58em; transform-origin: 0 0; will-change: transform; isolation: isolate; }
+.world > canvas { position: absolute; z-index: 0; }
+.w-thing { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
+.w-thing.tall { transform-origin: 50% 100%; animation: grass-sway 2.6s ease-in-out infinite; }
+.s-berries, .s-chest.shiny { animation: w-invite 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.w-thing.shake { animation: w-shake 0.3s linear; }
+.s-glint { animation: w-glint 4s ease-in-out infinite; }
+.s-spring::after { content: ""; position: absolute; left: 30%; bottom: 60%; width: 40%; height: 60%; background: radial-gradient(closest-side, rgba(255,255,255,0.6), transparent); animation: w-steam 3s ease-out infinite; }
+.w-me, .w-npc, .w-dino { width: 0; height: 0; }
+.w-face { position: absolute; bottom: -0.04em; }
+.w-me .w-face, .w-npc .w-face { width: 0.98em; left: -0.49em; }
+.w-face.flip, .flip > .w-face { transform: scaleX(-1); }
+.w-face svg { display: block; width: 100%; overflow: visible; }
+.w-me::before, .w-npc::before, .w-dino::before { content: ""; position: absolute; left: -0.36em; top: -0.13em; width: 0.72em; height: 0.26em; border-radius: 50%; background: rgba(20,30,10,0.32); }
+.w-dino::before { left: calc(var(--size) * -0.36em); width: calc(var(--size) * 0.72em); }
+.person .leg-a, .person .leg-b, .person .arm-a, .person .arm-b, .person .head { transform-box: fill-box; transform-origin: 50% 0; }
+.walking .leg-a, .walking .arm-b { animation: w-leg 0.37s linear infinite; }
+.walking .leg-b, .walking .arm-a { animation: w-leg 0.37s linear -0.185s infinite; }
+.walking .head { animation: w-bob 0.185s ease-in-out infinite alternate; }
+.w-npc .person { animation: battle-breathe 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.w-dino .w-face { width: calc(var(--size) * 1em); left: calc(var(--size) * -0.5em); line-height: 1; }
+.w-dino .dino-pic, .w-dino .w-face > .pic { display: block; font-size: calc(var(--size) * 1em); }
+.w-dino .dino-pic .pic, .w-dino .w-face > .pic { width: 1em; height: 1em; display: block; }
+.w-dino .w-face > * { transform-origin: 50% 100%; animation: battle-breathe 2s ease-in-out infinite; }
+.w-dino.walking .w-face > * { animation: w-hop 0.24s ease-in-out infinite alternate; }
+.noticed::after { content: "!"; position: absolute; left: -0.25em; top: -1.9em; width: 0.5em; height: 0.6em; border-radius: 0.18em; background: #fff; color: var(--color-accent); font: 700 0.5em/0.6em 'Fredoka', cursive; font-size: 0.62em; line-height: 0.95em; width: 0.9em; height: 0.95em; left: -0.45em; text-align: center; box-shadow: 0 0.06em 0 rgba(0,0,0,0.4); animation: levelup-burst 0.3s ease-out; }
+.w-boss { width: 0; height: 0; }
+.w-boss svg { position: absolute; width: 3em; left: -1.5em; bottom: -0.1em; overflow: visible; }
+.w-boss .b-body { animation: battle-breathe 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.w-boss.beaten { opacity: 0.75; filter: saturate(0.5); }
+.w-arrow, .w-prompt, .w-word { position: absolute; z-index: 900; pointer-events: none; }
+.w-arrow { left: 0; top: 0; width: 0; height: 0; }
+.w-arrow svg { position: absolute; left: -0.26em; top: -0.26em; width: 0.52em; animation: w-invite 1s ease-in-out infinite; }
+.w-prompt { transform: translate(-50%, -100%); }
+.w-prompt { font: 700 15px 'Nunito', sans-serif; }
+.w-prompt.w-prompt { left: 0; }
+.w-light { position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: background 1.2s, opacity 1.2s; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(30,20,60,0.3)); }
+[data-area="forest"] .w-light { background: radial-gradient(ellipse at 50% 45%, rgba(10,60,40,0.12) 30%, rgba(4,30,26,0.55)); }
+[data-area="lava"] .w-light { background: radial-gradient(ellipse at 50% 45%, rgba(255,90,20,0.08) 30%, rgba(70,8,10,0.55)); }
+[data-area="shore"] .w-light { background: radial-gradient(ellipse at 50% 45%, rgba(255,240,180,0.1) 40%, rgba(20,70,120,0.25)); }
+.w-hud { position: absolute; z-index: 5; left: 12px; right: 12px; top: 12px; width: auto; margin: 0; cursor: default; }
+.w-panels { display: flex; gap: 10px; margin-left: auto; }
+#screen-book { left: 0; right: auto; } /* the side the other panels are on */
+.w-goal { position: absolute; z-index: 5; left: 50%; top: 78px; transform: translateX(-50%); max-width: 80%; padding: 7px 18px; border-radius: 999px; background: rgba(45,27,16,0.85); border: 2px solid var(--color-xp); font: 600 18px 'Fredoka', cursive; text-align: center; pointer-events: none; }
+.w-minimap { position: absolute; z-index: 5; right: 12px; bottom: 12px; width: 190px; border-radius: 12px; border: 3px solid rgba(45,27,16,0.9); opacity: 0.92; pointer-events: none; }
+.w-talk { position: absolute; z-index: 6; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(760px, calc(100% - 32px)); padding: 20px 26px 16px; background: #fff8e6; color: #2d1b10; border: 5px solid #6b4226; border-radius: 22px; box-shadow: 0 8px 0 rgba(0,0,0,0.35); }
+.w-talk .w-name { position: absolute; left: 22px; top: -21px; padding: 4px 16px; border-radius: 12px; background: #6b4226; color: #ffe9a0; font: 600 19px 'Fredoka', cursive; }
+.w-talk p { font-size: 23px; line-height: 1.35; font-weight: 700; min-height: 2.7em; }
+.w-choices { display: flex; justify-content: flex-end; gap: 12px; }
+.w-choices .btn { font-size: 18px; padding: 8px 20px; }
+.w-next { font-weight: 700; color: #9a6a3a; animation: w-invite 1s ease-in-out infinite; }
+.w-word { width: max-content; transform: translate(-50%, -100%); }
+.w-word .move { font-size: 16px; }
+.w-word .word-bubble { font-size: 36px; }
+.w-wipe { position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0; background: #1a0f08; }
+.w-wipe.on { animation: w-wipe 0.52s ease-in both; }
+.world .float-up { z-index: 950; }
+.pu-hat { display: inline-block; width: 60px; }
+@keyframes grass-sway { 0%, 100% { transform: skewX(-3deg); } 50% { transform: skewX(4deg); } }
+@keyframes w-invite { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes w-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes w-glint { 0%, 100% { opacity: 0; transform: translateX(-20%); } 50% { opacity: 1; transform: translateX(20%); } }
+@keyframes w-steam { from { transform: translateY(20%); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(-60%) scale(1.3); opacity: 0; } }
+@keyframes w-leg { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px) scaleY(0.86); } }
+@keyframes w-bob { to { transform: translateY(2px); } }
+@keyframes w-hop { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-7%) rotate(3deg); } }
+@keyframes w-wipe { 0% { opacity: 0; } 20% { opacity: 0.8; } 35% { opacity: 0.1; } 55% { opacity: 0.85; } 70% { opacity: 0.3; } 100% { opacity: 1; } }
+
+/* ───────── Wild battles ───────── */
+.wild-field { max-width: none; isolation: isolate; border-color: rgba(45,27,16,0.8); }
+.wild-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wild-foe, .wild-mine, .wild-buddy { position: absolute; }
+.wild-foe { right: 14%; bottom: 32%; width: clamp(140px, min(21vw, 28vh), 270px); font-size: clamp(110px, min(18vw, 24vh), 220px); line-height: 1; }
+.wild-foe::before, .wild-mine::before { content: ""; position: absolute; left: -14%; right: -14%; bottom: -9%; height: 30%; border-radius: 50%; background: rgba(30,40,15,0.3); }
+.wild-foe svg, .wild-buddy svg { position: relative; display: block; width: 100%; overflow: visible; }
+.wild-body { position: relative; animation: battle-breathe 2s ease-in-out infinite; transform-origin: 50% 100%; }
+.wild-foe.enter { animation: wild-in 0.6s ease-out; }
+.wild-foe.rearing .wild-body { animation: boss-rear 0.35s ease-in-out infinite alternate; }
+.wild-foe.hurt { animation: boss-hurt 0.45s ease-out; }
+.wild-foe.lunge { animation: wild-lunge 0.6s ease-in-out; }
+.wild-foe.happy .wild-body { animation: dino-hop 0.5s ease-in-out 4; }
+.wild-foe.happy::after { content: "💖"; position: absolute; left: 36%; top: -30%; font-size: 0.3em; animation: w-invite 0.6s ease-in-out infinite; }
+.wild-foe.tired { transform: rotate(-6deg) translateY(6%); transition: transform 0.5s; filter: saturate(0.6); }
+.wild-foe.gone { transform: translateX(160%); transition: transform 0.9s ease-in; }
+.wild-mine { left: 9%; bottom: 7%; }
+.wild-mine .battle-dino { font-size: clamp(120px, min(20vw, 28vh), 270px); }
+.battle-dino.human { width: 0.62em; }
+.wild-person { width: 0.62em; } .battle-dino.human .face, .battle-dino.human svg { display: block; width: 0.62em; overflow: visible; }
+.wild-buddy { z-index: 1; left: 3%; bottom: 3%; width: clamp(80px, min(12vw, 19vh), 150px); transform: scaleX(-1); }
+.wild-buddy.hop svg { animation: dino-hop 0.4s; }
+.wild-card { position: absolute; flex: none; width: clamp(210px, 26vw, 340px); z-index: 4; }
+.wild-card.foe { left: 34%; top: 14px; }
+.wild-card.me { left: 38%; bottom: 14px; }
+.wild-card .who { align-items: baseline; font-size: 23px; }
+.wild-card small { font-size: 14px; font-family: 'Nunito', sans-serif; color: var(--color-text-dim); font-weight: 700; }
+.wild-card .hp-text { display: block; text-align: right; }
+.wild-card .bar.thin { height: 8px; margin-top: 5px; }
+.wild-buttons { position: absolute; right: 18px; bottom: 14px; display: flex; gap: 10px; z-index: 4; }
+.wild-buttons .btn { font-size: 16px; padding: 8px 14px; }
+.wild-box { width: 100%; background: rgba(45,27,16,0.92); border: 3px solid #6b4226; border-radius: 18px; padding: 10px 18px 12px; margin-bottom: 8px; min-height: 158px; }
+.wild-box p { font: 600 20px 'Fredoka', cursive; text-align: center; margin-bottom: 8px; }
+.wild-moves { display: flex; justify-content: center; gap: 18px; min-height: 92px; }
+@keyframes wild-in { from { transform: translateX(70%); opacity: 0; } }
+@keyframes wild-lunge { 0%, 100% { transform: none; } 25% { transform: translateX(8%) scale(1.03); } 50% { transform: translate(-75%, 45%) scale(1.15); } }
+
+/* ───────── Dino Book ───────── */
+.book-count { font: 600 19px 'Fredoka', cursive; color: var(--color-xp); margin-bottom: 10px; }
+#book-body h3 { font-size: 24px; margin: 18px 0 8px; }
+.book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.book-card, .hat-card { padding: 12px; border: 3px solid transparent; border-radius: 16px; background: rgba(0,0,0,0.3); color: var(--color-text); font: inherit; text-align: center; cursor: pointer; }
+.book-card svg { width: 78%; overflow: visible; }
+.book-card b { display: block; font: 600 21px 'Fredoka', cursive; }
+.book-card small, .hat-card small { display: block; font-size: 14px; color: var(--color-text-dim); }
+.book-card p { font-size: 15px; margin: 6px 0; }
+.book-card .tag { font-size: 14px; font-weight: 700; color: var(--color-xp); }
+.book-card.on, .hat-card.on { border-color: var(--color-xp); }
+.book-card.unknown, .hat-card.unknown { cursor: default; }
+.unknown svg { filter: brightness(0) opacity(0.55); }
+.hat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.hat-card { padding: 14px 6px 8px; }
+.hat-card svg { width: 62%; overflow: visible; }
+@media (max-width: 720px) { .w-minimap { width: 120px; } .w-goal { font-size: 15px; max-width: 94%; width: max-content; } .wild-card.foe { left: 12px; } .wild-card.me { left: auto; right: 12px; bottom: 64px; } .wild-foe { right: 6%; bottom: 42%; } .wild-moves { flex-wrap: wrap; } }
 
 /* ───────── Evolution Choice screen ───────── */
 #screen-evolve-choice {
@@ -1994,7 +2120,7 @@ button.btn.success   { background: var(--color-success); }
   </div>
   <div id="hatch-message"></div>
   <div id="hatch-stats"></div>
-  <button class="btn success" id="hatch-continue">Let's Find Food! 🍃</button>
+  <button class="btn success" id="hatch-continue">Let's Explore! 🌍</button>
 </div>
 
 <!-- ─────────── Screen: Feeding ─────────── -->
@@ -2101,6 +2227,62 @@ button.btn.success   { background: var(--color-success); }
   <div id="roadmap-body"></div>
 </div>
 
+<!-- ─────────── Screen: The World ─────────── -->
+<div id="screen-world" class="screen">
+  <div class="world-view" id="world-view">
+    <div class="world" id="world">
+      <div id="world-things"></div>
+      <div class="w-arrow hidden" id="w-arrow"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8L34 20L6 32L13 20Z" fill="#FFD700" stroke="#22150d" stroke-width="4" stroke-linejoin="round"/></svg></div>
+      <div class="w-prompt hidden" id="w-prompt">Space</div>
+      <div class="w-word hidden" id="w-word"></div>
+    </div>
+    <div class="w-light" aria-hidden="true"></div>
+    <div class="hud w-hud" id="hud-world">
+      <div class="hud-block title"><span id="wld-pic"></span> <span id="wld-name">Rex</span> <span id="wld-level">Lv 1</span></div>
+      <div class="hud-block">⭐ <div class="bar xp"><div class="fill" id="wld-xp-fill"></div></div> <span class="boost hidden" title="You type fast, so you level up faster"></span></div>
+      <div class="hud-block">❤️ <div class="bar hp"><div class="fill" id="wld-hp-fill"></div></div> <span id="wld-hp-text">100</span></div>
+      <div class="w-panels">
+        <button class="icon-btn" id="wld-btn-map" title="Map">🗺️</button>
+        <button class="icon-btn" id="wld-btn-equip" title="Gear" disabled>🗡️</button>
+        <button class="icon-btn" id="wld-btn-stats" title="Stats">📊</button>
+        <button class="icon-btn" id="wld-btn-book" title="Dino Book">📖</button>
+      </div>
+      <button class="icon-btn" data-music title="Music on or off">🎵</button>
+      <button class="icon-btn" data-pause title="Pause (Esc)">⏸️</button>
+      <button class="icon-btn" id="wld-btn-title" title="My home page">🏠</button>
+    </div>
+    <div class="w-goal" id="w-goal"></div>
+    <canvas class="w-minimap" id="w-minimap" aria-hidden="true"></canvas>
+    <div class="w-talk hidden" id="w-talk" role="dialog" aria-live="polite"></div>
+    <div class="w-wipe" id="w-wipe" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- ─────────── Screen: Wild Battle ─────────── -->
+<div id="screen-wild" class="screen">
+  <div class="play-field wild-field">
+    <div id="wild-scene"></div>
+    <div class="wild-foe" id="wild-foe"></div>
+    <div class="wild-buddy" id="wild-buddy"></div>
+    <div class="wild-mine"><div class="battle-dino" id="wild-me"></div></div>
+    <div class="battle-side wild-card foe"><div class="who"><span id="wild-foe-name"></span><small id="wild-foe-kind"></small></div><div class="bar hp"><div class="fill" id="wild-foe-fill"></div></div><small class="hp-text" id="wild-foe-hp"></small></div>
+    <div class="battle-side wild-card me"><div class="who"><span id="wild-me-name"></span><small id="wild-me-level"></small></div><div class="bar hp"><div class="fill" id="wild-me-fill"></div></div><div class="bar xp thin"><div class="fill" id="wild-me-xp"></div></div><small class="hp-text" id="wild-me-hp"></small></div>
+    <div class="wild-buttons">
+      <button class="btn secondary" data-pause title="Pause (Esc)">⏸️</button>
+      <button class="btn secondary" id="wild-leave">🏃 Run away</button>
+    </div>
+  </div>
+  <div class="wild-box"><p id="wild-say" role="status"></p><div class="wild-moves" id="wild-moves"></div></div>
+  <div class="keyboard" id="kb-wild"></div>
+</div>
+
+<!-- ─────────── Panel: Dino Book ─────────── -->
+<div id="screen-book">
+  <div class="panel-switch"></div>
+  <div class="panel-header"><h2>📖 Dino Book</h2><button class="close-btn" id="book-close">✕</button></div>
+  <div id="book-body"></div>
+</div>
+
 <!-- ─────────── Screen: Boss Battle ─────────── -->
 <div id="screen-battle" class="screen">
   <div class="battle-bars">
@@ -2147,6 +2329,7 @@ button.btn.success   { background: var(--color-success); }
     <h1>⏸️ Paused</h1>
     <p>✅ Saved as <b class="saved-name" id="pause-name"></b> <button class="link-btn" id="pause-rename" title="Change the name">✏️</button><br>It's safe to stop here.</p>
     <div class="play-settings" id="pause-settings"></div>
+    <button class="btn secondary" data-music="label">🎵 Music on</button>
     <button class="btn success" id="pause-resume">Keep Playing</button>
     <button class="btn secondary" id="pause-quit">Save and Quit</button>
     <p class="hint">Esc also pauses and unpauses</p>
@@ -2523,7 +2706,8 @@ function createInitialState() {
       hatched: false
     },
     evolutionPath: { juvenile: null, apex: null },
-    conqueredRegions: []
+    conqueredRegions: [],
+    world: null           // where the player stands, friends, chests and hats, see worldSave()
   };
 }
 
@@ -2703,6 +2887,7 @@ function showScreen(id) {
   const el = document.getElementById(id);
   if (el) el.classList.add("active");
   activeScreen = id;
+  music.update();
   document.querySelectorAll(".float-up").forEach(f => f.remove());
   setPaused(false); // also unfreezes after a panel that was open
 }
@@ -2716,7 +2901,7 @@ let activeScreen = "screen-title";
 let paused = false;
 let frozenAt = 0; // when everything stopped, or 0 while the game is running
 
-const PANELS = ["screen-stats", "screen-equipment", "screen-roadmap"];
+const PANELS = ["screen-stats", "screen-equipment", "screen-roadmap", "screen-book"];
 function panelOpen() {
   return PANELS.some(id => document.getElementById(id).classList.contains("active"));
 }
@@ -2732,7 +2917,7 @@ function closedPanel(id) {
   document.activeElement.blur(); // or the space bar would press the button again
   return true;
 }
-const canPause = () => typing.active && ["screen-incubation", "screen-feeding", "screen-battle", "screen-milestone"].includes(activeScreen);
+const canPause = () => activeScreen === "screen-world" || (typing.active && ["screen-incubation", "screen-feeding", "screen-battle", "screen-wild", "screen-milestone"].includes(activeScreen));
 
 function setPaused(on) {
   paused = on;
@@ -2767,6 +2952,7 @@ function syncFreeze() {
   }
   feedRound.nextEnemyAt += gap;
   if (battle) battle.last = now;
+  if (world && world.changed) startWorld(); // another friend or hat was picked in the book
   incRound.predators.forEach(p => walkPredator(p, p.msLeft));
   if (incRound.spawnTimer && !incRound.predators.length) nextPredatorSoon();
 }
@@ -3475,7 +3661,7 @@ function awardXP(amount, anchorEl) {
     onLevelUp();
   }
   if (atFinish()) gameState.xp = Math.min(gameState.xp, GAME_DATA.xpToLevel(gameState.level));
-  const mine = { "screen-incubation": "inc-egg", "screen-feeding": "feed-dino" }[activeScreen];
+  const mine = { "screen-incubation": "inc-egg", "screen-feeding": "feed-dino", "screen-wild": "wild-me", "screen-world": "wld-level" }[activeScreen];
   if (gameState.level > before && mine) showFloatUp("⭐ LEVEL " + gameState.level + "!", document.getElementById(mine), true);
   updateHud();
   saveGame();
@@ -3546,6 +3732,7 @@ function storyMoment() {
   if (!start) return false;
   cleanupIncubation();
   cleanupFeed();
+  stopWorld();
   typing.stop();
   start();
   return true;
@@ -3554,10 +3741,7 @@ function continueAfterRound() {
   if (!storyMoment()) resumeGameplay();
 }
 
-function resumeGameplay() {
-  if (gameState.milestones.hatched) startFeeding();
-  else startIncubation();
-}
+const resumeGameplay = () => startWorld();
 
 function showRoundSummary() {
   typing.stop();
@@ -3609,7 +3793,8 @@ function updateHud() {
   const xpNeed = GAME_DATA.xpToLevel(gameState.level);
   const xpPct = clamp((gameState.xp / xpNeed) * 100, 0, 100);
   const hpPct = clamp((gameState.hp / gameState.maxHp) * 100, 0, 100);
-  document.getElementById("feed-btn-map").classList.toggle("has-battle", GAME_DATA.conquests.some(c => canBattle(c) && !gameState.conqueredRegions.includes(c.id)));
+  const ready = GAME_DATA.conquests.some(c => canBattle(c) && !gameState.conqueredRegions.includes(c.id));
+  for (const id of ["feed-btn-map", "wld-btn-map"]) document.getElementById(id).classList.toggle("has-battle", ready);
   const boost = speedBoost();
   document.querySelectorAll(".hud .boost").forEach(el => {
     el.classList.toggle("hidden", boost < 1.25);
@@ -3624,6 +3809,11 @@ function updateHud() {
   const hatching = Math.min(100, Math.floor((gameState.level - 1 + gameState.xp / xpNeed) / (HATCH_LEVEL - 1) * 100));
   document.getElementById("inc-warmth-fill").style.width = hatching + "%";
   document.getElementById("inc-warmth-text").textContent = hatching + "%";
+  // the world
+  document.getElementById("wld-level").textContent = "Lv " + gameState.level;
+  document.getElementById("wld-xp-fill").style.width = xpPct + "%";
+  document.getElementById("wld-hp-fill").style.width = hpPct + "%";
+  document.getElementById("wld-hp-text").textContent = Math.floor(gameState.hp);
   // feeding
   document.getElementById("feed-level").textContent = "Lv " + gameState.level;
   document.getElementById("feed-xp-fill").style.width = xpPct + "%";
@@ -3636,14 +3826,15 @@ function updateHud() {
     const dino = getDino();
     const evo = getCurrentEvolution(dino);
     document.getElementById("feed-dino-name").textContent = gameState.milestones.hatched ? dino.name : "???";
+    document.getElementById("wld-name").textContent = gameState.milestones.hatched ? dino.name : "Egg";
     const look = [dino.id, evo.level, evo.emoji, JSON.stringify(gameState.equipment)].join(), box = document.getElementById("feed-dino");
     if (box.dataset.look !== look) { // drawing it again on every keystroke would be slow
       box.dataset.look = look;
       box.innerHTML = dinoPic(dino, evo.level, evo.emoji, gameState.equipment);
-      document.getElementById("feed-dino-emoji").innerHTML = dinoPic(dino, evo.level, "", gameState.equipment);
+      for (const id of ["feed-dino-emoji", "wld-pic"]) document.getElementById(id).innerHTML = dinoPic(dino, evo.level, "", gameState.equipment);
     }
   }
-  for (const id of ["inc-btn-equip", "feed-btn-equip"]) document.getElementById(id).disabled = !gameState.unlockedEquipment.length;
+  for (const id of ["inc-btn-equip", "feed-btn-equip", "wld-btn-equip"]) document.getElementById(id).disabled = !gameState.unlockedEquipment.length;
   // the nest holds the egg and the baby; a grown dino has outgrown it
   const nest = gameState.decorations.includes("Cozy Nest") && gameState.level < GROW_LEVEL;
   document.querySelectorAll(".nest").forEach(n => n.classList.toggle("hidden", !nest));
@@ -4048,7 +4239,7 @@ function selectEgg(id) {
   gameState.maxHp = 80 + dino.stats.hp * 10;
   gameState.hp = gameState.maxHp;
   saveGame();
-  startIncubation();
+  startWorld();
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -4062,6 +4253,7 @@ let incRound = {
 };
 
 function startIncubation() {
+  stopWorld();
   showScreen("screen-incubation");
   buildKeyboard("kb-incubation");
   resetRound();
@@ -4318,7 +4510,7 @@ function triggerHatch() {
   cont.onclick = () => {
     eggEl.style.opacity = "1";
     eggEl.classList.remove("shaking");
-    startFeeding();
+    startWorld();
   };
 }
 
@@ -4336,6 +4528,7 @@ let feedRound = {
 };
 
 function startFeeding() {
+  stopWorld();
   showScreen("screen-feeding");
   buildKeyboard("kb-feeding");
   resetRound();
@@ -4837,6 +5030,7 @@ function renderEquipPanel() {
 }
 // Show a change of gear on the screen behind the panel too
 function refreshLook() {
+  if (world) world.changed = true;
   if (activeScreen === "screen-my-home") {
     const dino = getDino();
     document.getElementById("mh-art").innerHTML = dinoPic(dino, gameState.level, getCurrentEvolution(dino).emoji, gameState.equipment);
@@ -5253,6 +5447,7 @@ function startBattle(placeId) {
   const boss = place.boss, dino = getDino();
   cleanupBattle();
   cleanupFeed();
+  stopWorld();
   resetRound();
   const bossMax = Math.round(Math.min(boss.hp * 2, boss.hp + (gameState.level - place.unlockLevel) * 4) * (isAdvanced() ? 1.5 : 1)); // keeps up with your level
   battle = {
@@ -5712,6 +5907,1236 @@ function leaveBattle() {
 document.getElementById("battle-leave").addEventListener("click", leaveBattle);
 
 /* ────────────────────────────────────────────────────────────────────────────
+   WORLD ART
+   All drawn for this game. Scenery is turned into background images, sized in tiles (em);
+   people and wild dinos stay as drawings so their parts can move. Everything looks left.
+   ────────────────────────────────────────────────────────────────────────── */
+// Shapes with one dark outline around all of them together
+const inked = (shapes, line, w = 7) => `<g stroke="${line}" stroke-width="${w}" stroke-linejoin="round" fill="${line}">${shapes}</g>${shapes}`;
+const shade = (id, a, b, x2 = 0.3) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const ball = (id, a, b) => `<radialGradient id="${id}" cx=".38" cy=".3" r=".8"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+const eye = (x, y, r, iris = "#2b1a10") => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#22150d" stroke-width="2.5"/><circle cx="${x - r * 0.25}" cy="${y + r * 0.05}" r="${r * 0.62}" fill="${iris}"/><circle cx="${x - r * 0.5}" cy="${y - r * 0.35}" r="${r * 0.25}" fill="#fff"/>`;
+
+/* Wild dinos. Win a few hits, then type the name to make friends */
+const WILD = {
+  pip: { name: "Pip", kind: "Compsognathus", biome: "meadow", fact: "Compsognathus was only about as big as a chicken.",
+    art: () => { const g = `<defs>${shade("w-pip", "#b6e86a", "#4d9a3a")}</defs>`, f = 'fill="url(#w-pip)"';
+      return g + `<g class="tail">${inked(`<path ${f} d="M118 118C150 118 178 98 194 62C196 108 168 150 122 152Z"/>`, "#234a1c")}</g>
+        ${inked(`<path fill="#3f8431" d="M118 146L128 166L116 184H102L112 166L100 150Z"/><path ${f} d="M96 146L104 168L90 186H72L88 168L78 146Z"/>
+        <path ${f} d="M66 128C58 104 56 90 60 74L100 70C102 92 110 98 126 108C146 122 142 156 108 160C84 162 70 150 66 128Z"/>
+        <path ${f} d="M12 62C12 40 40 24 70 26C96 28 110 44 108 64C106 82 88 90 66 88C40 88 12 84 12 62Z"/>`, "#234a1c")}
+        <path fill="#eef8bf" d="M72 128C70 146 82 156 102 156C86 146 80 134 82 116Z"/><path d="M96 34L112 26L106 42L122 40L108 54" fill="#ffb347" stroke="#234a1c" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M16 70C34 78 48 78 62 72" fill="none" stroke="#234a1c" stroke-width="4" stroke-linecap="round"/><path d="M132 112L128 128M146 106L144 124M160 96L160 114" stroke="#357a2b" stroke-width="6" stroke-linecap="round"/>
+        <path d="M74 124L58 132L66 138" fill="none" stroke="#234a1c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>${eye(66, 50, 13)}`; } },
+  dot: { name: "Dot", kind: "Diplodocus", biome: "meadow", fact: "The tail of a Diplodocus was longer than a school bus.",
+    art: () => { const f = 'fill="url(#w-dot)"';
+      return `<defs>${shade("w-dot", "#9fd3ff", "#4a7fd0")}</defs><g class="tail">${inked(`<path ${f} d="M150 118C172 124 186 142 197 170C176 160 160 154 142 150Z"/>`, "#1e3566")}</g>
+        ${inked(`<path fill="#3f6cb8" d="M92 150H112V184H92ZM146 146H166V182H146Z"/><path ${f} d="M70 146H92V188H70ZM126 148H148V188H126Z"/>
+        <path ${f} d="M62 136C54 104 52 76 48 52L78 44C82 74 88 92 104 98C140 90 172 104 172 132C172 160 146 168 112 166C84 166 68 158 62 136Z"/>
+        <path ${f} d="M10 46C10 28 30 16 54 18C76 20 86 32 84 46C82 62 66 66 48 64C28 64 10 60 10 46Z"/>`, "#1e3566")}
+        <path fill="#e6f4ff" d="M66 134C72 156 88 164 114 163C150 162 164 154 170 138C146 152 92 152 66 134Z"/>
+        <g fill="#ffe27a" opacity=".9"><circle cx="112" cy="112" r="8"/><circle cx="136" cy="110" r="6"/><circle cx="152" cy="122" r="7"/><circle cx="92" cy="118" r="5"/><circle cx="70" cy="84" r="4.5"/></g>
+        <path d="M14 52C26 58 38 58 48 54" fill="none" stroke="#1e3566" stroke-width="4" stroke-linecap="round"/>${eye(52, 36, 10)}`; } },
+  spike: { name: "Spike", kind: "Stegosaurus", biome: "forest", fact: "A Stegosaurus had a brain about as big as a dog's.",
+    art: () => { const f = 'fill="url(#w-spk)"', plate = (x, y, a, k) => `<path transform="translate(${x} ${y}) rotate(${a}) scale(${k})" fill="url(#w-spp)" d="M-15 4C-20 -16 -8 -32 0 -46C8 -32 20 -16 15 4Z"/>`;
+      return `<defs>${shade("w-spk", "#f2c14e", "#c0752a")}${shade("w-spp", "#ff8a5c", "#c23b3b")}</defs>
+        ${inked(plate(64, 92, -24, 0.7) + plate(88, 76, -10, 0.95) + plate(118, 74, 6, 1) + plate(146, 88, 22, 0.8) + plate(166, 108, 38, 0.55), "#5a1f1a", 6)}
+        <g class="tail">${inked(`<path fill="#fff2cf" d="M184 126L198 98L192 134ZM176 118L182 90L186 126Z"/><path ${f} d="M148 116C170 112 184 118 197 132C184 144 164 152 144 150Z"/>`, "#5a3212")}</g>
+        ${inked(`<path fill="#a86024" d="M88 150H108V182H88ZM138 148H156V180H138Z"/><path ${f} d="M66 150H88V188H66ZM118 150H140V188H118Z"/>
+        <path ${f} d="M52 132C56 96 84 78 112 80C146 82 168 104 166 134C164 158 140 164 110 164C78 164 54 158 52 132Z"/>
+        <path ${f} d="M6 134C8 116 28 106 48 108C70 110 80 124 76 138C72 152 54 156 38 154C20 154 6 148 6 134Z"/>`, "#5a3212")}
+        <path fill="#fff0c4" d="M60 142C72 160 100 162 124 162C146 162 158 154 163 144C136 154 92 156 60 142Z"/><path d="M10 142C22 148 34 148 44 144" fill="none" stroke="#5a3212" stroke-width="4" stroke-linecap="round"/>${eye(46, 126, 9)}`; } },
+  zip: { name: "Zip", kind: "Velociraptor", biome: "forest", fact: "A Velociraptor was about as big as a turkey, and it had feathers.",
+    art: () => { const f = 'fill="url(#w-zip)"', feather = (x, y, a, c, k = 1) => `<path transform="translate(${x} ${y}) rotate(${a}) scale(${k})" fill="${c}" d="M0 0C-10 -14 -8 -34 0 -46C8 -34 10 -14 0 0Z"/>`;
+      return `<defs>${shade("w-zip", "#ff9d6b", "#b43a5a")}</defs><g class="tail">${inked(feather(190, 74, 62, "#4bd0c0", 0.7) + feather(186, 84, 88, "#ffd24d", 0.7) + feather(190, 66, 36, "#ffd24d", 0.7) + `<path ${f} d="M118 110C146 104 170 92 192 66C190 102 160 138 122 144Z"/>`, "#4a1430")}</g>
+        ${inked(`<path fill="#8c2c4a" d="M116 138L134 158L120 184H104L116 160L98 146Z"/><path ${f} d="M92 138L108 162L92 186H70L90 162L76 144Z"/>
+        <path ${f} d="M64 120C60 98 66 84 74 72L108 76C108 92 116 98 130 106C142 126 134 148 106 152C80 154 68 142 64 120Z"/>
+        <path ${f} d="M4 66C10 48 40 34 70 34C98 34 112 48 110 64C108 82 90 88 66 86C44 90 14 88 4 66Z"/>`, "#4a1430")}
+        ${inked(feather(96, 42, 40, "#4bd0c0", 0.8) + feather(104, 52, 64, "#ffd24d", 0.75) + feather(88, 36, 16, "#ffd24d", 0.75), "#4a1430", 5)}
+        ${inked(feather(84, 122, 200, "#4bd0c0", 0.7) + feather(92, 122, 178, "#ffd24d", 0.7), "#4a1430", 5)}
+        <path d="M10 72C30 80 50 80 68 74" fill="none" stroke="#4a1430" stroke-width="4" stroke-linecap="round"/><path fill="#fff" d="M22 75L28 86L33 77ZM42 78L48 88L53 77Z"/>${eye(68, 56, 11, "#8a5a00")}<path d="M54 42L80 46" stroke="#4a1430" stroke-width="5" stroke-linecap="round"/>
+        <path fill="#fff3d8" d="M70 176L60 186H72ZM84 182L78 190H92Z"/>`; } },
+  fin: { name: "Fin", kind: "Plesiosaur", biome: "shore", fact: "A Plesiosaur was not a dinosaur. It swam with four big flippers.",
+    art: () => { const f = 'fill="url(#w-fin)"';
+      return `<defs>${shade("w-fin", "#7df0dc", "#1f8fa8")}</defs><g class="tail">${inked(`<path ${f} d="M150 138C170 138 184 128 196 112C196 142 178 164 146 162Z"/>`, "#0f4458")}</g>
+        ${inked(`<path fill="#187a92" d="M120 152C140 160 152 174 154 188C134 188 116 178 106 162Z"/>
+        <path ${f} d="M54 144C44 108 44 78 40 56L70 48C74 78 82 102 100 112C136 108 162 122 160 146C156 168 126 172 100 170C74 170 58 162 54 144Z"/>
+        <path ${f} d="M84 150C70 162 48 178 26 180C30 160 48 146 68 140Z"/>
+        <path ${f} d="M6 50C6 32 24 20 46 22C68 24 78 36 76 50C74 66 58 70 40 68C22 68 6 64 6 50Z"/>`, "#0f4458")}
+        <path fill="#eafff8" d="M58 146C66 164 84 168 104 168C134 168 152 160 157 148C132 158 86 160 58 146Z"/>
+        <path d="M108 118C104 124 104 130 108 136M124 118C120 124 120 130 124 136M140 122C136 128 136 132 140 138" stroke="#0f6a80" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M56 24C62 8 76 6 84 12C78 16 74 24 72 32" fill="#ff8fb0" stroke="#0f4458" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M10 56C22 62 32 62 42 58" fill="none" stroke="#0f4458" stroke-width="4" stroke-linecap="round"/>${eye(44, 40, 10)}`; } },
+  shelly: { name: "Shelly", kind: "Ankylosaurus", biome: "shore", fact: "An Ankylosaurus could break bones with the club on its tail.",
+    art: () => { const f = 'fill="url(#w-she)"', bump = (x, y, r) => `<path fill="url(#w-shs)" d="M${x - r} ${y}L${x} ${y - r * 1.7}L${x + r} ${y}Z"/>`;
+      return `<defs>${shade("w-she", "#e8b7e8", "#9a5fae")}${shade("w-shs", "#fff4d0", "#e0a85a")}${shade("w-shl", "#b77fd0", "#5f3a86")}</defs>
+        <g class="tail">${inked(`<path ${f} d="M150 132C166 130 176 126 184 118L192 130C182 146 166 154 146 154Z"/><circle fill="url(#w-shs)" cx="186" cy="116" r="13"/>`, "#3c1f52")}</g>
+        ${inked(`<path fill="#7e4a94" d="M88 154H108V182H88ZM138 152H156V180H138Z"/><path ${f} d="M64 154H88V188H64ZM116 156H140V188H116Z"/>
+        <path ${f} d="M50 144C52 118 80 106 112 106C146 106 168 120 166 144C162 164 138 168 108 168C76 168 52 162 50 144Z"/>
+        <path fill="url(#w-shl)" d="M46 140C48 100 80 78 114 78C150 80 172 106 170 138C140 150 80 152 46 140Z"/>
+        <path ${f} d="M4 146C6 126 26 116 48 118C68 120 76 132 74 146C70 160 54 164 36 162C18 162 4 158 4 146Z"/>`, "#3c1f52")}
+        ${inked(bump(74, 104, 9) + bump(98, 88, 11) + bump(126, 86, 11) + bump(150, 102, 9) + bump(84, 126, 8) + bump(112, 118, 9) + bump(140, 124, 8) + `<path fill="url(#w-shs)" d="M54 118L66 102L70 124Z"/>`, "#3c1f52", 4)}
+        <path d="M8 152C20 158 32 158 42 154" fill="none" stroke="#3c1f52" stroke-width="4" stroke-linecap="round"/><circle cx="58" cy="148" r="6" fill="#ff8fb0" opacity=".7"/>${eye(42, 136, 9)}`; } },
+  ember: { name: "Ember", kind: "Dimetrodon", biome: "lava", fact: "Dimetrodon lived long before the first dinosaurs.",
+    art: () => { const f = 'fill="url(#w-emb)"';
+      return `<defs>${shade("w-emb", "#8d5a6b", "#3d2238")}<linearGradient id="w-ems" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe45c"/><stop offset=".5" stop-color="#ff8a2a"/><stop offset="1" stop-color="#d8330f"/></linearGradient></defs>
+        ${inked(`<path fill="url(#w-ems)" d="M60 124C56 84 70 60 80 44L88 58L98 28L108 48L120 24L128 50L142 38L146 64C158 82 162 104 160 126Z"/>`, "#4a120a", 6)}
+        <path d="M78 60L82 122M98 44L100 120M120 42L118 120M140 56L136 120" stroke="#7a1a0c" stroke-width="5" opacity=".6" stroke-linecap="round"/>
+        <g class="tail">${inked(`<path ${f} d="M146 124C170 126 186 140 198 164C176 162 160 160 140 154Z"/>`, "#1d0c18")}</g>
+        ${inked(`<path fill="#331b2e" d="M94 152L108 164L104 184H86ZM146 150L160 162L156 182H138Z"/><path ${f} d="M64 150L82 160L78 188H56L62 168ZM116 152L136 162L132 188H112Z"/>
+        <path ${f} d="M48 142C50 118 80 110 110 110C146 110 164 124 162 142C158 160 136 166 106 166C76 166 50 162 48 142Z"/>
+        <path ${f} d="M2 138C6 116 28 106 50 108C74 110 82 124 78 140C74 156 56 160 36 158C16 158 2 154 2 138Z"/>`, "#1d0c18")}
+        <path fill="#ffd9a0" d="M54 150C74 164 132 166 158 150C130 158 82 158 54 150Z"/><path d="M6 144C24 152 40 152 56 146" fill="none" stroke="#1d0c18" stroke-width="4" stroke-linecap="round"/><path fill="#fff" d="M16 148L21 159L26 150ZM36 150L41 160L46 149Z"/>${eye(46, 126, 10, "#d8330f")}`; } },
+  bonk: { name: "Bonk", kind: "Pachycephalosaurus", biome: "lava", fact: "The bone on top of its head was up to nine inches thick.",
+    art: () => { const f = 'fill="url(#w-bon)"';
+      return `<defs>${shade("w-bon", "#c7cbd8", "#6c6f8c")}${ball("w-bod", "#ffd08a", "#d8662a")}</defs><g class="tail">${inked(`<path ${f} d="M118 120C150 122 174 128 194 116C188 146 156 162 120 156Z"/>`, "#2a2a40")}</g>
+        ${inked(`<path fill="#575a78" d="M116 144L130 164L120 186H102L112 164L98 150Z"/><path ${f} d="M92 146L106 166L94 188H72L88 166L74 148Z"/>
+        <path ${f} d="M62 128C56 106 58 92 64 80L106 78C106 96 114 102 128 112C142 130 134 156 106 160C80 162 66 150 62 128Z"/>
+        <path ${f} d="M10 80C10 60 34 48 66 48C98 48 114 60 112 78C110 96 92 102 66 100C38 102 10 98 10 80Z"/><path fill="url(#w-bod)" d="M34 56C32 26 54 10 76 12C102 14 114 34 106 60C84 50 56 48 34 56Z"/>`, "#2a2a40")}
+        <g fill="#fff0cf" stroke="#2a2a40" stroke-width="3"><circle cx="108" cy="66" r="6"/><circle cx="114" cy="78" r="5"/><circle cx="30" cy="62" r="5"/></g><path fill="#f2f3fa" d="M68 130C68 150 82 158 102 157C86 146 80 134 80 116Z"/>
+        <path d="M14 86C30 94 46 94 60 90" fill="none" stroke="#2a2a40" stroke-width="4" stroke-linecap="round"/><path d="M70 126L52 132L62 140" fill="none" stroke="#2a2a40" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>${eye(64, 74, 11)}`; } }
+};
+// Colors are looked up by id, and a hidden drawing with the same ids would take them away. So every drawing gets its own
+let drawings = 0;
+const ownIds = (svg) => { const n = ++drawings; return svg.replace(/id="([\w-]+)"/g, `id="$1_${n}"`).replace(/url\(#([\w-]+)\)/g, `url(#$1_${n})`); };
+const wildPic = (id) => ownIds(`<svg class="wild-pic" viewBox="0 0 200 200" aria-hidden="true">${WILD[id].art()}</svg>`);
+
+/* People: one drawing, with other colors and hats. Looking down, up or left */
+const HATS = {
+  cap:      { name: "Red Cap" },
+  leaf:     { name: "Leaf Hat" },
+  explorer: { name: "Explorer Hat" },
+  hood:     { name: "Dino Hood" },
+  knight:   { name: "Knight Helm" },
+  wizard:   { name: "Wizard Hat" },
+  crown:    { name: "Golden Crown" }
+};
+function hatArt(hat, dir) {
+  const side = dir === "left", up = dir === "up";
+  return { cap: `<path fill="#e84855" d="M12 26C12 10 22 4 32 4S52 10 52 26Z"/>` + (up ? "" : `<path fill="#b92f3c" d="${side ? "M4 27C8 21 20 21 34 24V28H6Z" : "M14 27C20 20 44 20 50 27C40 32 24 32 14 27Z"}"/>`) + `<circle cx="32" cy="5" r="3" fill="#fff"/>`,
+    leaf: `<path fill="#5cb04e" d="M8 26C10 12 22 8 32 8S54 12 56 26C44 20 20 20 8 26Z"/><path fill="#8fdc5e" d="M32 10C30 0 40 -6 50 -4C48 6 42 10 32 10Z"/><path d="M20 22C24 16 28 13 32 12M44 22C40 16 36 13 32 12" stroke="#2f7a34" stroke-width="2" fill="none"/>`,
+    explorer: `<ellipse cx="32" cy="25" rx="30" ry="6" fill="#a9743f"/><path fill="#c98f55" d="M15 24C15 8 22 5 32 7S49 8 49 24Z"/><path fill="#5a3519" d="M15 19H49V24H15Z"/>`,
+    hood: `<path fill="#4fa65a" d="M8 44C4 16 16 2 32 2S60 16 56 44L50 44C52 26 46 18 32 18S12 26 14 44Z"/><path fill="#ffd24d" d="M20 6L24 -4L29 3ZM29 3L33 -7L37 3ZM37 3L43 -3L45 7Z"/>` + (up ? `<path fill="#4fa65a" d="M12 16H52V44H12Z"/>` : ""),
+    knight: `<path fill="#c3ccd8" d="M10 30C8 10 20 4 32 4S56 10 54 30Z"/><path fill="#8b97a8" d="M10 24H54V30H10Z"/><path fill="#e84855" d="M32 6C28 -4 40 -10 52 -4C48 0 42 2 38 8Z"/>`,
+    wizard: `<path fill="#6b4fc0" d="M14 24L34 -20L50 24Z"/><ellipse cx="32" cy="25" rx="28" ry="5.5" fill="#523a9c"/><path fill="#ffd24d" d="M30 0L32 5L37 5L33 8L35 13L30 10L26 13L27 8L23 5L28 5ZM38 14L39 17L42 17L40 19L41 22L38 20L35 22L36 19L34 17L37 17Z"/>`,
+    crown: `<path fill="#ffd24d" d="M12 26L9 6L21 15L32 1L43 15L55 6L52 26Z"/><path fill="#d79a1c" d="M12 21H52V27H12Z"/><circle cx="32" cy="24" r="2.6" fill="#e84855"/><circle cx="20" cy="24" r="2.2" fill="#5ff2ff"/><circle cx="44" cy="24" r="2.2" fill="#5ff2ff"/>`,
+    hair: "" }[hat] || "";
+}
+// look: { skin, hair, shirt, pants, hat, egg (color of the egg in the backpack), bun, beard, coat }
+function person(look, dir = "down") {
+  const side = dir === "left", up = dir === "up", { skin = "#f2c08d", hair = "#5a3519", shirt = "#3b82c4", pants = "#43506b" } = look;
+  const pack = look.pack ? `<path fill="#8a5a2f" d="${side ? "M38 48H56C60 58 60 68 56 74H38Z" : up ? "M16 46H48C52 58 50 70 46 74H18C14 70 12 58 16 46Z" : "M10 50H54V68H10Z"}"/>` : "";
+  // the egg is carried in both arms
+  const egg = look.egg && !up ? `<ellipse cx="${side ? 16 : 32}" cy="58" rx="${side ? 11 : 12}" ry="14" fill="${look.egg}"/><circle cx="${side ? 22 : 20}" cy="66" r="4.5" fill="${skin}"/>${side ? "" : `<circle cx="44" cy="66" r="4.5" fill="${skin}"/>`}` : "";
+  const gleam = look.egg && !up ? `<ellipse cx="${side ? 12 : 28}" cy="52" rx="3" ry="4.5" fill="#fff" opacity=".55"/>` : "";
+  const leg = (x, cls) => `<g class="${cls}"><path fill="${pants}" d="M${x} 68H${x + 12}V82H${x}Z"/><path fill="#4a2c1a" d="M${x - (side ? 3 : 1)} 80H${x + 13}V87H${x - (side ? 3 : 1)}Z"/></g>`;
+  const arm = (x, cls) => `<g class="${cls}"><path fill="${shirt}" d="M${x} 48H${x + 8}V60H${x}Z"/><circle cx="${x + 4}" cy="63" r="4.5" fill="${skin}"/></g>`;
+  const body = `<path fill="${shirt}" d="${side ? "M20 46C20 42 44 42 45 46V71H20Z" : "M16 46C18 42 46 42 48 46V71H16Z"}"/>` + (look.coat ? `<path fill="#fff" d="${side ? "M20 46H28V76H19Z" : up ? "M15 46H49V77H15Z" : "M15 46H25V77H14ZM39 46H49L50 77H39Z"}"/>` : "");
+  const head = `<path fill="${skin}" d="M12 28C12 12 20 6 32 6S52 12 52 28C52 42 44 47 32 47S12 42 12 28Z"/>`;
+  const hairArt = up ? `<path fill="${hair}" d="M10 30C8 10 20 4 32 4S56 10 54 30C54 42 46 46 32 46S10 42 10 30Z"/>`
+    : side ? `<path fill="${hair}" d="M14 22C14 8 24 3 34 4C50 5 56 16 54 32C52 42 46 45 40 44C44 34 40 26 34 22C28 24 20 24 14 22Z"/>`
+    : `<path fill="${hair}" d="M10 30C6 10 20 3 32 3S58 10 54 30C52 24 48 20 42 18C32 22 20 20 16 20C12 24 12 26 10 30Z"/>`;
+  const bun = look.bun ? `<circle cx="${side ? 48 : 32}" cy="${side ? 10 : 3}" r="8" fill="${hair}"/>` : "";
+  const dot = (x) => `<ellipse cx="${x}" cy="31" rx="2.8" ry="4" fill="#22150d"/><circle cx="${x - 0.8}" cy="29.4" r="1.1" fill="#fff"/>`;
+  const face = up ? "" : side ? dot(20) + `<path d="M15 39Q19 41 23 39" stroke="#8a4a2a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="26" cy="37" rx="3.4" ry="2.2" fill="#ff8f7a" opacity=".55"/>`
+    : dot(24) + dot(40) + `<path d="M28 39Q32 42.5 36 39" stroke="#8a4a2a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="18.5" cy="37" rx="3.4" ry="2.2" fill="#ff8f7a" opacity=".55"/><ellipse cx="45.5" cy="37" rx="3.4" ry="2.2" fill="#ff8f7a" opacity=".55"/>`;
+  const beard = look.beard && !up ? `<path fill="${hair}" d="${side ? "M12 36C16 52 30 54 38 42C28 40 20 38 12 36Z" : "M14 34C16 56 48 56 50 34C42 42 22 42 14 34Z"}"/>` : "";
+  const strap = pack && !up && !side ? `<path d="M22 45V70M42 45V70" stroke="#5a3519" stroke-width="4"/>` : "";
+  const parts = side ? leg(27, "leg-b") + pack + leg(22, "leg-a") + body + (egg || arm(28, "arm-a"))
+    : up ? leg(18, "leg-a") + leg(34, "leg-b") + arm(9, "arm-a") + arm(47, "arm-b") + body + pack
+    : leg(18, "leg-a") + leg(34, "leg-b") + pack + arm(9, "arm-a") + arm(47, "arm-b") + body + strap + egg;
+  const top = bun + head + hairArt + beard + hatArt(look.hat, dir);
+  return `<svg class="person" viewBox="0 -14 64 104" aria-hidden="true">${inked(parts, "#22150d", 4.5)}${gleam}<g class="head">${inked(top, "#22150d", 4.5)}${face}</g></svg>`;
+}
+
+/* Scenery: [width, height] in tiles, standing on the bottom middle of its tile */
+const SCENERY = {
+  tree: [2.1, 2.5, "0 0 210 250", () => `<defs>${ball("a", "#a5dc5e", "#2f7d3c")}${shade("b", "#a8713f", "#5a3519", 1)}</defs><ellipse cx="105" cy="236" rx="62" ry="13" fill="#143a18" opacity=".35"/>
+    ${inked(`<path fill="url(#b)" d="M88 160H122L126 222C136 230 138 236 140 240H70C74 234 80 230 86 222Z"/>`, "#2b1a0f", 6)}
+    ${inked(`<circle cx="60" cy="120" r="44" fill="url(#a)"/><circle cx="150" cy="120" r="44" fill="url(#a)"/><circle cx="105" cy="142" r="46" fill="url(#a)"/><circle cx="105" cy="68" r="54" fill="url(#a)"/>`, "#17402a", 7)}
+    <g fill="#d3f58a" opacity=".55"><ellipse cx="84" cy="46" rx="20" ry="11"/><ellipse cx="42" cy="104" rx="14" ry="8"/><ellipse cx="136" cy="100" rx="14" ry="8"/></g>`],
+  pine: [1.9, 2.9, "0 0 190 290", () => `<defs>${shade("a", "#4fae6a", "#175240")}</defs><ellipse cx="95" cy="276" rx="54" ry="12" fill="#0d2a1c" opacity=".4"/>
+    ${inked(`<path fill="#5a3a24" d="M82 220H108V270H82Z"/>`, "#1d120a", 6)}
+    ${inked(`<path fill="url(#a)" d="M95 120L172 240C150 252 126 244 112 250C98 256 84 250 72 250C54 250 34 250 18 240Z"/><path fill="url(#a)" d="M95 66L158 176C140 186 118 180 95 186C72 180 50 186 32 176Z"/><path fill="url(#a)" d="M95 8L142 112C126 120 112 116 95 120C78 116 64 120 48 112Z"/>`, "#0b2c22", 7)}
+    <path d="M78 60L92 30M66 140L88 104M52 214L80 172" stroke="#9be08a" stroke-width="7" stroke-linecap="round" opacity=".5"/>`],
+  palm: [2.4, 2.8, "0 0 240 280", () => { const leaf = (a, k = 1) => `<path transform="translate(122 88) rotate(${a}) scale(${k})" fill="url(#a)" d="M0 0C20 -34 66 -38 104 -6C88 -8 84 -2 78 2C70 -6 62 -2 56 6C46 -4 38 2 32 10C22 4 10 6 0 0Z"/>`;
+    return `<defs>${shade("a", "#8fe070", "#2a8a54")}${shade("b", "#d9a566", "#8a5a30", 1)}</defs><ellipse cx="112" cy="266" rx="50" ry="11" fill="#5a4a20" opacity=".35"/>
+    ${inked(`<path fill="url(#b)" d="M94 268C92 200 96 150 112 88H134C124 150 122 210 126 268Z"/>`, "#3a2412", 6)}<path d="M97 236H124M97 206H123M99 176H124M103 146H126M108 118H129" stroke="#6b4222" stroke-width="5"/>
+    ${inked(leaf(-150, 0.95) + leaf(-24) + leaf(172) + leaf(24) + leaf(-95, 0.85) + leaf(-60, 0.9) + leaf(-122, 0.9), "#123f2a", 6)}<circle cx="114" cy="96" r="10" fill="#7a4a24" stroke="#3a2412" stroke-width="4"/><circle cx="132" cy="98" r="10" fill="#7a4a24" stroke="#3a2412" stroke-width="4"/>`; }],
+  dead: [1.6, 2.2, "0 0 160 220", () => `<ellipse cx="80" cy="208" rx="40" ry="9" fill="#120a0c" opacity=".45"/>${inked(`<path fill="#4b353c" d="M66 206C72 160 66 130 58 108L24 78L30 70L58 90L50 44L60 42L74 96L84 20L94 22L92 92L126 54L134 62L98 116C92 140 92 170 100 206Z"/>`, "#160b10", 6)}<path d="M76 196C80 160 78 130 74 112" stroke="#ff8a2a" stroke-width="4" fill="none" opacity=".7"/>`],
+  crag: [1.5, 1.9, "0 0 150 190", () => `<defs>${shade("a", "#a08a92", "#4b3a46")}</defs><ellipse cx="75" cy="178" rx="68" ry="12" fill="#1a1015" opacity=".45"/>${inked(`<path fill="url(#a)" d="M8 180L18 92L46 60L60 14L92 22L108 70L136 98L144 180Z"/>`, "#20141a", 7)}<path fill="#c9b6bb" opacity=".55" d="M60 20L46 66L22 96L50 84L70 52Z"/><path d="M92 40L84 96L104 130M50 96L58 140L44 170M108 100L120 150" stroke="#33252e" stroke-width="6" fill="none" stroke-linecap="round"/>`],
+  rock: [1.1, 0.95, "0 0 110 95", () => `<defs>${shade("a", "#c5cdd3", "#6e7a86")}</defs><ellipse cx="55" cy="86" rx="48" ry="8" fill="#22301a" opacity=".35"/>${inked(`<path fill="url(#a)" d="M8 84C4 56 18 26 46 16C76 12 102 40 102 84Z"/>`, "#2c343c", 6)}<path fill="#eef3f5" opacity=".6" d="M20 54C24 38 36 26 50 24C44 34 34 42 20 54Z"/><path d="M66 36L72 56L62 70" stroke="#54606c" stroke-width="4" fill="none" stroke-linecap="round"/>`],
+  boulder: [1.5, 1.45, "0 0 150 145", () => `<defs>${ball("a", "#b7a49a", "#56433f")}</defs><ellipse cx="75" cy="134" rx="66" ry="10" fill="#1a1015" opacity=".45"/>${inked(`<path fill="url(#a)" d="M10 92C6 46 36 10 78 10C122 12 146 50 140 92C136 122 110 136 74 136C36 136 14 122 10 92Z"/>`, "#241815", 7)}<path d="M60 14L70 46L54 70L72 96M100 40L92 66L112 88M34 70L42 96" stroke="#3a2a26" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`],
+  logs: [1.6, 1.25, "0 0 160 125", () => { const log = (x, y) => `<path fill="url(#a)" d="M${x} ${y}H${x + 110}C${x + 122} ${y} ${x + 122} ${y + 34} ${x + 110} ${y + 34}H${x}Z"/>`, end = (x, y) => `<ellipse cx="${x}" cy="${y + 17}" rx="12" ry="17" fill="#e8bd80" stroke="#2b1a0f" stroke-width="4"/><ellipse cx="${x}" cy="${y + 17}" rx="5" ry="8" fill="none" stroke="#a8713f" stroke-width="3"/>`;
+    return `<defs>${shade("a", "#a8713f", "#5a3519", 0)}</defs><ellipse cx="80" cy="116" rx="72" ry="8" fill="#0d2a1c" opacity=".4"/>${inked(log(22, 78) + log(30, 10) + log(16, 44), "#2b1a0f", 6)}${end(30, 10)}${end(16, 44)}${end(22, 78)}<path d="M70 18C80 10 96 10 104 18M60 54C72 46 90 46 100 54" stroke="#5cb04e" stroke-width="8" fill="none" stroke-linecap="round"/>`; }],
+  bush: [1.15, 1, "0 0 115 100", () => `<defs>${ball("a", "#8fd05a", "#2c7a3c")}</defs><ellipse cx="57" cy="90" rx="48" ry="8" fill="#143a18" opacity=".35"/>${inked(`<circle cx="32" cy="62" r="26" fill="url(#a)"/><circle cx="84" cy="62" r="26" fill="url(#a)"/><circle cx="58" cy="46" r="32" fill="url(#a)"/><circle cx="58" cy="70" r="22" fill="url(#a)"/>`, "#17402a", 6)}<ellipse cx="46" cy="30" rx="13" ry="7" fill="#d3f58a" opacity=".5"/>`],
+  berries: [1.15, 1, "0 0 115 100", () => SCENERY.bush[3]() + [[28, 54], [48, 34], [74, 40], [90, 60], [58, 62], [38, 76], [76, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#ff4d6d" stroke="#6b0f28" stroke-width="3"/><circle cx="${x - 2.5}" cy="${y - 3}" r="2.4" fill="#fff"/>`).join("")],
+  grass: [1.25, 0.98, "0 0 112 78", () => `${[[8, -14, "#3f8f3a"], [22, -6, "#4fa544"], [38, 2, "#3f8f3a"], [54, -4, "#58b34a"], [70, 6, "#3f8f3a"], [86, 0, "#4fa544"], [102, 12, "#3f8f3a"]].map(([x, d, c], i) => `<path d="M${x - 9} 78Q${x - 4 + d / 2} ${40 - i % 2 * 8} ${x + d} ${10 + i % 3 * 8}Q${x + 6 + d / 2} 44 ${x + 9} 78Z" fill="${c}" stroke="#256b2c" stroke-width="2.5" stroke-linejoin="round"/>`).join("")}<path d="M20 74Q22 50 16 34M54 74Q54 50 50 32M88 74Q88 52 88 36" stroke="#a6e36a" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>`],
+  fern: [1.5, 1.2, "0 0 120 95", () => frond(60, 94, 70, -46, "#1f6b48") + frond(60, 94, 70, 46, "#1f6b48") + frond(60, 94, 88, -18, "#2f8a55") + frond(60, 94, 84, 20, "#43a862")],
+  reeds: [1.25, 1.2, "0 0 110 105", () => [[12, -6], [28, 4], [44, -4], [60, 6], [76, -2], [94, 8]].map(([x, d], i) => `<path d="M${x - 5} 105Q${x} 60 ${x + d} ${24 + i % 3 * 10}Q${x + 7} 64 ${x + 6} 105Z" fill="${i % 2 ? "#a8b84a" : "#8aa23c"}" stroke="#5d6f26" stroke-width="2.5"/>`).join("") + [[36, 20], [68, 12], [88, 28]].map(([x, y]) => `<path d="M${x} 104V${y + 18}" stroke="#7c8f30" stroke-width="3.5"/><rect x="${x - 5}" y="${y}" width="10" height="26" rx="5" fill="#8a5a30" stroke="#4a2c14" stroke-width="2.5"/>`).join("")],
+  embers: [1.25, 1.02, "0 0 112 85", () => [[10, -10, "#d8431c"], [26, -2, "#ff7a2a"], [42, 4, "#d8431c"], [58, -4, "#ffb347"], [74, 6, "#d8431c"], [90, 2, "#ff7a2a"], [104, 10, "#d8431c"]].map(([x, d, c], i) => `<path d="M${x - 8} 85Q${x - 4 + d / 2} 48 ${x + d} ${12 + i % 3 * 9}Q${x + 6 + d / 2} 50 ${x + 8} 85Z" fill="${c}" stroke="#5a140c" stroke-width="2.5" stroke-linejoin="round"/>`).join("")],
+  flowers: [0.9, 0.6, "0 0 90 60", () => [[18, 26, "#ff8fb8"], [46, 16, "#fff3b0"], [72, 28, "#b79cff"]].map(([x, y, c]) => `<path d="M${x} 58V${y}" stroke="#3f8f3a" stroke-width="4"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 8}" rx="5" ry="8" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join("")}<circle cx="${x}" cy="${y}" r="4.5" fill="#ffb52e"/>`).join("")],
+  mushroom: [0.6, 0.6, "0 0 60 60", () => `<path fill="#fff0d8" stroke="#3a2412" stroke-width="4" d="M22 32H38L41 56H19Z"/><path fill="#e8505b" stroke="#3a1216" stroke-width="4" d="M4 34C4 14 18 5 30 5S56 14 56 34C44 40 16 40 4 34Z"/><g fill="#fff"><circle cx="20" cy="20" r="4.5"/><circle cx="38" cy="16" r="4"/><circle cx="44" cy="28" r="3.6"/></g>`],
+  bones: [1.3, 0.8, "0 0 130 80", () => `<g fill="none" stroke="#5a4a3a" stroke-width="13" stroke-linecap="round"><path d="M14 66C44 60 86 60 118 68M38 62C30 42 34 24 46 14M60 60C54 38 58 20 70 10M82 61C78 42 82 26 92 18"/></g><g fill="none" stroke="#fff3dc" stroke-width="8" stroke-linecap="round"><path d="M14 66C44 60 86 60 118 68M38 62C30 42 34 24 46 14M60 60C54 38 58 20 70 10M82 61C78 42 82 26 92 18"/></g>`],
+  hut: [4.2, 3.9, "0 0 420 390", () => `<defs>${shade("a", "#f0c274", "#b5752f", 0)}${shade("b", "#e8cfa0", "#b8905a", 0)}</defs><ellipse cx="210" cy="372" rx="190" ry="16" fill="#143a18" opacity=".35"/>
+    ${inked(`<path fill="url(#b)" d="M60 200H360V368H60Z"/>`, "#3a2412", 8)}<path d="M62 240H358M62 290H358M62 336H358" stroke="#a37a45" stroke-width="5" opacity=".6"/>
+    ${inked(`<path fill="#5a3519" d="M170 372V280C170 252 250 252 250 280V372Z"/>`, "#2b1a0f", 6)}<circle cx="236" cy="326" r="6" fill="#ffd24d"/>
+    ${inked(`<circle cx="112" cy="286" r="26" fill="#ffe9a0"/><circle cx="308" cy="286" r="26" fill="#ffe9a0"/>`, "#3a2412", 7)}<path d="M112 260V312M86 286H138M308 260V312M282 286H334" stroke="#5a3519" stroke-width="6"/>
+    ${inked(`<path fill="url(#a)" d="M210 18C250 60 330 130 404 214C372 236 340 214 312 230C280 246 244 224 210 238C176 224 140 246 108 230C80 214 48 236 16 214C90 130 170 60 210 18Z"/>`, "#4a2c12", 8)}
+    <path d="M210 40V226M176 78C150 130 128 180 110 222M244 78C270 130 292 180 310 222M130 122C100 160 74 190 50 214M290 122C320 160 346 190 370 214" stroke="#a5682a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <g stroke="#3a2412" stroke-width="5"><path fill="#fff3dc" d="M176 8C160 -2 146 12 158 22L250 40C262 48 276 34 262 24Z"/></g>`],
+  spring: [2.6, 1.9, "0 0 260 190", () => `<defs>${ball("a", "#d8fffb", "#3cb7cf")}</defs><ellipse cx="130" cy="128" rx="120" ry="54" fill="#8b97a3" stroke="#39424c" stroke-width="7"/><ellipse cx="130" cy="120" rx="100" ry="42" fill="url(#a)" stroke="#2a7f96" stroke-width="5"/>
+    <g fill="#b9c2cc" stroke="#39424c" stroke-width="5"><ellipse cx="24" cy="126" rx="20" ry="16"/><ellipse cx="60" cy="164" rx="22" ry="16"/><ellipse cx="118" cy="178" rx="24" ry="14"/><ellipse cx="180" cy="170" rx="24" ry="16"/><ellipse cx="232" cy="136" rx="20" ry="18"/></g><path fill="#ff6b81" stroke="#fff" stroke-width="5" d="M130 146C96 124 100 96 118 98C126 98 130 106 130 110C130 106 134 98 142 98C160 96 164 124 130 146Z"/>`],
+  sign: [0.95, 1.1, "0 0 95 110", () => `<ellipse cx="47" cy="102" rx="26" ry="6" fill="#143a18" opacity=".35"/>${inked(`<path fill="#8a5a30" d="M41 50H54V102H41Z"/><path fill="#d9a566" d="M8 14H78L90 34L78 54H8Z"/>`, "#2b1a0f", 6)}<path d="M20 28H66M20 40H56" stroke="#7a4a22" stroke-width="5" stroke-linecap="round"/>`],
+  chest: [1.05, 0.95, "0 0 105 95", () => `<ellipse cx="52" cy="88" rx="46" ry="7" fill="#143a18" opacity=".35"/>${inked(`<path fill="#a8652e" d="M10 44H95V86H10Z"/><path fill="#c98443" d="M10 46C10 18 24 12 52 12S95 18 95 46Z"/>`, "#2b1608", 6)}<path d="M10 45H95M28 14V86M77 14V86" stroke="#ffd24d" stroke-width="7"/><rect x="42" y="36" width="21" height="24" rx="5" fill="#ffd24d" stroke="#2b1608" stroke-width="4"/><circle cx="52" cy="47" r="4" fill="#2b1608"/>`],
+  opened: [1.05, 1.1, "0 0 105 110", () => `<ellipse cx="52" cy="103" rx="46" ry="7" fill="#143a18" opacity=".35"/>${inked(`<path fill="#8a4f22" d="M10 44C10 12 24 6 52 6S95 12 95 44Z"/><path fill="#2b1608" d="M12 42H93V64H12Z"/><path fill="#a8652e" d="M10 60H95V100H10Z"/>`, "#2b1608", 6)}<path d="M28 60V100M77 60V100" stroke="#ffd24d" stroke-width="7"/>`],
+  glint: [0.7, 0.3, "0 0 70 30", () => `<path d="M6 18Q20 6 34 16T64 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>`]
+};
+
+/* ────────────────────────────────────────────────────────────────────────────
+   THE WORLD
+   A map to walk around in, one tile at a time. Everything stands in #world, measured in tiles:
+   one em is one tile, so a bigger window only changes the font size. The ground is painted on
+   canvases, a block at a time; whatever stands on it is an element with its row as z-index.
+   ────────────────────────────────────────────────────────────────────────── */
+const MAP_W = 76, MAP_H = 58, BLOCK = 12;
+const VILLAGE = { x: 31, y: 30, w: 14, h: 10 };
+const START = { x: 38, y: 36 }; // in front of the hut, beside the spring
+const inVillage = (x, y) => x >= VILLAGE.x && x < VILLAGE.x + VILLAGE.w && y >= VILLAGE.y && y < VILLAGE.y + VILLAGE.h;
+
+// The same "random" number for a tile every time, so the map never changes
+function tileNoise(x, y, seed = 0) {
+  let n = Math.imul(x + 101, 374761393) ^ Math.imul(y + 57, 668265263) ^ Math.imul(seed + 7, 1442695041);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+// Slowly changing noise, for wavy borders and patches of color
+function smoothNoise(x, y, size, seed) {
+  const gx = Math.floor(x / size), gy = Math.floor(y / size), ease = t => t * t * (3 - 2 * t);
+  const fx = ease(x / size - gx), fy = ease(y / size - gy), n = (i, j) => tileNoise(gx + i, gy + j, seed);
+  return (n(0, 0) * (1 - fx) + n(1, 0) * fx) * (1 - fy) + (n(0, 1) * (1 - fx) + n(1, 1) * fx) * fy;
+}
+
+/* Things to walk up to. `say` is what they tell you */
+const PLACES = [
+  { kind: "spring", x: 41, y: 35, solid: [[-1, 0], [0, 0], [1, 0]] },
+  { kind: "hut", x: 35, y: 33, solid: [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-1, -2], [0, -2], [1, -2]] },
+  { kind: "npc", id: "elder", x: 39, y: 34, name: "Grandma Fern", look: { hair: "#e8e3da", bun: true, shirt: "#a04fa0", pants: "#6d3a75" } },
+  { kind: "npc", id: "fisher", x: 59, y: 38, name: "Captain Kelp", look: { hair: "#8b8f94", beard: true, shirt: "#2f6f8f", hat: "explorer" } },
+  { kind: "npc", id: "ranger", x: 26, y: 33, name: "Ranger Moss", look: { hair: "#7a3b1e", shirt: "#4a7a3a", hat: "leaf", skin: "#d99a6c" } },
+  { kind: "npc", id: "doc", x: 47, y: 20, name: "Doctor Basalt", look: { hair: "#20140f", coat: true, shirt: "#5b8fd0", skin: "#a86b42" } },
+  { kind: "sign", x: 33, y: 35, say: "NESTWOOD. Home of brave dino raisers." },
+  { kind: "sign", x: 24, y: 36, say: "FERN FOREST, this way. Beware of thorns!" },
+  { kind: "sign", x: 45, y: 24, say: "LAVA MOUNTAIN, straight up. Hot, hot, hot!" },
+  { kind: "sign", x: 53, y: 34, say: "SHELL BEACH, this way. Mind the crabs." },
+  { kind: "gate", id: "logs", x: 21, y: 34, level: HATCH_LEVEL, word: "crunch", art: "logs" },
+  { kind: "gate", id: "boulder", x: 44, y: 17, level: GROW_LEVEL, word: "smash", art: "boulder" },
+  { kind: "boss", id: "fern-forest", x: 7, y: 17 },
+  { kind: "boss", id: "lava-mountain", x: 66, y: 7 },
+  { kind: "chest", id: "c1", x: 28, y: 48, hat: "leaf" },
+  { kind: "chest", id: "c2", x: 63, y: 45, hat: "explorer" },
+  { kind: "chest", id: "c3", x: 12, y: 44, hat: "hood" },
+  { kind: "chest", id: "c4", x: 14, y: 9, hat: "knight" },
+  { kind: "chest", id: "c5", x: 32, y: 7, hat: "wizard" },
+  { kind: "chest", id: "c6", x: 54, y: 12, hat: "crown" },
+  ...[[30, 42], [46, 41], [50, 29], [28, 27], [38, 46], [57, 48], [62, 31], [15, 30], [9, 38], [16, 16], [38, 11], [60, 9]].map(([x, y], i) => ({ kind: "berries", id: "b" + i, x, y }))
+];
+// Roads: corner points joined by straight walks, one direction at a time
+const ROADS = [
+  [[38, 36], [38, 34]], [[38, 36], [29, 36], [29, 34], [13, 34], [13, 25], [7, 25], [7, 18]],
+  [[38, 36], [44, 36], [44, 12], [57, 12], [57, 8], [65, 8]], [[44, 36], [58, 36], [58, 42]], [[38, 36], [38, 50]],
+  [[13, 34], [13, 43]], [[44, 12], [33, 12], [33, 8]], [[35, 34], [35, 36]]
+];
+
+let land = null; // the finished map: { ground, solid, tall, biome, road }
+function makeLand() {
+  if (land) return land;
+  const size = MAP_W * MAP_H, at = (x, y) => y * MAP_W + x;
+  const ground = new Array(size), biome = new Array(size), solid = new Uint8Array(size), tall = new Uint8Array(size), road = new Uint8Array(size), keep = new Uint8Array(size);
+  const things = []; // scenery: { art, x, y }
+  for (const line of ROADS) for (let i = 1; i < line.length; i++) {
+    let [x, y] = line[i - 1];
+    const [tx, ty] = line[i];
+    for (;;) {
+      road[at(x, y)] = 1;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) keep[at(x + dx, y + dy)] = 1;
+      if (x === tx && y === ty) break;
+      x += Math.sign(tx - x); y += Math.sign(ty - y);
+    }
+  }
+  for (const p of PLACES) {
+    const room = p.kind === "boss" ? 3 : 1;
+    for (let dx = -room; dx <= room; dx++) for (let dy = -room; dy <= room; dy++) if (p.x + dx >= 0 && p.x + dx < MAP_W && p.y + dy >= 0 && p.y + dy < MAP_H) keep[at(p.x + dx, p.y + dy)] = 1;
+  }
+  const lavaEdge = 17, forestEdge = 21;
+  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+    const i = at(x, y), wave = smoothNoise(x, y, 6, 1) * 4 - 2, n = tileNoise(x, y), patch = smoothNoise(x, y, 4, 9);
+    const place = x <= forestEdge ? "forest" : y <= lavaEdge ? "lava" : x > 55 + wave || y > 48 + wave ? "shore" : "meadow";
+    biome[i] = place;
+    ground[i] = { forest: "moss", lava: "ash", shore: "sand", meadow: "grass" }[place];
+    const edge = x < 2 || y < 2 || (place === "forest" && y > MAP_H - 5);
+    const wall = (x === forestEdge && y > 0) || (y === lavaEdge && x > forestEdge) || (y === lavaEdge - 1 && x > forestEdge);
+    if (place === "shore" && (x > 69 + wave * 0.7 || y > 53 + wave * 0.6)) { ground[i] = "water"; solid[i] = 1; continue; }
+    if (place === "lava" && x > MAP_W - 3) { solid[i] = 1; things.push({ art: "crag", x, y }); continue; }
+    if (wall && !road[i] || edge) {
+      solid[i] = 1;
+      if (place === "lava" || (y >= lavaEdge - 1 && y <= lavaEdge && x > forestEdge)) things.push({ art: "crag", x, y });
+      else if ((x + y) % 2 === 0 || wall) things.push({ art: place === "forest" ? "pine" : "tree", x, y });
+      continue;
+    }
+    if (road[i]) { ground[i] = place === "lava" ? "track" : "path"; continue; }
+    if (inVillage(x, y)) { if (n < 0.1) things.push({ art: "flowers", x, y }); continue; }
+    if (place === "meadow" && Math.hypot((x - 49.5) / 3.4, (y - 42.5) / 2.1) < 1 + wave * 0.05) { ground[i] = "water"; solid[i] = 1; continue; }
+    if (place === "lava" && !keep[i] && smoothNoise(x, y, 5, 4) > 0.69) { ground[i] = "magma"; solid[i] = 1; continue; }
+    if (patch > 0.56 && !keep[i] || patch > 0.62 && !PLACES.some(p => Math.abs(p.x - x) < 2 && Math.abs(p.y - y) < 2)) { tall[i] = 1; things.push({ art: { forest: "fern", lava: "embers", shore: "reeds", meadow: "grass" }[place], x, y, flat: true }); continue; }
+    if (keep[i]) { if (place === "meadow" && n < 0.08) things.push({ art: "flowers", x, y }); continue; }
+    const put = (art, blocks) => { things.push({ art, x, y }); if (blocks) solid[i] = 1; };
+    if (place === "forest") n < 0.2 ? put("pine", 1) : n < 0.24 ? put("tree", 1) : n < 0.27 ? put("mushroom") : n < 0.29 && put("rock", 1);
+    else if (place === "lava") n < 0.08 ? put("crag", 1) : n < 0.13 ? put("dead", 1) : n < 0.17 ? put("rock", 1) : n < 0.19 && put("bones");
+    else if (place === "shore") n < 0.07 ? put("palm", 1) : n < 0.09 ? put("rock", 1) : n < 0.1 && put("bones");
+    else n < 0.055 ? put("tree", 1) : n < 0.075 ? put("bush", 1) : n < 0.09 ? put("rock", 1) : n < 0.17 && put("flowers");
+  }
+  for (const p of PLACES) for (const [dx, dy] of p.solid || [[0, 0]]) solid[at(p.x + dx, p.y + dy)] = 1;
+  // where a player can really get to: nothing wild ever appears anywhere else
+  const reach = new Uint8Array(size), queue = [at(START.x, START.y)], open = new Set(PLACES.filter(p => p.kind === "gate").map(p => at(p.x, p.y)));
+  reach[queue[0]] = 1;
+  while (queue.length) {
+    const i = queue.pop();
+    for (const j of [i - 1, i + 1, i - MAP_W, i + MAP_W]) if (j >= 0 && j < size && !reach[j] && (!solid[j] || open.has(j))) { reach[j] = 1; queue.push(j); }
+  }
+  return land = { ground, biome, solid, tall, road, reach, things, at };
+}
+
+/* Painting the ground, one block at a time */
+const GROUND = {
+  grass: ["#86cf57", "#6fbb48"], moss: ["#4f9658", "#3b7d4b"], ash: ["#6d5560", "#54404c"], sand: ["#f4dda4", "#e8c985"],
+  path: ["#e6c48c", "#b98d55"], track: ["#8d7078", "#46323c"], water: ["#46b4dc", "#9fe6e8"], magma: ["#ff9a2e", "#5a1410"]
+};
+const mixColor = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+function paintBlock(canvas, bx, by, tile) {
+  const { ground, biome, at } = makeLand(), c = canvas.getContext("2d");
+  canvas.width = canvas.height = Math.round(BLOCK * tile);
+  c.scale(canvas.width / BLOCK, canvas.height / BLOCK);
+  c.translate(-bx * BLOCK, -by * BLOCK);
+  const tiles = [];
+  for (let y = by * BLOCK - 2; y < (by + 1) * BLOCK + 2; y++) for (let x = bx * BLOCK - 2; x < (bx + 1) * BLOCK + 2; x++) {
+    const cx = clamp(x, 0, MAP_W - 1), cy = clamp(y, 0, MAP_H - 1);
+    tiles.push({ x, y, g: ground[at(cx, cy)], b: biome[at(cx, cy)] });
+  }
+  const dot = (x, y, r, color) => { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+  const plain = { forest: "moss", lava: "ash", shore: "sand", meadow: "grass" };
+  // plain ground first, in overlapping round spots so that no straight edges show
+  for (const pass of [0, 1]) for (const { x, y, b } of tiles) {
+    const [light, dark] = GROUND[plain[b]], color = mixColor(light, dark, smoothNoise(x, y, 3, 5));
+    if (!pass) { c.fillStyle = color; c.fillRect(x - 0.02, y - 0.02, 1.04, 1.04); }
+    else dot(x + tileNoise(x, y, 11), y + tileNoise(x, y, 12), 0.62, color);
+  }
+  for (const { x, y, g, b } of tiles) if (g === plain[b]) for (let i = 0; i < 4; i++) {
+    const px = x + tileNoise(x, y, 20 + i), py = y + tileNoise(x, y, 30 + i), k = tileNoise(x, y, 40 + i);
+    if (b === "meadow" || b === "forest") {
+      c.strokeStyle = k > 0.5 ? "rgba(255,255,190,.35)" : "rgba(20,70,30,.28)";
+      c.lineWidth = 0.035; c.beginPath(); c.moveTo(px - 0.05, py - 0.1); c.lineTo(px, py); c.lineTo(px + 0.06, py - 0.11); c.stroke();
+    } else dot(px, py, 0.025 + k * 0.035, k > 0.5 ? "rgba(255,255,255,.25)" : "rgba(60,30,20,.22)");
+  }
+  // roads, water and lava: joined-up blobs, the wide rim first and the middle on top
+  const blob = (kinds, r, color, jitter = 0) => {
+    const has = (x, y) => kinds.includes(ground[at(clamp(x, 0, MAP_W - 1), clamp(y, 0, MAP_H - 1))]);
+    c.fillStyle = c.strokeStyle = color; c.lineWidth = r * 2; c.lineCap = "round";
+    for (const { x, y, g } of tiles) if (kinds.includes(g)) {
+      const mx = x + 0.5, my = y + 0.5, wob = jitter * (tileNoise(x, y, 50) - 0.5);
+      dot(mx, my, r + wob, color);
+      for (const [dx, dy] of [[1, 0], [0, 1]]) if (has(x + dx, y + dy)) { c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + dx, my + dy); c.stroke(); }
+      if (has(x + 1, y) && has(x, y + 1) && has(x + 1, y + 1)) c.fillRect(mx, my, 1, 1);
+    }
+  };
+  for (const kind of ["path", "track"]) {
+    blob([kind], 0.56, GROUND[kind][1], 0.08); blob([kind], 0.47, GROUND[kind][0], 0.08);
+    for (const { x, y, g } of tiles) if (g === kind) for (let i = 0; i < 3; i++) dot(x + 0.2 + tileNoise(x, y, 60 + i) * 0.6, y + 0.2 + tileNoise(x, y, 70 + i) * 0.6, 0.03 + tileNoise(x, y, 80 + i) * 0.04, i % 2 ? "rgba(255,255,255,.35)" : "rgba(80,45,20,.25)");
+  }
+  blob(["water"], 0.8, "#d9b877"); blob(["water"], 0.7, "#c9f5ee"); blob(["water"], 0.6, "#7fdbe2"); blob(["water"], 0.42, GROUND.water[0]);
+  blob(["magma"], 0.72, "#2a1318"); blob(["magma"], 0.6, "#c22f14"); blob(["magma"], 0.46, "#ff7a1f"); blob(["magma"], 0.26, "#ffc24a");
+}
+
+/* The world screen */
+let world = null; // everything that moves or can be used, while a save is being played
+const worldEl = document.getElementById("world"), worldView = document.getElementById("world-view");
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const WORLD_KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right" };
+const WALK_MS = 185; // for one tile
+const held = []; // direction keys that are down, the newest last
+
+const dinoHere = () => gameState.milestones.hatched;
+function worldSave() {
+  const w = gameState.world = gameState.world || {};
+  if (!Number.isFinite(w.x) || !Number.isFinite(w.y) || !makeLand().reach[land.at(w.x, w.y)]) Object.assign(w, START);
+  for (const list of ["chests", "gates", "friends", "met", "hats"]) w[list] = w[list] || [];
+  if (!w.hats.length) w.hats = ["cap"];
+  w.hat = w.hat || "cap";
+  return w;
+}
+const myLook = () => ({ hat: worldSave().hat, egg: dinoHere() ? null : getDino().eggColor, pack: true });
+
+// Scenery pictures become background images once, so hundreds of them cost very little
+const sceneryStyle = document.createElement("style");
+sceneryStyle.textContent = Object.entries(SCENERY).map(([name, [w, h, box, art]]) =>
+  `.s-${name}{width:${w}em;height:${h}em;margin-left:${-w / 2}em;margin-top:${-h}em;background-image:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${art()}</svg>`)}")}`).join("\n");
+document.head.appendChild(sceneryStyle);
+// (x, y) is a tile; things stand on the bottom middle of it. z is the row, and people come after the things in it
+function stand(el, x, y, z = 0) {
+  el.style.left = x + 0.5 + "em";
+  el.style.top = y + 0.92 + "em";
+  el.style.zIndex = Math.round((y + 1) * 10) + z;
+}
+function addThing(cls, x, y, html = "", z = 0) {
+  const el = document.createElement("div");
+  el.className = "w-thing " + cls;
+  el.innerHTML = html;
+  if (/^w-(me|dino)/.test(cls)) el.style.left = el.style.top = "0"; // these move, see drawWalker()
+  else stand(el, x, y, z);
+  worldEl.appendChild(el);
+  return el;
+}
+
+function startWorld() {
+  makeLand();
+  const save = worldSave();
+  stopWorld();
+  showScreen("screen-world");
+  resetRound();
+  document.getElementById("world-things").innerHTML = "";
+  worldEl.querySelectorAll(":scope > .w-thing, :scope > canvas").forEach(e => e.remove());
+  world = {
+    me: { x: save.x, y: save.y, dir: save.dir || "down", fromX: save.x, fromY: save.y, t: 1 }, trail: [], path: [], wild: [], blocks: new Map(), places: new Map(),
+    last: performance.now(), frame: 0, calm: performance.now() + 2500, talk: null, job: null, used: new Map(), steps: 0, camX: null, camY: null
+  };
+  const me = world.me;
+  me.el = addThing("w-me", me.x, me.y);
+  drawMe();
+  world.team = [];
+  if (dinoHere()) world.team.push({ el: addThing("w-dino", me.x, me.y), size: gameState.level < GROW_LEVEL ? 1.3 : gameState.finishedAt ? 2.3 : 1.95 });
+  if (save.buddy && WILD[save.buddy]) world.team.push({ el: addThing("w-dino w-buddy", me.x, me.y, `<div class="w-face">${wildPic(save.buddy)}</div>`), size: 1.2 });
+  if (dinoHere()) world.team[0].el.innerHTML = `<div class="w-face">${dinoPic(getDino(), gameState.level, "", gameState.equipment)}</div>`;
+  for (const m of world.team) Object.assign(m, { x: me.x, y: me.y, fromX: me.x, fromY: me.y, t: 1, face: 1 }), m.el.style.setProperty("--size", m.size);
+  for (const p of PLACES) placeThing(p);
+  sizeWorld();
+  while (world.wild.length < WILD_COUNT) if (!addWild(true)) break;
+  updateHud();
+  drawMinimap(true);
+  world.frame = requestAnimationFrame(worldTick);
+  updateWorldGoal();
+  setArea();
+  if (!save.met.includes("elder")) talkTo(PLACES.find(p => p.id === "elder"));
+  else if (dinoHere() && !save.met.includes("hatched")) { save.met.push("hatched"); say("Grandma Fern", [`Oh my, look at ${getDino().name}!`, "Dinos in the tall grass will come and play now. Walk up to one. When it gets tired, type its name and it will be your friend!"]); }
+  else if (gameState.level >= GROW_LEVEL && !save.met.includes("grown")) { save.met.push("grown"); say("Grandma Fern", [`${getDino().name} is all grown up! That big boulder up north is no trouble now.`]); }
+  saveGame();
+}
+function stopWorld() {
+  if (!world) return;
+  cancelAnimationFrame(world.frame);
+  if (world.job) stopTyping();
+  held.length = 0;
+  world = null;
+  document.getElementById("w-talk").classList.add("hidden");
+}
+function drawMe() {
+  const { me } = world;
+  if (me.drawn === me.dir) return;
+  me.drawn = me.dir;
+  me.el.innerHTML = `<div class="w-face ${me.dir === "right" ? "flip" : ""}">${person(myLook(), me.dir === "right" ? "left" : me.dir)}</div>`;
+}
+
+// What stands on the map now. Drawn again after it changes
+function placeThing(p) {
+  const old = world.places.get(p);
+  if (old) old.remove();
+  const save = worldSave();
+  let el = null;
+  if (p.kind === "gate") { if (!save.gates.includes(p.id)) el = addThing("s-" + p.art, p.x, p.y); }
+  else if (p.kind === "npc") el = addThing("w-npc", p.x, p.y, `<div class="w-face">${person(p.look, "down")}</div>`, 1);
+  else if (p.kind === "chest") el = addThing(save.chests.includes(p.id) ? "s-opened" : "s-chest shiny", p.x, p.y);
+  else if (p.kind === "berries") el = addThing(world.used.has(p.id) ? "s-bush" : "s-berries", p.x, p.y);
+  else if (p.kind === "boss") {
+    const beaten = gameState.conqueredRegions.includes(p.id);
+    el = addThing("w-boss" + (beaten ? " beaten" : ""), p.x, p.y, ownIds(BOSS_ART[GAME_DATA.conquests.find(c => c.id === p.id).boss.art]()));
+  } else el = addThing("s-" + p.kind, p.x, p.y);
+  world.places.set(p, el);
+}
+const placeAtTile = (x, y) => PLACES.find(p => (p.solid || [[0, 0]]).some(([dx, dy]) => p.x + dx === x && p.y + dy === y) && !(p.kind === "gate" && worldSave().gates.includes(p.id)));
+function blocked(x, y) {
+  if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return true;
+  return !!land.solid[land.at(x, y)] && !PLACES.some(p => p.kind === "gate" && p.x === x && p.y === y && worldSave().gates.includes(p.id));
+}
+
+// Tile size from the window: about 15 tiles across, and never fewer than 8 down
+function sizeWorld() {
+  if (!world) return;
+  const w = worldView.clientWidth, h = worldView.clientHeight;
+  if (!w || !h) return;
+  const tile = Math.round(clamp(Math.min(w / 14, h / 8.2), 34, 104));
+  if (tile === world.tile && w === world.w && h === world.h) return;
+  if (tile !== world.tile) { world.blocks.forEach(b => b.els.forEach(e => e.remove())); world.blocks.clear(); }
+  Object.assign(world, { tile, w, h });
+  worldEl.style.fontSize = tile + "px";
+  placeGoal();
+  moveCamera(1);
+}
+// The goal sits below the bar, which gets taller when its buttons need a second row
+function placeGoal() {
+  const bar = document.getElementById("hud-world");
+  document.getElementById("w-goal").style.top = bar.offsetTop + bar.offsetHeight + 8 + "px";
+}
+window.addEventListener("resize", () => { sizeWorld(); if (world) placeGoal(); });
+
+// Only the blocks in view exist; the ones left behind are taken away again
+function showBlocks() {
+  const { tile, w, h, camX, camY, blocks } = world, x0 = camX - 1.5, y0 = camY - 1, x1 = camX + w / tile + 1.5, y1 = camY + h / tile + 3;
+  const seen = new Set();
+  for (let by = Math.max(0, Math.floor(y0 / BLOCK)); by * BLOCK < Math.min(y1, MAP_H); by++) for (let bx = Math.max(0, Math.floor(x0 / BLOCK)); bx * BLOCK < Math.min(x1, MAP_W); bx++) {
+    const key = bx + "," + by;
+    seen.add(key);
+    if (blocks.has(key)) continue;
+    const canvas = document.createElement("canvas");
+    paintBlock(canvas, bx, by, tile * Math.min(1.5, window.devicePixelRatio || 1));
+    Object.assign(canvas.style, { left: bx * BLOCK + "em", top: by * BLOCK + "em", width: BLOCK + 0.02 + "em", height: BLOCK + 0.02 + "em" });
+    worldEl.appendChild(canvas);
+    const els = [canvas];
+    for (const t of land.things) if (Math.floor(t.x / BLOCK) === bx && Math.floor(t.y / BLOCK) === by) {
+      els.push(addThing(`s-${t.art}${t.flat ? " tall" : ""}`, t.x, t.y, "", t.flat ? 6 : 0));
+      if (t.flat) els[els.length - 1].style.left = t.x + 0.38 + tileNoise(t.x, t.y, 3) * 0.24 + "em"; // not in neat rows
+    }
+    for (let y = by * BLOCK; y < (by + 1) * BLOCK && y < MAP_H; y++) for (let x = bx * BLOCK; x < (bx + 1) * BLOCK && x < MAP_W; x++) {
+      if (land.ground[land.at(x, y)] === "water" && tileNoise(x, y, 90) < 0.16) { const g = addThing("s-glint", x, y); g.style.animationDelay = -tileNoise(x, y, 91) * 4 + "s"; g.style.zIndex = 1; els.push(g); }
+    }
+    blocks.set(key, { els, bx, by });
+  }
+  for (const [key, b] of blocks) if (!seen.has(key) && (Math.abs((b.bx + 0.5) * BLOCK - camX - w / tile / 2) > BLOCK * 2.2 || Math.abs((b.by + 0.5) * BLOCK - camY - h / tile / 2) > BLOCK * 2)) { b.els.forEach(e => e.remove()); blocks.delete(key); }
+}
+function moveCamera(ease) {
+  const { me, tile, w, h } = world, p = spot(me), wide = w / tile, high = h / tile;
+  const tx = clamp(p.x + 0.5 - wide / 2, 0, Math.max(0, MAP_W - wide)), ty = clamp(p.y + 0.3 - high / 2, 0, Math.max(0, MAP_H - high));
+  world.camX = world.camX === null ? tx : world.camX + (tx - world.camX) * ease;
+  world.camY = world.camY === null ? ty : world.camY + (ty - world.camY) * ease;
+  worldEl.style.transform = `translate3d(${(-world.camX * tile).toFixed(1)}px, ${(-world.camY * tile).toFixed(1)}px, 0)`;
+  showBlocks();
+}
+
+/* Walking. A walker is between two tiles for as long as its t is below 1 */
+const spot = (m) => ({ x: m.fromX + (m.x - m.fromX) * m.t, y: m.fromY + (m.y - m.fromY) * m.t });
+function stepTo(m, x, y) { m.fromX = m.x; m.fromY = m.y; m.x = x; m.y = y; m.t = 0; if (x !== m.fromX) m.face = x > m.fromX ? -1 : 1; }
+function drawWalker(m, z = 5) {
+  const p = spot(m), walking = m.t < 1;
+  m.el.style.transform = `translate(${(p.x + 0.5).toFixed(3)}em, ${(p.y + 0.92).toFixed(3)}em)`;
+  m.el.style.zIndex = Math.round((p.y + 1) * 10) + z;
+  if (m.walking !== walking) m.el.classList.toggle("walking", m.walking = walking);
+  if (m.face !== m.drawnFace && m !== world.me) { m.drawnFace = m.face; m.el.classList.toggle("flip", m.face < 0); }
+}
+// Step one tile, or bump into whatever is there
+function tryStep(dir, byHand) {
+  const { me } = world, [dx, dy] = DIRS[dir], x = me.x + dx, y = me.y + dy;
+  me.dir = dir;
+  drawMe();
+  const foe = world.wild.find(c => c.x === x && c.y === y);
+  if (foe) return meetWild(foe);
+  if (blocked(x, y)) {
+    const p = placeAtTile(x, y);
+    if (p && byHand && world.bumped !== p) { world.bumped = p; useThing(p); }
+    return;
+  }
+  world.bumped = null;
+  world.trail.unshift({ x: me.x, y: me.y });
+  world.trail.length = Math.min(world.trail.length, 4);
+  stepTo(me, x, y);
+  world.team.forEach((m, i) => { const t = world.trail[i]; if (t) stepTo(m, t.x, t.y); });
+  const save = worldSave();
+  Object.assign(save, { x, y, dir });
+  if (++world.steps % 25 === 0) saveGame();
+  if (world.steps % 4 === 0) { updateWorldGoal(); drawMinimap(); music.update(); setArea(); }
+}
+function worldTick(now) {
+  if (!world) return;
+  world.frame = requestAnimationFrame(worldTick);
+  const dt = Math.min(60, now - world.last);
+  world.last = now;
+  if (frozenAt || activeScreen !== "screen-world" || !world.tile) return;
+  const { me } = world, busy = world.talk || world.job || world.meeting;
+  if (me.t < 1) {
+    me.t = Math.min(1, me.t + dt / WALK_MS);
+    for (const m of world.team) m.t = me.t;
+  }
+  if (me.t >= 1 && !busy) {
+    if (held.length) { world.path = []; tryStep(held[held.length - 1], true); }
+    else if (world.path.length) {
+      const [x, y] = world.path.shift(), dir = Object.keys(DIRS).find(d => me.x + DIRS[d][0] === x && me.y + DIRS[d][1] === y);
+      if (dir) tryStep(dir, true); else world.path = [];
+    }
+  }
+  if (!world) return; // a step can end in a battle
+  if (!busy) wildTick(now, dt);
+  if (!world) return;
+  drawWalker(me);
+  world.team.forEach((m, i) => drawWalker(m, 4 - i));
+  world.wild.forEach(c => { if (c.t < 1) c.t = Math.min(1, c.t + dt / c.ms); drawWalker(c, 3); });
+  moveCamera(1 - Math.exp(-dt / 110));
+  showPrompt();
+  pointToGoal();
+  for (const [id, until] of world.used) if (now > until) { world.used.delete(id); placeThing(PLACES.find(p => p.id === id)); }
+  if (gameState.hp < gameState.maxHp && now > (world.healAt || 0)) { world.healAt = now + 1500; gameState.hp = Math.min(gameState.maxHp, gameState.hp + 1); updateHud(); }
+}
+const setArea = () => { worldView.dataset.area = land.biome[land.at(world.me.x, world.me.y)]; };
+// A bubble over whatever can be used from here
+function facing() {
+  const { me } = world, [dx, dy] = DIRS[me.dir];
+  return placeAtTile(me.x + dx, me.y + dy) || null;
+}
+function showPrompt() {
+  const p = world.talk || world.job || world.me.t < 1 ? null : facing(), el = document.getElementById("w-prompt");
+  const usable = p && !(p.kind === "berries" && world.used.has(p.id)) && !(p.kind === "chest" && worldSave().chests.includes(p.id));
+  el.classList.toggle("hidden", !usable);
+  if (usable) { el.style.left = p.x + 0.5 + "em"; el.style.top = p.y - ({ hut: 2.4, boss: 2.6, spring: 0.9 }[p.kind] || 0.55) + "em"; }
+}
+// The shortest way to a tile, for clicks and taps
+function findPath(tx, ty) {
+  const { me } = world, from = new Map([[land.at(me.x, me.y), -1]]), queue = [[me.x, me.y]], goal = land.at(tx, ty), stop = blocked(tx, ty);
+  while (queue.length) {
+    const [x, y] = queue.shift(), i = land.at(x, y);
+    if (i === goal) {
+      const path = [];
+      for (let j = i; from.get(j) !== -1; j = from.get(j)) path.unshift([j % MAP_W, Math.floor(j / MAP_W)]);
+      return path;
+    }
+    for (const [dx, dy] of Object.values(DIRS)) {
+      const nx = x + dx, ny = y + dy, j = land.at(nx, ny);
+      if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || from.has(j)) continue;
+      if (blocked(nx, ny) && !(stop && j === goal)) continue;
+      from.set(j, i); queue.push([nx, ny]);
+    }
+  }
+  return [];
+}
+worldView.addEventListener("pointerdown", (e) => {
+  if (!world || frozenAt || e.target.closest("button")) return;
+  if (world.talk) { nextLine(); return; }
+  if (world.job || world.meeting) return;
+  const box = worldView.getBoundingClientRect();
+  let x = Math.floor((e.clientX - box.left) / world.tile + world.camX), y = Math.floor((e.clientY - box.top) / world.tile + world.camY);
+  const p = placeAtTile(x, y) || placeAtTile(x, y + 1); // a click on something tall lands above its feet
+  if (p) { x = p.x; y = p.y; }
+  if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H) return;
+  world.bumped = null;
+  world.path = findPath(x, y);
+});
+document.addEventListener("keydown", (e) => {
+  if (activeScreen !== "screen-world" || !world || frozenAt || e.ctrlKey || e.metaKey || e.altKey) return;
+  const dir = WORLD_KEYS[e.code], go = e.code === "Space" || e.code === "Enter";
+  if (world.talk) {
+    if (go || dir || (e.key.length === 1)) { e.preventDefault(); if (go && !e.repeat) nextLine(); }
+    return;
+  }
+  if (world.job) { if (e.key.startsWith("Arrow")) { e.preventDefault(); stopTyping(); } return; } // letters are being typed
+  if (dir) {
+    e.preventDefault();
+    if (!e.repeat) { if (!held.includes(dir)) held.push(dir); world.bumped = null; }
+  } else if (go) {
+    e.preventDefault();
+    if (!e.repeat && world.me.t >= 1 && facing()) useThing(facing());
+  }
+});
+document.addEventListener("keyup", (e) => { const i = held.indexOf(WORLD_KEYS[e.code]); if (i >= 0) held.splice(i, 1); });
+window.addEventListener("blur", () => { held.length = 0; });
+
+/* Talking. `yes` adds a choice after the last line */
+function say(name, lines, yes, done) {
+  held.length = 0; world.path = [];
+  world.talk = { name, lines: [...lines], yes, done };
+  nextLine();
+}
+function nextLine() {
+  const t = world.talk, box = document.getElementById("w-talk");
+  if (!t.lines.length) {
+    if (t.asking) { endTalk(true); return; }
+    endTalk(false);
+    return;
+  }
+  const text = t.lines.shift();
+  t.asking = !t.lines.length && t.yes;
+  box.innerHTML = `<b class="w-name">${escapeHTML(t.name)}</b><p>${escapeHTML(text)}</p><div class="w-choices">${t.asking
+    ? `<button class="btn success" data-yes>${t.yes.label}</button><button class="btn secondary" data-no>Not now</button>`
+    : `<span class="w-next">Space ▸</span>`}</div>`;
+  box.classList.remove("hidden");
+  tone(520, 0.05, "triangle", 0.05);
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); endTalk(b.hasAttribute("data-yes")); }));
+}
+function endTalk(agreed) {
+  const t = world.talk;
+  world.talk = null;
+  document.getElementById("w-talk").classList.add("hidden");
+  if (agreed && t.yes) t.yes.go();
+  else if (t.done) t.done();
+}
+
+/* Typing something in the world: a berry bush, a chest, a gate. One word after another, then `done` */
+function typeHere(p, label, words, done) {
+  held.length = 0; world.path = [];
+  world.job = { p, label, words, done, at: 0 };
+  document.getElementById("w-word").classList.remove("hidden");
+  const draw = () => {
+    const el = document.getElementById("w-word"), n = typing.typedIndex, w = typing.target, job = world.job;
+    el.innerHTML = `<div class="move chosen"><div class="label">${job.label}${job.words.length > 1 ? " " + job.words.map((_, i) => i < job.at ? "🔓" : "🔒").join("") : ""}</div>
+      <div class="word-bubble active"><span class="typed">${escapeHTML(w.slice(0, n))}</span><span>${escapeHTML(w.slice(n))}</span></div></div>`;
+    el.style.left = p.x + 0.5 + "em";
+    el.style.top = p.y - 0.75 + "em";
+  };
+  typing.setTarget(words[0]);
+  typing.onCorrect = draw;
+  typing.onWrong = () => playClass("w-word", "wrong-flash", 200);
+  typing.onComplete = (ms, chars, errors) => {
+    const job = world.job;
+    scoreWord(ms, chars, errors, document.getElementById("w-word"));
+    const el = world.places.get(p);
+    if (el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+    if (++job.at < words.length) { typing.setTarget(words[job.at]); draw(); return; }
+    stopTyping();
+    done();
+    updateWorldGoal();
+    saveGame();
+    storyMoment();
+  };
+  typing.start();
+  draw();
+}
+function stopTyping() {
+  typing.stop();
+  typing.onCorrect = typing.onWrong = typing.onComplete = null;
+  typing.setTarget("");
+  clearTimeout(typing.inactivityTimer);
+  if (world) world.job = null;
+  document.getElementById("w-word").classList.add("hidden");
+}
+// Words that fit the level: letters for the egg, then longer and longer
+function worldWords(count) {
+  const lists = GAME_DATA.wordLists, level = gameState.level, list = !dinoHere() ? lists[eggWords()] : level < 20 && !isAdvanced() ? lists[5] : level < 35 ? lists[6] : lists[7];
+  const words = [];
+  while (words.length < count) {
+    const w = pickForPractice([list]) || pick(list);
+    if (!words.includes(w)) words.push(w); else words.push(pick(list.filter(x => !words.includes(x))));
+  }
+  return words;
+}
+
+function useThing(p) {
+  const save = worldSave(), dino = getDino(), name = dinoHere() ? dino.name : "your egg";
+  if (p.kind === "npc") talkTo(p);
+  else if (p.kind === "sign") say("Sign", [p.say]);
+  else if (p.kind === "hut") say("Home", ["Home, sweet home. Go in to see how far you've come?"], { label: "Go in", go: goToMyHome });
+  else if (p.kind === "spring") {
+    gameState.hp = gameState.maxHp;
+    updateHud(); saveGame(); playHatch();
+    showFloatUp("❤️ All better!", world.me.el);
+    say("Warm Spring", [dinoHere() ? `${name} feels great again. Is anyone hungry?` : "The warm water is good for your egg. Stay and guard it for a while?"],
+      dinoHere() ? { label: "Feed " + name, go: startFeeding } : { label: "Guard the egg", go: startIncubation });
+  } else if (p.kind === "berries") {
+    if (world.used.has(p.id)) { say("Berry bush", ["Nothing left. The berries will grow back soon."]); return; }
+    typeHere(p, "🍓 Pick", worldWords(1), () => {
+      world.used.set(p.id, performance.now() + 60000);
+      placeThing(p);
+      gameState.hp = Math.min(gameState.maxHp, gameState.hp + 25);
+      awardXP(5 + Math.round(gameState.level / 3));
+      showFloatUp("🍓 Yum! +25 ❤️", world.me.el);
+      playNom();
+    });
+  } else if (p.kind === "chest") {
+    if (save.chests.includes(p.id)) return;
+    typeHere(p, "Unlock", worldWords(3), () => {
+      save.chests.push(p.id);
+      if (!save.hats.includes(p.hat)) save.hats.push(p.hat);
+      save.hat = p.hat;
+      placeThing(p);
+      world.me.drawn = null;
+      drawMe();
+      const box = world.places.get(p).getBoundingClientRect();
+      confettiBurst(box.left + box.width / 2, box.top, 40);
+      showPowerup(`<span class="pu-hat">${person({ hat: p.hat })}</span>`, HATS[p.hat].name, "A new hat! Change it in the 📖 Dino Book");
+      awardXP(Math.round(GAME_DATA.xpToLevel(gameState.level) * 0.7));
+    });
+  } else if (p.kind === "gate") {
+    if (gameState.level < p.level || !dinoHere()) {
+      say(p.id === "logs" ? "Log pile" : "Giant boulder", [p.id === "logs" ? "Big logs block the way to the forest. A baby dino could bite through them, once your egg hatches." : `Far too heavy! Come back when ${name} is grown up, at level ${p.level}.`]);
+      return;
+    }
+    typeHere(p, p.id === "logs" ? "🦷 Bite through" : "💥 Break it", [p.word], () => {
+      save.gates.push(p.id);
+      const el = world.places.get(p), box = el.getBoundingClientRect();
+      impactStar(box.left + box.width / 2, box.top + box.height / 2);
+      playGrowl();
+      placeThing(p);
+      toast(p.id === "logs" ? "🌲 The way to Fern Forest is open!" : "🌋 The way to Lava Mountain is open!", 3500);
+    });
+  } else if (p.kind === "boss") {
+    const place = GAME_DATA.conquests.find(c => c.id === p.id), beaten = gameState.conqueredRegions.includes(p.id);
+    if (!canBattle(place)) { say(place.boss.name, [`Grrr! Go away, little one. Come back at level ${place.unlockLevel}.`]); return; }
+    say(place.boss.name, [beaten ? "You again! This time I'm ready." : "GRRRAAAH! Nobody gets past me!"], { label: "⚔️ Battle!", go: () => startBattle(place.id) });
+  }
+}
+function talkTo(p) {
+  const save = worldSave(), first = !save.met.includes(p.id), level = gameState.level, dino = getDino(), has = id => gameState.conqueredRegions.includes(id);
+  if (first) save.met.push(p.id);
+  const lines = {
+    elder: () => !dinoHere() ? (first ? ["Hello there! I'm Grandma Fern. What a fine egg you have!", "Walk with the arrow keys, or W A S D. Press Space to talk and to use things.",
+        "Critters in the tall grass are after your egg. Walk up to one and type to shoo it away. Each time, your egg gets warmer!"]
+      : ["Your egg gets warmer each time you shoo a critter away. Look in the tall grass!"])
+      : !save.friends.length ? [`${dino.name} would love a friend. Walk up to a wild dino. When it gets tired, type its name!`]
+      : level < 11 ? ["The logs in the west are no match for a hungry baby dino. Go and bite through!"]
+      : !has("fern-forest") ? ["Bramblejaw has taken over Fern Forest. Follow the road west, and dodge when it attacks!"]
+      : level < GROW_LEVEL ? [`${dino.name} is getting so big! At level ${GROW_LEVEL} it can smash the boulder up north.`]
+      : !has("lava-mountain") ? [level < 30 ? "Something with hot horns lives on Lava Mountain. Get to level 30 before you face it." : "You're ready. Cinderhorn is waiting at the top of Lava Mountain!"]
+      : !gameState.finishedAt ? [`Nobody has raised a dino like ${dino.name} before! Reach level ${FINISH_LEVEL} to see its final form.`]
+      : ["You did it all! Have you met every dino, and found every treasure chest?"],
+    fisher: () => ["Ahoy! Did you know? " + WILD.fin.fact, save.chests.includes("c2") ? "Fair winds, friend." : "I saw a treasure chest wash up south of here..."],
+    ranger: () => ["Shhh. If you stand still, the dinos in the grass come to you.", level < HATCH_LEVEL ? "Those logs keep the forest closed. Your egg has to hatch first." : "Watch the red path when Bramblejaw attacks, and move the other way!"],
+    doc: () => ["I study volcanoes! Lava is rock that got so hot it melted.", level < GROW_LEVEL ? "That boulder rolled down last week. Only a grown-up dino could break it." : "Mind your toes up there!"]
+  }[p.id]();
+  say(p.name, lines, null, saveGame);
+}
+
+/* What to do next, with an arrow that points there */
+function worldGoal() {
+  const save = worldSave(), level = gameState.level, near = (list) => list.sort((a, b) => Math.hypot(a.x - world.me.x, a.y - world.me.y) - Math.hypot(b.x - world.me.x, b.y - world.me.y))[0];
+  const wild = (test = () => true) => near(world.wild.filter(test)), place = (id) => PLACES.find(p => p.id === id);
+  const way = (id) => { const gate = place(id === "fern-forest" ? "logs" : "boulder"); return save.gates.includes(gate.id) ? place(id) : gate; };
+  const beat = id => gameState.conqueredRegions.includes(id);
+  if (!dinoHere()) return { text: `🥚 Shoo critters away to warm your egg · ${Math.floor((level - 1 + gameState.xp / GAME_DATA.xpToLevel(level)) / (HATCH_LEVEL - 1) * 100)}%`, to: wild() };
+  if (!save.friends.length) return { text: "🤝 Make friends with a wild dino", to: wild(c => c.dino) };
+  if (level < 11) return { text: "🐾 Win battles to reach level 11", to: wild() };
+  if (!beat("fern-forest")) return { text: way("fern-forest").kind === "gate" ? "🌲 Bite through the logs in the west" : "🌲 Beat Bramblejaw in Fern Forest", to: way("fern-forest") };
+  if (level < GROW_LEVEL) return { text: `⭐ Reach level ${GROW_LEVEL} and grow up`, to: wild() };
+  if (way("lava-mountain").kind === "gate") return { text: "🌋 Smash the boulder up north", to: way("lava-mountain") };
+  if (level < 30) return { text: "⭐ Reach level 30 to face Cinderhorn", to: wild(c => c.dino && !save.friends.includes(c.id)) || wild() };
+  if (!beat("lava-mountain")) return { text: "🌋 Beat Cinderhorn on Lava Mountain", to: way("lava-mountain") };
+  if (!gameState.finishedAt) return { text: `👑 Reach level ${FINISH_LEVEL} for the final form`, to: wild() };
+  const chest = near(PLACES.filter(p => p.kind === "chest" && !save.chests.includes(p.id))), friends = Object.keys(WILD).length;
+  if (save.friends.length < friends) return { text: `📖 Dino friends: ${save.friends.length} of ${friends}`, to: wild(c => c.dino && !save.friends.includes(c.id)) };
+  return chest ? { text: "🎁 Find the last treasure chests", to: chest } : { text: "🏆 You found everything!", to: null };
+}
+function updateWorldGoal() {
+  if (!world) return;
+  world.goal = worldGoal();
+  document.getElementById("w-goal").textContent = world.goal.text;
+}
+function pointToGoal() {
+  const el = document.getElementById("w-arrow"), to = world.goal && world.goal.to;
+  const p = to && spot(to.el && to.t !== undefined ? to : { x: to.x, y: to.y, fromX: to.x, fromY: to.y, t: 1 }), me = spot(world.me);
+  const far = p ? Math.hypot(p.x - me.x, p.y - me.y) : 0;
+  el.classList.toggle("hidden", far < 3.5 || !!world.talk);
+  if (far < 3.5) return;
+  const a = Math.atan2(p.y - me.y, p.x - me.x);
+  el.style.transform = `translate(${(me.x + 0.5 + Math.cos(a) * 1.5).toFixed(2)}em, ${(me.y + 0.35 + Math.sin(a) * 1.4).toFixed(2)}em) rotate(${a.toFixed(2)}rad)`;
+}
+// The whole map in a corner. The land is painted once, then the dots go on top
+function drawMinimap(fresh) {
+  const canvas = document.getElementById("w-minimap"), c = canvas.getContext("2d"), k = 3;
+  if (!land.mini) {
+    const m = land.mini = document.createElement("canvas"), g = m.getContext("2d");
+    m.width = MAP_W * k; m.height = MAP_H * k;
+    for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
+      const i = land.at(x, y), kind = land.ground[i];
+      g.fillStyle = land.solid[i] && !["water", "magma"].includes(kind) ? { forest: "#2a5f3c", lava: "#33242c", shore: "#c9a860", meadow: "#4f9a40" }[land.biome[i]] : GROUND[kind][0];
+      g.fillRect(x * k, y * k, k, k);
+    }
+  }
+  if (fresh) { canvas.width = MAP_W * k; canvas.height = MAP_H * k; }
+  c.drawImage(land.mini, 0, 0);
+  const dot = (p, color, r) => { c.fillStyle = "#22150d"; c.beginPath(); c.arc((p.x + 0.5) * k, (p.y + 0.5) * k, r + 1.5, 0, 7); c.fill(); c.fillStyle = color; c.beginPath(); c.arc((p.x + 0.5) * k, (p.y + 0.5) * k, r, 0, 7); c.fill(); };
+  for (const p of PLACES) if (p.kind === "boss") dot(p, gameState.conqueredRegions.includes(p.id) ? "#8b97a8" : "#e84855", 4);
+  if (world.goal && world.goal.to) dot(world.goal.to, "#ffd700", 4);
+  dot(world.me, "#fff", 4.5);
+}
+
+/* Wild critters and dinos. They live in the tall grass and wander about; bold ones come closer */
+const WILD_COUNT = 24;
+const CRITTERS = { meadow: ["🐀", "🦎", "🐍", "🐛"], forest: ["🐍", "🦂", "🐀"], shore: ["🦀", "🦎"], lava: ["🦂", "🦎"] };
+const CRITTER_NAMES = { "🐀": "Rat", "🦎": "Lizard", "🐍": "Snake", "🐛": "Bug", "🦂": "Scorpion", "🦀": "Crab" };
+function grassTiles(biome) {
+  if (!land.grass) {
+    land.grass = { meadow: [], forest: [], shore: [], lava: [] };
+    for (let i = 0; i < land.tall.length; i++) if (land.tall[i] && land.reach[i]) land.grass[land.biome[i]].push(i);
+  }
+  return land.grass[biome];
+}
+function addWild(anywhere) {
+  const save = worldSave(), hatched = dinoHere(), gates = save.gates;
+  const open = ["meadow", "meadow", "shore", ...(gates.includes("logs") ? ["forest", "forest"] : []), ...(gates.includes("boulder") ? ["lava", "lava"] : [])];
+  const biome = pick(open), me = world.me;
+  for (let tries = 0; tries < 30; tries++) {
+    const i = pick(grassTiles(biome)), x = i % MAP_W, y = Math.floor(i / MAP_W), far = Math.hypot(x - me.x, y - me.y);
+    if (far < (anywhere ? 5 : 11) || world.wild.some(c => Math.abs(c.x - x) + Math.abs(c.y - y) < 3)) continue;
+    const here = Object.keys(WILD).filter(id => WILD[id].biome === biome), fresh = here.filter(id => !save.friends.includes(id));
+    const dino = hatched && Math.random() < 0.75, id = dino ? (fresh.length && Math.random() < 0.65 ? pick(fresh) : pick(here)) : pick(CRITTERS[biome]);
+    const c = { x, y, fromX: x, fromY: y, t: 1, ms: 420, face: pick([1, -1]), homeX: x, homeY: y, biome, id, dino, bold: Math.random() < 0.45, thinkAt: performance.now() + Math.random() * 2000 };
+    c.el = addThing("w-dino w-wild", 0, 0, `<div class="w-face">${dino ? wildPic(id) : pic(id)}</div>`);
+    c.el.style.setProperty("--size", dino ? 1.35 : 0.95);
+    world.wild.push(c);
+    return true;
+  }
+  return false;
+}
+function wildTick(now) {
+  const { me } = world;
+  if (world.wild.length < WILD_COUNT && now > (world.nextWild || 0)) { world.nextWild = now + 1500; addWild(); }
+  for (const c of world.wild) {
+    if (c.t < 1 || now < c.thinkAt) continue;
+    const dx = me.x - c.x, dy = me.y - c.y, near = Math.abs(dx) + Math.abs(dy), hunting = c.bold && near < 6 && now > world.calm && !inVillage(me.x, me.y);
+    c.ms = hunting ? 330 : 480;
+    c.thinkAt = now + (hunting ? 420 : 700 + Math.random() * 1800);
+    if (hunting && !c.noticed) { c.noticed = true; c.el.classList.add("noticed"); setTimeout(() => c.el.classList.remove("noticed"), 900); c.thinkAt = now + 800; continue; }
+    if (!hunting) c.noticed = false;
+    const dirs = hunting ? (Math.abs(dx) > Math.abs(dy) ? [[Math.sign(dx), 0], [0, Math.sign(dy)]] : [[0, Math.sign(dy)], [Math.sign(dx), 0]]) : [pick(Object.values(DIRS))];
+    for (const [sx, sy] of dirs) {
+      const x = c.x + sx, y = c.y + sy;
+      if (!sx && !sy) continue;
+      if (x === me.x && y === me.y) { if (hunting) { meetWild(c); return; } continue; }
+      if (blocked(x, y) || inVillage(x, y) || world.wild.some(o => o !== c && o.x === x && o.y === y)) continue;
+      if (!hunting && (Math.abs(x - c.homeX) > 3 || Math.abs(y - c.homeY) > 3 || land.road[land.at(x, y)])) continue;
+      stepTo(c, x, y);
+      break;
+    }
+  }
+}
+function meetWild(c) {
+  if (world.meeting || performance.now() < world.calm && !held.length && !world.path.length) return;
+  world.meeting = true;
+  held.length = 0; world.path = [];
+  c.el.classList.add("noticed");
+  playGrowl();
+  const mine = world, wipe = document.getElementById("w-wipe");
+  setTimeout(() => {
+    if (world !== mine) return;
+    wipe.classList.add("on");
+    setTimeout(() => { wipe.classList.remove("on"); if (world === mine && activeScreen === "screen-world") startWild(c); }, 520);
+  }, 380);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   WILD BATTLES
+   Turn by turn: type a word to attack, then type one to block. A tired dino can be befriended
+   by typing its name. While the egg hasn't hatched, the player shoos critters away alone.
+   ────────────────────────────────────────────────────────────────────────── */
+let wild = null;
+const WILD_SCENES = {
+  meadow: { sky: ["#8fd8ff", "#e8fbd0"], hill: ["#8ed063", "#5fae49"], ground: ["#a4dc6a", "#5aa945"], spot: "#4c9440", prop: () => SCENERY_USE("tree", 40, 110, 150) + SCENERY_USE("tree", 900, 96, 130) + SCENERY_USE("bush", 760, 200, 90) },
+  forest: { sky: ["#1f5a4c", "#a7d08a"], hill: ["#2f7a55", "#1d5640"], ground: ["#5b9a55", "#2c6340"], spot: "#234f35", prop: () => SCENERY_USE("pine", 10, 30, 190) + SCENERY_USE("pine", 170, 60, 150) + SCENERY_USE("pine", 820, 20, 200) + SCENERY_USE("pine", 700, 80, 130) },
+  shore: { sky: ["#7fd0ff", "#fff0c9"], hill: ["#46b4dc", "#2f93c4"], ground: ["#fbe8b4", "#e2bd74"], spot: "#c99d55", prop: () => SCENERY_USE("palm", 0, 10, 230) + SCENERY_USE("palm", 850, 40, 190) },
+  lava: { sky: ["#3a1430", "#ff9a4a"], hill: ["#5b2a2e", "#33181f"], ground: ["#7d5a64", "#3a2530"], spot: "#2a161d", prop: () => SCENERY_USE("crag", 20, 60, 170) + SCENERY_USE("dead", 190, 90, 120) + SCENERY_USE("crag", 830, 40, 190) }
+};
+// A scenery picture inside another drawing
+function SCENERY_USE(name, x, y, w) {
+  const [tw, th, box, art] = SCENERY[name];
+  return `<image href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${art()}</svg>`).replace(/'/g, "%27")}" x="${x}" y="${y}" width="${w}" height="${w * th / tw}"/>`;
+}
+function wildScene(biome) {
+  const s = WILD_SCENES[biome];
+  return `<svg class="wild-bg" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><defs>${["sky", "hill", "ground"].map(k => `<linearGradient id="ws-${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${s[k][0]}"/><stop offset="1" stop-color="${s[k][1]}"/></linearGradient>`).join("")}</defs>
+    <rect width="1000" height="320" fill="url(#ws-sky)"/><path d="M0 240Q130 170 280 220T560 200T820 214T1000 180V330H0Z" fill="url(#ws-hill)"/><path d="M0 268Q250 246 500 262T1000 252V500H0Z" fill="url(#ws-ground)"/></svg>
+    <svg class="wild-bg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s.prop()}</svg>`;
+}
+
+function startWild(c) {
+  const biome = c.biome, dino = getDino(), hatched = dinoHere(), info = c.dino ? WILD[c.id] : { name: CRITTER_NAMES[c.id], kind: "Critter" };
+  stopWorld();
+  resetRound();
+  const max = Math.round((hatched ? 32 + gameState.level * 0.5 : gameState.level < 3 ? 20 : 26) * (isAdvanced() ? 1.4 : 1));
+  wild = { id: c.id, dino: c.dino, biome, name: info.name, hp: max, max, phase: "mine", moves: [], turns: 0, left: 0, total: 1, last: performance.now(), timer: null };
+  document.getElementById("wild-scene").innerHTML = wildScene(biome);
+  document.getElementById("wild-foe").innerHTML = `<div class="wild-body">${c.dino ? wildPic(c.id) : pic(c.id)}</div>`;
+  document.getElementById("wild-foe").className = "wild-foe enter";
+  document.getElementById("wild-me").innerHTML = hatched ? `<span class="face"><span>${dinoPic(dino, gameState.level, getCurrentEvolution(dino).emoji, gameState.equipment)}</span></span>` : `<span class="face"><span class="wild-person">${person(myLook(), "left")}</span></span>`;
+  document.getElementById("wild-me").className = "battle-dino" + (hatched ? "" : " human");
+  const buddy = worldSave().buddy;
+  document.getElementById("wild-buddy").innerHTML = hatched && buddy && buddy !== c.id ? wildPic(buddy) : "";
+  document.getElementById("wild-foe-name").textContent = info.name;
+  document.getElementById("wild-foe-kind").textContent = c.dino ? info.kind + (worldSave().friends.includes(c.id) ? " · friend" : "") : "Wild critter";
+  document.getElementById("wild-me-name").textContent = hatched ? dino.name : "Your egg";
+  buildKeyboard("kb-wild");
+  showScreen("screen-wild");
+  renderWildBars();
+  wildSay(c.dino ? `A wild ${info.name} wants to play!` : `A ${info.name} is after your ${hatched ? "lunch" : "egg"}!`);
+  typing.start();
+  typing.onCorrect = renderWildMoves;
+  typing.onWrong = () => playClass("wild-moves", "wrong-flash", 200);
+  typing.onComplete = onWildWord;
+  myTurn();
+  wild.timer = setInterval(wildClock, 50);
+}
+function cleanupWild() {
+  if (!wild) return;
+  clearInterval(wild.timer);
+  typing.onCorrect = typing.onWrong = typing.onComplete = null;
+  typing.setTarget("");
+  typing.stop();
+  wild = null;
+  document.getElementById("wild-moves").innerHTML = "";
+}
+// Runs later, but only if this battle is still going
+function wildLater(ms, fn) { const mine = wild; setTimeout(() => { if (wild === mine && wild) fn(); }, ms); }
+const wildSay = (text) => { document.getElementById("wild-say").textContent = text; };
+function renderWildBars() {
+  const set = (who, hp, max) => {
+    document.getElementById(`wild-${who}-fill`).style.width = clamp(hp / max * 100, 0, 100) + "%";
+    document.getElementById(`wild-${who}-hp`).textContent = Math.ceil(Math.max(0, hp)) + "/" + max;
+  };
+  set("foe", wild.hp, wild.max);
+  set("me", gameState.hp, gameState.maxHp);
+  document.getElementById("wild-me-level").textContent = "Lv " + gameState.level;
+  document.getElementById("wild-me-xp").style.width = clamp(gameState.xp / GAME_DATA.xpToLevel(gameState.level) * 100, 0, 100) + "%";
+}
+function renderWildMoves() {
+  if (!wild) return;
+  const started = typing.typedIndex > 0;
+  document.getElementById("wild-moves").innerHTML = wild.moves.map(m => {
+    const mine = m.word === typing.target, n = mine ? typing.typedIndex : 0;
+    return `<div class="move ${m.cls || ""} ${started && wild.moves.length > 1 ? (mine ? "chosen" : "dimmed") : ""}"><div class="label">${m.label}</div>
+      <div class="word-bubble ${mine ? "active" : ""}"><span class="typed">${escapeHTML(m.word.slice(0, n))}</span><span>${escapeHTML(m.word.slice(n))}</span></div>
+      ${m.act === "block" ? `<div class="timer" style="transform:scaleX(${clamp(wild.left / wild.total, 0, 1)})"></div>` : ""}</div>`;
+  }).join("");
+}
+function setWildMoves(moves, mod = null) {
+  wild.moves = moves;
+  typing.setTarget(moves[0].word, mod);
+  typing.choices = moves.length > 1 ? moves.map(m => m.word) : null;
+  renderWildMoves();
+}
+function myTurn() {
+  const lists = GAME_DATA.wordLists, level = gameState.level, old = wild.moves.map(m => m.word), used = new Set();
+  wild.phase = "mine";
+  const word = (...from) => {
+    const list = from.flat(), fresh = list.filter(w => !used.has(w[0]) && !old.includes(w)), any = list.filter(w => !used.has(w[0]));
+    const w = pickForPractice([fresh.length ? fresh : any]) || pick(fresh.length ? fresh : any);
+    used.add(w[0]);
+    return w;
+  };
+  if (!dinoHere()) { setWildMoves([{ act: "hit", label: "👋 Shoo it away!", word: word(lists[eggWords()]) }]); return; }
+  const moves = [];
+  if (wild.dino && wild.hp <= wild.max * 0.55 && !worldSave().friends.includes(wild.id)) {
+    const name = wild.name.toLowerCase();
+    used.add(name[0]);
+    moves.push({ act: "friend", label: "🤝 Make friends", word: name, cls: "right-one" });
+    wildSay(`${wild.name} is getting tired. Type its name to make friends!`);
+  }
+  const up = isAdvanced() ? 1 : 0;
+  moves.unshift({ act: "hit", label: "⚔️ Bite", word: word(level < 20 ? [...lists[4 + up], ...lists[5]] : lists[level < 35 ? 5 + up : 6]) }, { act: "power", label: "💥 Power leap", word: word(level < 16 ? lists[6] : lists[7]) });
+  setWildMoves(moves);
+}
+const BLOCK_WORDS = ["duck", "jump", "dodge", "hop", "block", "roll", "guard", "shield", "leap", "skip", "zip", "dash"];
+function foeTurn() {
+  wild.phase = "foe";
+  const combos = combosOn(), mod = dinoHere() && combos.length && Math.random() < 0.5 ? pick(combos) : null;
+  const word = mod ? comboWord(mod) : dinoHere() ? pick(BLOCK_WORDS.filter(w => gameState.level >= 16 || w.length <= 5)) : pick(GAME_DATA.wordLists[eggWords()]);
+  wild.mod = mod;
+  wild.total = wild.left = Math.max(isAdvanced() ? 1500 : 3200, (word.length + 3) * letterMs() * (isAdvanced() ? 0.9 : 1.3) * (1 + (accessoryBonus().slowField || 0)) + (accessoryBonus().predatorPause ? 1500 : 0));
+  wildSay(`${wild.name} attacks! Quick, ${mod ? "hold " + COMBOS[mod].label + " and press the letter" : "type to block"}!`);
+  document.getElementById("wild-foe").classList.add("rearing");
+  setWildMoves([{ act: "block", label: mod ? `⚡ Hold ${COMBOS[mod].label}` : dinoHere() ? "🛡️ Block" : "🛡️ Protect the egg", word, cls: "block" }], mod);
+}
+function wildClock() {
+  const now = performance.now(), dt = Math.min(200, now - wild.last);
+  wild.last = now;
+  if (frozenAt || wild.phase !== "foe") return;
+  wild.left -= dt;
+  const bar = document.querySelector("#wild-moves .timer");
+  if (bar) bar.style.transform = `scaleX(${clamp(wild.left / wild.total, 0, 1)})`;
+  if (wild.left <= 0) foeHits(false);
+}
+function wildWait() { // nothing to type while something is happening
+  wild.phase = "wait";
+  wild.old = wild.moves;
+  typing.setTarget("");
+  document.getElementById("wild-moves").innerHTML = "";
+}
+function onWildWord(ms, chars, errors) {
+  const move = wild.moves.find(m => m.word === typing.target);
+  if (!move || wild.phase === "wait" || wild.phase === "over") return;
+  scoreWord(ms, chars, errors, document.getElementById("wild-me"), wild.mod ? COMBOS[wild.mod].bonus : 0);
+  if (wild.mod) noteCombo({ mod: wild.mod });
+  wild.mod = null;
+  renderWildBars();
+  if (move.act === "block") foeHits(true);
+  else if (move.act === "friend") makeFriend();
+  else hitFoe(move, errors);
+}
+function hitFoe(move, errors) {
+  const buddy = document.getElementById("wild-buddy"), helps = buddy.innerHTML !== "";
+  let damage = (move.act === "power" ? 17 : 11) * (errors ? 1 : 1.25) * (1 + getEquippedWeaponXPBonus());
+  if (helps) damage *= 1.2;
+  damage = Math.round(damage);
+  wild.hp = Math.max(0, wild.hp - damage);
+  wild.turns++;
+  const from = document.getElementById("wild-me"), a = from.getBoundingClientRect(), b = document.getElementById("wild-foe").getBoundingClientRect();
+  from.style.setProperty("--tx", b.left + b.width * 0.3 - a.left - a.width / 2 + "px");
+  from.style.setProperty("--ty", b.bottom - a.bottom + "px");
+  playClass("wild-me", dinoHere() ? (move.act === "power" ? "power" : "strike") : "hop", 700);
+  if (helps) playClass("wild-buddy", "hop", 400);
+  wildWait();
+  wildLater(330, () => {
+    starOn("wild-foe", false);
+    playClass("wild-foe", "hurt", 450);
+    showFloatUp("-" + damage, document.getElementById("wild-foe"));
+    playNom();
+    renderWildBars();
+  });
+  if (wild.hp <= 0) wildLater(650, () => wildOver("won"));
+  else wildLater(800, () => { // the first levels go easy: it only attacks every other turn
+    if (gameState.level < 4 && wild.turns % 2) { wildSay("Good one! Again!"); myTurn(); } else foeTurn();
+  });
+}
+function foeHits(blocked) {
+  const foe = document.getElementById("wild-foe");
+  wildWait();
+  foe.classList.remove("rearing");
+  playClass("wild-foe", "lunge", 600);
+  wildLater(260, () => {
+    starOn("wild-me", blocked);
+    if (blocked) { playClass("wild-me", "guard", 700); wildSay("Blocked! Nothing hurts."); return; }
+    const hurt = Math.max(3, Math.round((9 + gameState.level * 0.25) * (isAdvanced() ? 1.3 : 1) * (1 - getDamageReduction())));
+    gameState.hp = Math.max(0, gameState.hp - hurt);
+    playClass("wild-me", "struck", 450);
+    showFloatUp("-" + hurt + " ❤️", document.getElementById("wild-me"));
+    playWrong();
+    renderWildBars();
+    wildSay("Ouch! Your turn now.");
+  });
+  wildLater(800, () => { if (gameState.hp <= 0) wildOver("lost"); else myTurn(); });
+}
+function makeFriend() {
+  const save = worldSave(), foe = document.getElementById("wild-foe"), box = foe.getBoundingClientRect();
+  save.friends.push(wild.id);
+  if (!save.buddy) save.buddy = wild.id;
+  foe.classList.add("happy");
+  confettiBurst(box.left + box.width / 2, box.top + box.height / 2, 50);
+  playLevelUp();
+  wildOver("friend");
+}
+function wildOver(how) {
+  const need = GAME_DATA.xpToLevel(gameState.level), foe = document.getElementById("wild-foe");
+  wildWait();
+  wild.phase = "over";
+  if (how === "won") {
+    foe.classList.add(wild.dino ? "tired" : "gone");
+    awardXP(Math.round(need * (dinoHere() ? 0.45 : 0.2)), document.getElementById("wild-me"));
+    wildSay(wild.dino ? `${wild.name} gives up. Good game!` : `The ${wild.name} runs away!`);
+    playLevelUp();
+  } else if (how === "friend") {
+    awardXP(Math.round(need * 0.8), document.getElementById("wild-me"));
+    wildSay(`${wild.name} is your friend now! Find it in your 📖 Dino Book.`);
+  } else {
+    wildSay(dinoHere() ? `${getDino().name} needs a rest. Back to the warm spring!` : "Your egg is cold. Back to the warm spring!");
+    gameState.hp = gameState.maxHp;
+    Object.assign(worldSave(), { x: START.x + 3, y: START.y, dir: "up" });
+  }
+  renderWildBars();
+  saveGame();
+  wildLater(how === "friend" ? 2600 : 1500, leaveWild);
+}
+function leaveWild() {
+  cleanupWild();
+  continueAfterRound(); // picks up hatching and growing up as well
+}
+document.getElementById("wild-leave").addEventListener("click", () => { if (wild && wild.phase !== "over") leaveWild(); });
+
+/* ────────────────────────────────────────────────────────────────────────────
+   DINO BOOK PANEL: friends, who walks along, and hats
+   ────────────────────────────────────────────────────────────────────────── */
+function toggleBook() {
+  if (closedPanel("screen-book")) return;
+  renderBook();
+  showPanel("screen-book");
+}
+function renderBook() {
+  if (!gameState.selectedDino) return;
+  const save = worldSave(), ids = Object.keys(WILD), where = { meadow: "the meadow", forest: "Fern Forest", shore: "Shell Beach", lava: "Lava Mountain" };
+  document.getElementById("book-body").innerHTML = `<p class="book-count">${save.friends.length} of ${ids.length} dino friends</p>
+    <div class="book-grid">${ids.map(id => {
+      const d = WILD[id], mine = save.friends.includes(id), on = save.buddy === id;
+      return `<button class="book-card ${mine ? "" : "unknown"} ${on ? "on" : ""}" ${mine ? `data-buddy="${id}"` : "disabled"}>${wildPic(id)}<b>${mine ? d.name : "???"}</b>
+        <small>${mine ? d.kind : "Lives in " + where[d.biome]}</small>${mine ? `<p>${d.fact}</p><span class="tag">${on ? "✓ Walking with you" : "Tap to walk together"}</span>` : ""}</button>`; }).join("")}</div>
+    <h3>Hats</h3><div class="hat-row">${Object.keys(HATS).map(h => { const mine = save.hats.includes(h);
+      return `<button class="hat-card ${mine ? "" : "unknown"} ${save.hat === h ? "on" : ""}" ${mine ? `data-hat="${h}"` : "disabled"}>${person({ hat: h })}<small>${mine ? HATS[h].name : "In a treasure chest"}</small></button>`; }).join("")}</div>`;
+  document.querySelectorAll("#book-body [data-buddy]").forEach(b => b.addEventListener("click", () => { save.buddy = save.buddy === b.dataset.buddy ? null : b.dataset.buddy; bookChanged(); }));
+  document.querySelectorAll("#book-body [data-hat]").forEach(b => b.addEventListener("click", () => { save.hat = b.dataset.hat; bookChanged(); }));
+}
+function bookChanged() { saveGame(); renderBook(); if (world) world.changed = true; }
+document.getElementById("book-close").addEventListener("click", () => showPanel());
+
+/* ────────────────────────────────────────────────────────────────────────────
+   MUSIC
+   Four free (CC0) songs, kept in the music folder and loaded when they are first needed.
+   Each file starts and ends with a quarter second of its other end, so looping between
+   the two marks never clicks.
+   ────────────────────────────────────────────────────────────────────────── */
+const SONGS = { walk: 33.100045, town: 52.845708, wild: 152, boss: 129.6 };
+window.DINO_SONGS = window.DINO_SONGS || {};
+const music = {
+  on: localStorage.getItem("dinoType_music") !== "off",
+  now: null, playing: null, ready: {}, // song name -> the decoded sound, or a promise of it
+  wanted() {
+    if (activeScreen === "screen-battle") return "boss";
+    if (activeScreen === "screen-wild") return "wild";
+    if (activeScreen === "screen-world" && gameState.world && !inVillage(gameState.world.x, gameState.world.y)) return "walk";
+    return "town";
+  },
+  load(name) {
+    return music.ready[name] = music.ready[name] || new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.src = "music/" + name + ".js";
+      s.onload = () => {
+        const text = atob(window.DINO_SONGS[name]), bytes = new Uint8Array(text.length);
+        for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+        delete window.DINO_SONGS[name];
+        audioCtx.decodeAudioData(bytes.buffer, ok, no);
+      };
+      s.onerror = no;
+      document.head.appendChild(s);
+    });
+  },
+  update() {
+    if (!audioCtx) return; // browsers stay silent until the first click or key
+    const name = music.on && !document.hidden ? music.wanted() : null;
+    if (name === music.now) return;
+    music.now = name;
+    if (music.playing) {
+      const { gain, source } = music.playing, t = audioCtx.currentTime;
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setValueAtTime(gain.gain.value, t);
+      gain.gain.linearRampToValueAtTime(0, t + 0.5);
+      source.stop(t + 0.55);
+      music.playing = null;
+    }
+    if (!name) return;
+    music.load(name).then(sound => {
+      if (music.now !== name || music.playing) return;
+      const source = audioCtx.createBufferSource(), gain = audioCtx.createGain(), t = audioCtx.currentTime;
+      source.buffer = sound; source.loop = true;
+      source.loopStart = 0.25; source.loopEnd = 0.25 + SONGS[name];
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.28, t + 0.6);
+      source.connect(gain); gain.connect(audioCtx.destination);
+      source.start(0, 0.25);
+      music.playing = { source, gain, name };
+    }).catch(() => {}); // no music folder: the game is just quiet
+  },
+  toggle() {
+    ensureAudio();
+    music.on = !music.on;
+    localStorage.setItem("dinoType_music", music.on ? "on" : "off");
+    music.update();
+    music.label();
+  },
+  label() { document.querySelectorAll("[data-music]").forEach(b => { b.textContent = (music.on ? "🎵" : "🔇") + (b.dataset.music ? (music.on ? " Music on" : " Music off") : ""); }); }
+};
+document.querySelectorAll("[data-music]").forEach(b => b.addEventListener("click", () => { music.toggle(); b.blur(); }));
+music.label();
+for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, () => { ensureAudio(); if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); music.update(); });
+document.addEventListener("visibilitychange", () => music.update());
+
+/* ────────────────────────────────────────────────────────────────────────────
    BUTTON WIRING
    ────────────────────────────────────────────────────────────────────────── */
 // Beginner or Advanced, and the extra keys. Shown for a new game and on the pause screen.
@@ -5797,6 +7222,11 @@ document.getElementById("inc-btn-equip").addEventListener("click", toggleEquip);
 document.getElementById("feed-btn-equip").addEventListener("click", toggleEquip);
 document.getElementById("inc-btn-map").addEventListener("click", toggleRoadmap);
 document.getElementById("feed-btn-map").addEventListener("click", toggleRoadmap);
+document.getElementById("wld-btn-map").addEventListener("click", toggleRoadmap);
+document.getElementById("wld-btn-equip").addEventListener("click", toggleEquip);
+document.getElementById("wld-btn-stats").addEventListener("click", toggleStats);
+document.getElementById("wld-btn-book").addEventListener("click", toggleBook);
+document.getElementById("wld-btn-title").addEventListener("click", goToMyHome);
 document.getElementById("inc-btn-title").addEventListener("click", goToMyHome);
 document.getElementById("feed-btn-title").addEventListener("click", goToMyHome);
 
@@ -5806,6 +7236,8 @@ function goToMyHome() {
   cleanupIncubation();
   cleanupFeed();
   cleanupBattle();
+  cleanupWild();
+  stopWorld();
   clearInterval(milestone.timer);
   clearPowerups();
   document.getElementById("toast").classList.remove("show");
@@ -5905,7 +7337,7 @@ function showMyHome() {
 document.getElementById("mh-play").addEventListener("click", () => { ensureAudio(); resumeGame(); });
 // The same three buttons on top of every side panel, which can cover the ones behind it
 document.querySelectorAll(".panel-switch").forEach(row => {
-  for (const [id, label, open] of [["screen-roadmap", "🗺️ Map", toggleRoadmap], ["screen-equipment", "🗡️ Gear", toggleEquip], ["screen-stats", "📊 Stats", toggleStats]]) {
+  for (const [id, label, open] of [["screen-roadmap", "🗺️ Map", toggleRoadmap], ["screen-equipment", "🗡️ Gear", toggleEquip], ["screen-stats", "📊 Stats", toggleStats], ["screen-book", "📖 Dinos", toggleBook]]) {
     const b = document.createElement("button");
     b.textContent = label;
     b.classList.toggle("on", row.parentElement.id === id);
