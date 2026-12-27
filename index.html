@@ -6875,7 +6875,10 @@ function arenaTick(now) {
     me.x = d.x0 + (d.x - d.x0) * d.t; me.y = d.y0 + (d.y - d.y0) * d.t;
     if (d.hit) for (const f of [...k.foes]) if (!d.done.has(f) && gapTo(f) < 1) { d.done.add(f); if (d.hit === "push") daze(f, 1.6); else hurtFoe(f, 1, d.hit); }
     if (d.t >= 1 && d.foe && !d.done.has(d.foe) && k.foes.includes(d.foe)) { d.done.add(d.foe); hurtFoe(d.foe, 1, d.hit); } // a rock in the way does not make a double-click miss
-    if (d.t >= 1) k.dash = null;
+    if (d.t >= 1) { // a pounce ends with a jump back to where it began
+      k.dash = d.foe ? { x0: me.x, y0: me.y, x: d.x0, y: d.y0, t: 0, done: new Set() } : null;
+      if (d.foe) sweep(320, 520, 0.14, 0.06);
+    }
     moved = 1;
     if (arena !== k || k.state !== "play") return;
   }
