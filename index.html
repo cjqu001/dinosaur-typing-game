@@ -7367,7 +7367,7 @@ function arenaKey(e) {
 document.addEventListener("keydown", (e) => {
   if (arenaBusy()) return;
   const k = arena;
-  if (k.state === "intro") { if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); if (!e.repeat) beginLevel(); } return; }
+  if (k.state === "intro") { if (e.defaultPrevented) return; if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); if (!e.repeat) beginLevel(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || k.state !== "play") return; // prevented: it was a letter of a word
   if (!k.job && /^Digit[1-4]$/.test(e.code)) { e.preventDefault(); if (!e.repeat) useItem(+e.code.slice(5) - 1); return; }
   if (k.job) { if (e.key.startsWith("Arrow") && !e.target.closest("input")) { e.preventDefault(); closeJob(); } return; }
@@ -8066,7 +8066,7 @@ kEl("r-home").addEventListener("click", () => leaveRun(() => showStages(stageSav
 const runKey = (e) => !!run && run.state === "play" && (e.repeat || e.key === " " || (!typing.typedIndex && "ws".includes(e.key.toLowerCase())));
 document.addEventListener("keydown", (e) => {
   if (activeScreen !== "screen-run" || !run || frozenAt || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (run.state === "intro") { if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); if (!e.repeat) beginRun(); } return; }
+  if (run.state === "intro") { if (e.defaultPrevented) return; if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); if (!e.repeat) beginRun(); } return; }
   if (run.state !== "play" || e.defaultPrevented) return;
   const dir = { KeyW: -1, ArrowUp: -1, KeyS: 1, ArrowDown: 1 }[e.code];
   if (dir) { e.preventDefault(); if (!e.repeat) { run.actions++; run.lane = clamp(run.lane + dir, 0, 2); tone(420, 0.04, "sine", 0.06); } }
