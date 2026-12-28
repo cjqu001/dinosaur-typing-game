@@ -1708,11 +1708,15 @@ button.btn.success   { background: var(--color-success); }
 .k-life b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; letter-spacing: 1px; color: #fff; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 5px #000; }
 .k-life.weak i { background: linear-gradient(#ffb08a 0 12%, #f04a32 45%, #b81f12 55%, #9d180d); } .k-life.weak { animation: k-weak 0.8s ease-in-out infinite alternate; } @keyframes k-weak { to { filter: brightness(1.35); } }
 .k-bar .icon-btn { background: var(--color-panel-light); color: var(--color-text); border: none; font-size: 20px; width: 38px; height: 38px; border-radius: 10px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.4); }
-.k-world { transition: top 0.35s ease-out; position: absolute; isolation: isolate; width: 13em; height: 8em; }
+.k-world { left: 0; top: 0; transform-origin: 0 0; will-change: transform; position: absolute; isolation: isolate; width: 13em; height: 8em; }
 .k-world > #k-things > *, .k-arrow { position: absolute; }
 
 .k-water { width: 1.02em; height: 1.02em; background: linear-gradient(170deg, #56c4e8, #2f8fc4); }
 .k-water::after { content: ""; position: absolute; left: 20%; top: 35%; width: 45%; height: 0.07em; border-radius: 1em; background: #fff; opacity: 0.6; animation: k-wave 2.6s ease-in-out infinite; }
+/* swimming: only the upper half shows, with a ring of waves */
+.k-me.wet .k-hero, .k-foe.wet .k-beast { clip-path: inset(-60% -30% 26% -30%); } .k-me.wet::before, .k-foe.wet::before { background: none; box-shadow: 0 0 0 0.05em rgba(255,255,255,0.75), 0 0 0 0.14em rgba(255,255,255,0.25); animation: k-ripple 1s ease-in-out infinite alternate; } @keyframes k-ripple { to { transform: scale(1.18); opacity: 0.6; } }
+.k-me.over .k-hero { translate: 0 -0.3em; }
+.k-splash { width: 0; height: 0; pointer-events: none; } .k-splash i { position: absolute; left: -0.12em; top: -0.3em; width: 0.24em; height: 0.3em; border-radius: 60% 60% 50% 50%; background: #d8f4ff; animation: k-drip 0.42s ease-out both; } .k-splash i:nth-child(1) { --dx: -0.6em; } .k-splash i:nth-child(3) { --dx: 0.6em; } @keyframes k-drip { 50% { opacity: 1; } to { transform: translate(var(--dx, 0), -0.8em) scale(0.5); opacity: 0; } }
 .k-plant { transform: translateY(-100%); } .k-plant svg { display: block; overflow: visible; }
 .k-station { width: 1em; transform: translateY(-100%); margin-top: -0.38em; }
 .k-station > svg { display: block; width: 1em; height: 1em; overflow: visible; }
@@ -1720,7 +1724,7 @@ button.btn.success   { background: var(--color-success); }
 .k-station.glow > svg { animation: k-glow 0.7s ease-in-out infinite alternate; }
 .k-arrow { z-index: 400; width: 0.62em; margin-left: -0.31em; animation: k-point 0.7s ease-in-out infinite; pointer-events: none; transform: translateY(-100%); } .k-arrow svg { display: block; width: 100%; }
 .k-ring-mark { width: 0.8em; height: 0.8em; margin: -0.4em; border-radius: 50%; border: 0.08em solid #7bff8a; animation: k-click 0.45s ease-out both; pointer-events: none; } .k-ring-mark.on-thing { border-color: var(--color-xp); }
-.k-boss { width: 0; height: 0; } .k-boss .boss { position: absolute; width: 4.4em; left: -2.2em; bottom: 0; } .k-boss .boss.dizzy::before { font-size: 0.7em; }
+.k-boss { width: 0; height: 0; } .k-boss .boss { position: absolute; width: 3.74em; left: -1.87em; bottom: 0; } .k-boss .boss.dizzy::before { font-size: 0.7em; }
 .k-warn { width: 1em; height: 1em; background: rgba(232,40,50,0.5); box-shadow: inset 0 0 0 0.05em #ff5a5a; animation: k-glow 0.28s linear infinite alternate; } .k-warn svg { display: none; }
 .k-warn.strike { background: rgba(60,20,20,0.5); animation: none; } .k-warn.strike svg { display: block; width: 1em; margin-top: -0.25em; animation: k-pop 0.18s ease-out; }
 .k-throw { width: 0.9em; transform: translate(-50%, -50%); pointer-events: none; }
@@ -1825,7 +1829,7 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .k-defend.safe { background: #6d5a32; border-color: #ffe9a8; animation: none; }
 .k-defend em { display: block; font: 600 20px 'Fredoka', cursive; } .k-defend > div { display: flex; gap: 4px; }
 .k-defend span { display: block; min-width: 40px; padding: 2px 5px; border-radius: 8px; background: #fff; color: #7a0d16; } .k-defend span.on { outline: 3px solid var(--color-xp); }
-.k-defend small { display: block; font-size: 11px; line-height: 1.1; font-weight: 700; } .k-defend b { display: block; font: 700 24px/1.05 'Nunito', sans-serif; letter-spacing: 1px; } .k-defend u { color: #2f9a3a; text-decoration: none; }
+.k-defend small { display: block; font-size: 11px; line-height: 1.1; font-weight: 700; } .k-defend b { display: block; font: 700 20.4px/1.05 'Nunito', sans-serif; letter-spacing: 1px; } .k-defend u { color: #2f9a3a; text-decoration: none; }
 .k-defend i { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 4px; border-radius: 3px; background: #ffd24d; transform-origin: 0 50%; animation: k-drain var(--wind, 2s) linear both; }
 @keyframes k-drain { to { transform: scaleX(0); } }
 @keyframes k-alarm { to { box-shadow: 0 0 0 5px rgba(255,30,40,0.35), 0 4px 10px rgba(0,0,0,0.4); } }
@@ -1851,11 +1855,13 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .k-foe.beaten .k-beast { animation: k-away 0.65s ease-out both; } .k-foe.beaten .k-tag, .k-foe.beaten::before { display: none; }
 .k-tag { position: absolute; left: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.06em; white-space: nowrap; pointer-events: none; transition: translate 0.15s; }
 .k-foe.west .k-tag { transform: translateX(-0.4em); align-items: flex-start; } .k-foe.east .k-tag { transform: translateX(calc(-100% + 0.4em)); align-items: flex-end; }
+.k-foe.off .k-tag { bottom: auto !important; left: 0; top: 0; transform: translate(-50%, -50%); transition: none; align-items: center; }
+.k-foe.off .k-tag::after { content: ""; position: absolute; border: 9px solid transparent; } .k-foe.off[data-side="left"] .k-tag::after { right: 100%; bottom: 6px; border-right-color: #ffd24d; } .k-foe.off[data-side="right"] .k-tag::after { left: 100%; bottom: 6px; border-left-color: #ffd24d; } .k-foe.off[data-side="up"] .k-tag::after { bottom: 100%; border-bottom-color: #ffd24d; } .k-foe.off[data-side="down"] .k-tag::after { top: 100%; border-top-color: #ffd24d; }
 .k-foe.low .k-tag { bottom: auto !important; top: 0.15em; } /* near the top edge the word hangs below, clear of the messages */
-.k-sign { display: flex; align-items: center; gap: 0.3em; font: 700 max(15px, 0.26em)/1.2 'Nunito', sans-serif; color: #2d1b10; padding: 0.12em 0.55em; border-radius: 1em; background: #fff8e8; border: 0.08em solid #2d1b10; }
+.k-sign { display: flex; align-items: center; gap: 0.3em; font: 700 max(13px, 0.221em)/1.2 'Nunito', sans-serif; color: #2d1b10; padding: 0.12em 0.55em; border-radius: 1em; background: #fff8e8; border: 0.08em solid #2d1b10; }
 .k-sign svg { width: 0.95em; height: 1.35em; } .k-sign .tap { fill: #ff3b3b; animation: k-tap 1.3s linear infinite; } @keyframes k-tap { 0%, 9%, 26%, 100% { opacity: 0; } 10%, 17%, 27%, 34% { opacity: 1; } 18%, 25%, 35% { opacity: 0; } }
-.k-hp { display: flex; gap: 0.05em; } .k-hp i { width: 0.24em; height: 0.12em; border-radius: 0.04em; background: #3a1a14; border: 0.02em solid #fff; } .k-hp i.on { background: #ff4b4b; }
-.k-target { font: 700 max(24px, 0.44em)/1.15 'Nunito', sans-serif; letter-spacing: 1px; padding: 0 0.4em; border-radius: 0.35em; background: #fff8e8; color: #2d1b10; border: 3px solid #6b4226; } .k-target.on { border-color: var(--color-xp); box-shadow: 0 0 0 3px rgba(255,215,0,0.45); } .k-target u { color: #2f9a3a; text-decoration: none; }
+.k-hp { display: flex; gap: 0.05em; } .k-hp i { width: 0.2em; height: 0.1em; border-radius: 0.04em; background: #3a1a14; border: 0.02em solid #fff; } .k-hp i.on { background: #ff4b4b; }
+.k-target { font: 700 max(20.4px, 0.374em)/1.15 'Nunito', sans-serif; letter-spacing: 1px; padding: 0 0.4em; border-radius: 0.35em; background: #fff8e8; color: #2d1b10; border: 3px solid #6b4226; } .k-target.on { border-color: var(--color-xp); box-shadow: 0 0 0 3px rgba(255,215,0,0.45); } .k-target u { color: #2f9a3a; text-decoration: none; }
 /* the size is set on the inside: on the outside it would also shrink left and top, and draw the thing in the wrong place */
 .k-drop { pointer-events: none; } .k-drop span { position: absolute; font-size: 0.68em; line-height: 1; transform: translate(-50%, -80%); animation: k-point 0.7s ease-in-out infinite; }
 .k-swipe { width: 0.9em; height: 0.9em; margin: -0.45em; pointer-events: none; animation: k-swipe 0.18s ease-out both; } .k-swipe svg { display: block; width: 100%; }
@@ -1948,7 +1954,7 @@ button.hud-block:hover { filter: brightness(1.2); }
 .r-me.spin .k-hero > * { animation: r-spin 0.4s linear !important; } .r-me.hurt { animation: k-blink 0.2s linear infinite; } .r-me.wet .k-hero { clip-path: inset(-60% -30% 22% -30%); }
 @keyframes r-spin { to { transform: rotate(-360deg); } }
 .r-boxes { position: absolute; left: 0; bottom: -0.3em; } .r-boxes i { position: absolute; width: 1.15em; height: 1.15em; left: 0; bottom: 0; border-radius: 0.08em; background: linear-gradient(45deg, transparent 44%, #7a4a1e 45% 55%, transparent 56%), linear-gradient(-45deg, transparent 44%, #7a4a1e 45% 55%, transparent 56%), #c98a45; box-shadow: inset 0 0 0 0.1em #8f5a26, inset 0 0 0 0.13em #5f3812; } .r-boxes i:nth-child(1) { bottom: 2.2em; left: 0.2em; } .r-boxes i:nth-child(2) { bottom: 1.1em; left: 0.1em; }
-.r-crate .k-target { position: absolute; left: 0; bottom: 3.3em; transform: none; font-size: max(30px, 0.55em); white-space: nowrap; } .r-crate.no .k-target { animation: k-shake 0.2s linear 2; background: #ffd0d0; }
+.r-crate .k-target { position: absolute; left: 0; bottom: 3.3em; transform: none; font-size: max(25.5px, 0.4675em); white-space: nowrap; } .r-crate.no .k-target { animation: k-shake 0.2s linear 2; background: #ffd0d0; }
 .r-crate.smashed .k-target { display: none; } .r-crate.smashed i { animation: r-smash 0.5s ease-out both; } .r-crate.smashed i:nth-child(1) { --dx: 3em; --dy: -3em; } .r-crate.smashed i:nth-child(2) { --dx: 4em; --dy: -1.4em; } .r-crate.smashed i:nth-child(3) { --dx: 2.6em; --dy: 0.6em; }
 @keyframes r-smash { to { transform: translate(var(--dx), var(--dy)) rotate(300deg) scale(0.3); opacity: 0; } }
 .r-log i { position: absolute; left: -0.25em; bottom: -0.25em; width: 0.62em; height: 2.75em; border-radius: 0.31em; background: linear-gradient(90deg, #5f3812, #b57a3c 45%, #6d4318); box-shadow: 0.1em 0.1em 0 rgba(20,10,0,0.3); } .r-log i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.5em; border-radius: 50%; background: radial-gradient(#ffe0a8 0 25%, #c98a45 27% 48%, #ffe0a8 50% 65%, #8f5a26 68%); }
@@ -3029,7 +3035,7 @@ const GAME_DATA = {
     triceratops:  ["❤️", "Thick Skin", "20 more health"],
     pterodactyl:  ["🪽", "Wings", "Flies right over water"],
     velociraptor: ["⚡", "Lightning Legs", "Runs 25% faster"],
-    spinosaurus:  ["🌊", "River Hunter", "Swims through water, and fast"],
+    spinosaurus:  ["🌊", "River Hunter", "Swims as fast as it runs"],
     ankylosaurus: ["🔨", "Hammer Tail", "Every hit knocks back all critters close by"]
   };
   for (const [id, [icon, name, text]] of Object.entries(perks)) GAME_DATA.dinos[id].perk = { icon, name, text };
@@ -6416,10 +6422,10 @@ const SKILLS = {
 // Every critter fights in its own way. reach: how close it comes before it attacks, zone: how big the red area is,
 // near: where it stops walking, fly: seconds from the jump to the landing
 const FOES = {
-  raptor:   { pic: "🦎", hp: 1, speed: 1.45, size: 1, faces: 0,  attack: "pounce", reach: 2.5, near: 1,    zone: 0.95, fly: 0.34, ouch: "🐾 Scratched!" }, // jumps on the spot where the player stands
-  snake:    { pic: "🐍", hp: 1, speed: 0.75, size: 1, faces: -1, attack: "spit", reach: 9, near: 0, zone: 1.4, fly: 0.95, bite: 1.4, ouch: "🟢 Yuck, poison!" }, // slow. Spits poison from far away, then moves to another place. Bites whoever comes close
-  scorpion: { pic: "🦂", hp: 2, speed: 1.3, size: 1.05, faces: 0,  attack: "spin",   reach: 1.15, near: 1.1, zone: 1.55, fly: 0.3,  ouch: "⚡ Stung!" }, // spins its tail all around itself
-  carno:    { pic: "🦖", hp: 3, speed: 1.1,  size: 1.5, faces: -1, attack: "charge", reach: 3.2, near: 1.35, zone: 0.8,  fly: 0.5,  ouch: "💥 Trampled!" } // runs straight ahead and through
+  raptor:   { pic: "🦎", hp: 1, speed: 1.45, size: 0.85, faces: 0,  attack: "pounce", reach: 2.5, near: 1,    zone: 0.95, fly: 0.34, ouch: "🐾 Scratched!" }, // jumps on the spot where the player stands
+  snake:    { pic: "🐍", hp: 1, speed: 0.75, size: 0.85, faces: -1, attack: "spit", reach: 9, near: 0, zone: 1.4, fly: 0.95, bite: 1.4, ouch: "🟢 Yuck, poison!" }, // slow. Spits poison from far away, then moves to another place. Bites whoever comes close
+  scorpion: { pic: "🦂", hp: 2, speed: 1.3, size: 0.89, faces: 0,  attack: "spin",   reach: 1.15, near: 1.1, zone: 1.55, fly: 0.3,  ouch: "⚡ Stung!" }, // spins its tail all around itself
+  carno:    { pic: "🦖", hp: 3, speed: 1.1,  size: 1.28, faces: -1, attack: "charge", reach: 3.2, near: 1.35, zone: 0.8,  fly: 0.5,  ouch: "💥 Trampled!" } // runs straight ahead and through
 };
 // A shell has to be cracked before the word can be typed
 const SHELLS = {
@@ -6668,47 +6674,54 @@ const near4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], some = (n) => Math.floor(Math.
 let lastShape = -1;
 function layOut(level) {
   if (level.boss) return level.map;
-  const WIDE = level.board ? 23 : 21, HIGH = level.board ? 11 : 12; // the keyboard drawing leaves room for a wide, low map
+  const [WIDE, HIGH] = level.board ? [31, 15] : [29, 16]; // bigger than the screen: the view follows the dino
   const i = levelIndex(level.id), special = [...level.map.join("")].filter(c => c === "D" || c === "M");
   for (let round = 0; round < 300; round++) {
     const shape = some(SHAPES.length);
     if (shape === lastShape) continue;
     const g = Array.from({ length: HIGH }, (_, y) => Array.from({ length: WIDE }, (_, x) => x < 1 || y < 1 || x > WIDE - 2 || y > HIGH - 2 || SHAPES[shape](x, y, WIDE - 2, HIGH - 2) ? "#" : "."));
-    const at = (x, y) => (g[y] || [])[x] || "#", px = (WIDE - 1) / 2 - 1 + some(3), py = level.powers ? 7 + some(2) : 5 + some(2), home = (x, y) => Math.abs(x - px) < 2 && Math.abs(y - py) < 2; // room around the start
+    const at = (x, y) => (g[y] || [])[x] || "#", px = (WIDE - 1) / 2 - 1 + some(3), py = level.powers ? 10 + some(2) : 6 + some(3), home = (x, y) => Math.abs(x - px) < 2 && Math.abs(y - py) < 2; // room around the start
     const put = (x, y, c) => { if (at(x, y) !== "." || home(x, y)) return false; g[y][x] = c; return true; };
-    // water: a river with bridges, or ponds
-    const whole = level.powers && some(3) > 0; // nothing but a dash gets across this one
-    if (whole || level.powers) { const gap = 2 + some(WIDE - 4); for (let x = 1; x < WIDE - 1; x++) if (whole || Math.abs(x - gap) > 1) put(x, 4, "~"); }
-    else if (i > 0 && some(2)) {
-      if (some(2)) { const x = pick([5, WIDE - 6]), gap = 2 + some(HIGH - 5); for (let y = 1; y < HIGH - 1; y++) if (y < gap || y > gap + 2) put(x, y, "~"); }
-      else { const x = 3 + some(4), y = pick([1, HIGH - 3]); for (const [a, b] of [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]]) { put(x + a, y + b, "~"); if (i > 2) put(WIDE - 1 - x - a, HIGH - 1 - y - b, "~"); } }
+    // water, every now and then: a winding river with a bridge or two, or ponds. Everybody can swim, but slowly
+    const whole = level.powers && some(3) > 0, wet = level.powers ? "across" : Math.random() < (i ? 0.65 : 0.4) ? (i && some(2) ? pick(["down", "across"]) : "ponds") : ""; // whole: no bridge at all
+    if (wet === "ponds") for (let n = 1 + some(i ? 3 : 2); n > 0; n--) {
+      const cx = 4 + some(WIDE - 8), cy = 3 + some(HIGH - 6), rx = 2 + Math.random() * 1.4, ry = 1.2 + Math.random() * 0.8;
+      for (let y = 1; y < HIGH - 1; y++) for (let x = 1; x < WIDE - 1; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, "~");
+    } else if (wet) {
+      const down = wet === "down", long = down ? HIGH : WIDE, wide = down ? WIDE : HIGH, bridges = whole ? [] : [2 + some(long / 2 - 4), Math.floor(long / 2) + 1 + some(long / 2 - 5)];
+      let c = level.powers ? 5 : pick([Math.floor(wide / 3) - 1, Math.floor(wide * 2 / 3)]);
+      for (let a = 1; a < long - 1; a++) {
+        if (Math.random() < 0.3) c = clamp(c + pick([-1, 1]), 3, level.powers ? 6 : wide - 5);
+        if (bridges.some(b => a >= b && a < b + 3)) continue;
+        for (const o of [c, c + 1]) if (down) put(o, a, "~"); else put(a, o, "~");
+      }
     }
     // cover, in pairs that mirror each other: more of it in later levels, and always a way around it
     const turn = some(2), cover = [], rocks = [];
-    for (let n = 3 + Math.floor(i / 2) + some(2), t = 0; n > 0 && t < 160; t++) {
+    for (let n = 6 + i + some(3), t = 0; n > 0 && t < 400; t++) {
       const swap = some(2), fx = some(2) ? 1 : -1, fy = some(2) ? 1 : -1, x = 1 + some((WIDE - 1) / 2), y = 1 + some(HIGH - 2), c = some(2) ? "^" : "R";
       const one = pick(i ? COVER : COVER.slice(0, 3)).map(([a, b]) => swap ? [x + b * fx, y + a * fy] : [x + a * fx, y + b * fy]), two = one.map(([a, b]) => [WIDE - 1 - a, turn ? HIGH - 1 - b : b]);
       const clear = ([a, b], more) => at(a, b) === "." && !home(a, b) && !more.some(([p, q]) => Math.abs(p - a) < 2 && Math.abs(q - b) < 2) && (level.powers || around.every(([dx, dy]) => at(a + dx, b + dy) !== "#"));
       if (!one.every(o => clear(o, cover)) || !two.every(o => clear(o, [...cover, ...one]))) continue;
       cover.push(...one, ...two); rocks.push(...[...one, ...two].map(o => [...o, c])); n--;
     }
-    if (cover.length < 12) continue;
+    if (cover.length < 24) continue;
     rocks.forEach(([x, y, c]) => put(x, y, c));
     let ok = special.every(c => { for (let t = 0; t < 60; t++) { const x = 2 + some(WIDE - 4), y = 2 + some(HIGH - 4); if (at(x, y + 1) === "." && put(x, y, c)) return true; } return false; });
     // portals: two free spots far from each other
     const portals = [];
-    if (i > 2) for (let t = 0; t < 200 && portals.length < 2; t++) { const x = 1 + some(WIDE - 2), y = 1 + some(HIGH - 2); if (at(x, y) === "." && !home(x, y) && (!portals.length || Math.hypot(x - portals[0][0], y - portals[0][1]) > 9)) portals.push([x, y]); }
+    if (i > 2) for (let t = 0; t < 200 && portals.length < 2; t++) { const x = 1 + some(WIDE - 2), y = 1 + some(HIGH - 2); if (at(x, y) === "." && !home(x, y) && (!portals.length || Math.hypot(x - portals[0][0], y - portals[0][1]) > 11)) portals.push([x, y]); }
     ok = ok && (i < 3 || portals.length === 2);
     // caves: in the walls at the top and at both sides, never close together
     const caves = [], far = (x, y) => Math.hypot(x - px, y - py) > 4.5 && caves.every(c => Math.hypot(c[0] - x, c[1] - y) > 3) && portals.every(p => Math.hypot(p[0] - x, p[1] - y) > 1.5);
     const walls = (side) => { const list = []; for (let y = 0; y < HIGH - 1; y++) for (let x = 0; x < WIDE; x++) { const [dx, dy] = side; if (at(x, y) === "#" && at(x + dx, y + dy) === "." && at(x - dx, y - dy) === "#" && (dx ? y > 1 && (dx > 0 ? x < 7 : x > WIDE - 8) : y < 4 && (y === 0 || at(x, y - 1) === "#")) && far(x, y)) list.push([x, y]); } return list; };
-    for (const side of [[1, 0], [-1, 0], [0, 1], [0, 1], [0, 1], pick([[1, 0], [-1, 0]])]) { const list = walls(side); if (list.length) caves.push(pick(list)); }
+    for (const side of [[1, 0], [-1, 0], [0, 1], [0, 1], [0, 1], [1, 0], [-1, 0]]) { const list = walls(side); if (list.length) caves.push(pick(list)); }
     if (!ok || caves.length < 4) continue;
     // everything has to be in reach, without a step on a portal
     const seen = new Set([py * WIDE + px]), todo = [[px, py]];
     while (todo.length) { const [x, y] = todo.pop(); for (const [dx, dy] of near4) { const a = x + dx, b = y + dy, c = at(a, b), k = b * WIDE + a; if (seen.has(k) || !(c === "." || (whole && c === "~")) || portals.some(p => p[0] === a && p[1] === b)) continue; seen.add(k); todo.push([a, b]); } }
     const floor = g.flat().filter(c => c === "." || (whole && c === "~")).length;
-    if (floor < 110 || seen.size !== floor - portals.length || portals.some(([x, y]) => !near4.some(([dx, dy]) => seen.has((y + dy) * WIDE + x + dx)))) continue;
+    if (floor < 220 || seen.size !== floor - portals.length || portals.some(([x, y]) => !near4.some(([dx, dy]) => seen.has((y + dy) * WIDE + x + dx)))) continue;
     if (whole) {
       const land = new Set(); let parts = 0;
       g.forEach((row, y) => row.forEach((c, x) => { if (c !== "." || land.has(y * WIDE + x)) return; parts++; const todo = [[x, y]]; land.add(y * WIDE + x); while (todo.length) { const [p, q] = todo.pop(); for (const [dx, dy] of near4) { const k = (q + dy) * WIDE + p + dx; if (at(p + dx, q + dy) === "." && !land.has(k)) { land.add(k); todo.push([p + dx, q + dy]); } } } }));
@@ -6732,7 +6745,7 @@ function startArena(id) {
     level, map: layOut(level), portals: [], pools: [], modIn: 1, traps: !level.boss && levelIndex(id) > 3 ? { have: 2, wait: TRAP_WAIT, set: [] } : null, state: "intro", solid: [], stations: [], caves: [], queue: [...level.foes], defend: null, attackIn: 0, combo: 0, foes: [], drops: [], spells: [], buffs: {}, spellIn: 6, beaten: 0, total: level.foes.length || level.bites,
     hearts, maxHearts: hearts, hits: 0, safe: 0, job: null, path: [], then: null, spawnIn: 0.5, biteIn: 0, clock: 0, last: performance.now(), frame: 0, sayLeft: 0, xp: 0, learned: [], actions: 0,
     cool: { Q: 0, W: 0, E: 0, R: 0 }, fast: 0, mouse: null, lastWord: "", walked: 0, flowIn: 0,
-    me: { x: 6.5, y: 4.5, dir: "right", side: 1, walking: false }
+    cam: null, me: { x: 6.5, y: 4.5, dir: "right", side: 1, walking: false, wet: false }
   };
   resetRound();
   kEl("k-things").innerHTML = "";
@@ -6791,7 +6804,9 @@ function beginLevel() {
   kEl("k-tips").classList.remove("wait");
   document.activeElement.blur();
   arena.state = "play";
+  const cam = arena.cam;
   sizeArena();
+  if (cam) { arena.cam = cam; follow(0); } // glides over from the card
   arena.last = performance.now();
   startFighting();
   if (arena.traps && (gameState.trapsSet || 0) < 2) kSay("New: <b>traps!</b> Press <kbd>5</kbd> to set one where you stand.");
@@ -6809,18 +6824,42 @@ function cleanupArena() {
   typing.modOf = null;
   arena = null;
 }
-// The whole arena always fits: 1em is one tile
+// 1em is one tile. The screen shows a part of the map, and the view follows the dino
 function sizeArena() {
   if (!arena) return;
   const w = kView.clientWidth, h = kView.clientHeight, tips = kEl("k-tips").offsetHeight + 6, top = kEl("k-bar").offsetHeight + 16 + tips, { level } = arena;
   if (!w || !h) return;
   kView.style.setProperty("--tips", tips + "px");
-  const under = level.board ? kEl("kb-roar").offsetHeight + 12 : level.powers ? 74 : 0;
-  const tile = Math.max(20, Math.min(w / (arena.w + 0.6), (h - top - under) / (arena.h + (level.boss ? 1.6 : 0.6))));
-  arena.tile = tile;
-  const card = arena.state === "intro" && document.querySelector(".k-how"), y = top + (h - top - under - arena.h * tile) * (level.boss ? 0.62 : 0.5);
-  const down = card ? Math.max(0, Math.min(h - 14, card.offsetTop + card.offsetHeight + tile * (gameState.milestones.hatched ? 1.75 : 1.25)) - (y + arena.me.y * tile)) : 0;
-  Object.assign(kEl("k-world").style, { width: arena.w + "em", height: arena.h + "em", fontSize: tile + "px", left: (w - arena.w * tile) / 2 + "px", top: y + down + "px" });
+  const under = level.board ? kEl("kb-roar").offsetHeight + 12 : level.powers ? 74 : 0, [wide, high] = level.boss ? [arena.w, arena.h + 1] : level.board ? [23, 11] : [21, 12];
+  arena.tile = Math.max(20, Math.min(w / (wide + 0.6), (h - top - under) / (high + 0.6)));
+  arena.view = { l: 0, r: w, t: top, b: h - under };
+  Object.assign(kEl("k-world").style, { width: arena.w + "em", height: arena.h + "em", fontSize: arena.tile + "px" });
+  arena.cam = null;
+  follow(0);
+}
+// Where the top left corner of the map goes on the screen
+function camGoal() {
+  const { me, tile, view: v, w, h, level, state } = arena, W = w * tile, H = h * tile, edge = tile * 0.3;
+  const x = W <= v.r - v.l ? (v.l + v.r - W) / 2 : clamp((v.l + v.r) / 2 - me.x * tile, v.r - W - edge, v.l + edge);
+  let y = H <= v.b - v.t ? v.t + (v.b - v.t - H) * (level.boss ? 0.62 : 0.5) : clamp((v.t + v.b) / 2 - (me.y - 0.4) * tile, v.b - H - edge, v.t + edge);
+  const card = state === "intro" && document.querySelector(".k-how"), full = kView.clientHeight; // the card must not hide the dino
+  if (card) y = Math.max(y, Math.min(full - 14, card.offsetTop + card.offsetHeight + tile * (gameState.milestones.hatched ? 1.75 : 1.25)) - me.y * tile);
+  return { x, y };
+}
+function follow(dt) {
+  const k = arena;
+  if (!k.view) return;
+  const to = camGoal(), c = k.cam || (k.cam = { ...to }), t = 1 - Math.exp(-7 * dt);
+  c.x += (to.x - c.x) * t; c.y += (to.y - c.y) * t;
+  const at = `translate(${Math.round(c.x)}px, ${Math.round(c.y)}px)`;
+  if (at !== k.camAt) kEl("k-world").style.transform = k.camAt = at;
+}
+// Is a spot outside the part of the map that is on the screen?
+function offScreen(x, y, tall = 0.5) {
+  const { cam, view: v, tile } = arena;
+  if (!cam) return false;
+  const a = cam.x + x * tile, b = cam.y + y * tile;
+  return a < v.l + tile * 0.2 || a > v.r - tile * 0.2 || b < v.t + tile * 0.4 || b - tall * tile > v.b;
 }
 window.addEventListener("resize", sizeArena);
 
@@ -6840,7 +6879,7 @@ function renderScore() {
 /* ───────── Moving ───────── */
 const solidAt = (x, y) => x < 0 || y < 0 || x >= arena.w || y >= arena.h ? 1 : arena.solid[y * arena.w + x];
 const HALF = 0.27; // how wide the player is, from the middle
-const fits = (x, y) => ![[x - HALF, y - HALF], [x + HALF, y - HALF], [x - HALF, y + HALF], [x + HALF, y + HALF]].some(([a, b]) => { const w = solidAt(Math.floor(a), Math.floor(b)); return w && !(w === 2 && crossesWater()); });
+const fits = (x, y) => ![[x - HALF, y - HALF], [x + HALF, y - HALF], [x - HALF, y + HALF], [x + HALF, y + HALF]].some(([a, b]) => { return solidAt(Math.floor(a), Math.floor(b)) === 1; }); // water is fine: everybody swims
 function moveMe(dx, dy) {
   const { me } = arena, x0 = me.x, y0 = me.y;
   if (fits(me.x + dx, me.y)) me.x += dx;
@@ -6861,30 +6900,33 @@ function face(dx, dy) {
 }
 const around = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 // Steps from one tile to every other tile that can be walked to
-function flood(tx, ty, wet = false, shun = []) { // wet: water is no problem, shun: tiles to stay off
+function flood(tx, ty, wet = 0, shun = []) { // wet: how many steps a water tile counts for, 0 for no swimming. shun: tiles to stay off
   const solid = (x, y) => { const w = solidAt(x, y); return (w && !(wet && w === 2)) || shun.some(p => Math.floor(p.x) === x && Math.floor(p.y) === y); };
-  const W = arena.w, steps = new Array(W * arena.h).fill(Infinity), queue = [[tx, ty]], from = new Map();
+  const W = arena.w, steps = new Array(W * arena.h).fill(Infinity), rounds = [[[tx, ty]]], from = new Map();
   steps[ty * W + tx] = 0;
-  while (queue.length) {
-    const [x, y] = queue.shift(), k = y * W + x;
+  for (let s = 0; s < rounds.length; s++) for (const [x, y] of rounds[s] || []) {
+    const k = y * W + x;
+    if (steps[k] !== s) continue; // there was a shorter way
     for (const [dx, dy] of around) {
       const nx = x + dx, ny = y + dy, n = ny * W + nx;
-      if (solid(nx, ny) || steps[n] < Infinity || (dx && dy && (solid(nx, y) || solid(x, ny)))) continue;
-      steps[n] = steps[k] + 1; from.set(n, k); queue.push([nx, ny]);
+      if (solid(nx, ny) || (dx && dy && (solid(nx, y) || solid(x, ny)))) continue;
+      const to = s + (solidAt(nx, ny) === 2 ? wet : 1);
+      if (to >= steps[n]) continue;
+      steps[n] = to; from.set(n, k); (rounds[to] = rounds[to] || []).push([nx, ny]);
     }
   }
   return { steps, from };
 }
 // The way to a tile, as tile middles. Ends as close as it can when there is no way
 function kPath(tx, ty) {
-  const { me, w: W } = arena, start = Math.floor(me.y) * W + Math.floor(me.x), { steps, from } = flood(Math.floor(me.x), Math.floor(me.y), crossesWater(), arena.portals.filter(p => Math.floor(p.x) !== tx || Math.floor(p.y) !== ty)); // nobody ends up in a portal by accident
+  const { me, w: W } = arena, start = Math.floor(me.y) * W + Math.floor(me.x), { steps, from } = flood(Math.floor(me.x), Math.floor(me.y), slowInWater() ? 2 : 1, arena.portals.filter(p => Math.floor(p.x) !== tx || Math.floor(p.y) !== ty)); // nobody ends up in a portal by accident
   let best = start, near = Infinity;
   steps.forEach((s, k) => { const d = Math.hypot(k % W - tx, Math.floor(k / W) - ty); if (s < Infinity && (d < near || (d === near && s < steps[best]))) { near = d; best = k; } });
   const path = [];
   for (let k = best; k !== start; k = from.get(k)) path.unshift([k % W + 0.5, Math.floor(k / W) + 0.5]);
   return { path, near };
 }
-const noWay = () => kSay(arena.level.powers ? "You can't walk there. Point across the water and press <kbd>Q</kbd> to dash!" : "There is no way to walk there.");
+const noWay = () => kSay("There is no way to walk there.");
 function goTo(st) {
   const ways = around.slice(0, 4).map(([dx, dy]) => [st.x + dx, st.y + dy]).filter(([x, y]) => !solidAt(x, y)).map(([x, y]) => kPath(x, y)).filter(p => p.near === 0);
   if (!ways.length) { noWay(); return false; }
@@ -6895,14 +6937,28 @@ function goTo(st) {
 const stationNear = () => arena.stations.filter(s => s.kind !== "rocks").find(s => Math.max(Math.abs(s.x + 0.5 - arena.me.x), Math.abs(s.y + 0.5 - arena.me.y)) < 1.15);
 // Hatched dinos are each good at something, see `perk` in the dino data
 const hasPerk = (id) => gameState.selectedDino === id && gameState.milestones.hatched;
-const crossesWater = () => hasPerk("pterodactyl") || hasPerk("spinosaurus");
-const mySpeed = () => SPEED * (arena.fast > 0 ? 1.6 : 1) * (arena.slime > 0 ? 0.5 : 1) * (hasPerk("velociraptor") ? 1.25 : 1) * (hasTool("boots") ? 1.1 : 1) * (hasPerk("spinosaurus") && solidAt(Math.floor(arena.me.x), Math.floor(arena.me.y)) === 2 ? 1.5 : 1);
+// Water: everybody swims at half speed. The spinosaurus is as fast as on land, and the pterodactyl flies over it
+const slowInWater = () => !hasPerk("pterodactyl") && !hasPerk("spinosaurus");
+const inWater = (o) => solidAt(Math.floor(o.x), Math.floor(o.y)) === 2;
+// On land nobody can bite someone who is in the water. Spit still gets there
+const reaches = (f) => !inWater(arena.me) || inWater(f);
+function getWet(o, wet) { // in or out of the water, for the player and for critters
+  o.wet = wet;
+  const flies = o === arena.me && hasPerk("pterodactyl");
+  o.el.classList.toggle(flies ? "over" : "wet", wet);
+  if (flies) return;
+  puff("k-splash", o.x, o.y, "<i></i><i></i><i></i>", 450);
+  if (o !== arena.me) return;
+  sweep(wet ? 520 : 300, wet ? 180 : 460, 0.18, 0.07);
+  if (wet && (gameState.swims = (gameState.swims || 0) + 1) < 3) kSay("💦 In the water only critters that swim can bite you. Spit still can hit!");
+}
+const mySpeed = () => SPEED * (arena.fast > 0 ? 1.6 : 1) * (arena.slime > 0 ? 0.5 : 1) * (hasPerk("velociraptor") ? 1.25 : 1) * (hasTool("boots") ? 1.1 : 1) * (slowInWater() && inWater(arena.me) ? 0.5 : 1);
 const gapTo = (f) => Math.hypot(f.x - arena.me.x, f.y - arena.me.y);
 
 function arenaTick(now) {
   if (!arena) return;
   arena.frame = requestAnimationFrame(arenaTick);
-  const dt = Math.min(0.06, (now - arena.last) / 1000);
+  const dt = clamp((now - arena.last) / 1000, 0, 0.06);
   arena.last = now;
   if (frozenAt || arena.state !== "play") return;
   const k = arena, { me } = k;
@@ -6949,6 +7005,8 @@ function arenaTick(now) {
     moved = 1;
     if (arena !== k || k.state !== "play") return;
   }
+  if (inWater(me) !== me.wet) getWet(me, !me.wet);
+  follow(dt);
   if (me.walking !== moved > 0) me.el.classList.toggle("walking", me.walking = moved > 0);
   me.el.style.transform = `translate(${me.x.toFixed(3)}em, ${me.y.toFixed(3)}em)`;
   me.el.style.zIndex = Math.round((me.y + 0.3) * 10);
@@ -6993,7 +7051,7 @@ function foeTick(dt) {
   if (!busy) k.attackIn -= dt;
   k.spawnIn -= dt * (k.job ? 0.25 : 1);
   if (k.queue.length && (k.spawnIn <= 0 || !k.foes.length && k.spawnIn < k.level.gap - 0.7) && k.foes.length < Math.max(2, k.level.max - fails())) newFoe();
-  if ((k.flowIn -= dt) <= 0) { k.flowIn = 0.15; k.flow = flood(Math.floor(me.x), Math.floor(me.y)).steps; }
+  if ((k.flowIn -= dt) <= 0) { k.flowIn = 0.15; k.flow = flood(Math.floor(me.x), Math.floor(me.y)).steps; k.swim = flood(Math.floor(me.x), Math.floor(me.y), 1).steps; }
   for (const f of [...k.foes]) {
     const def = FOES[f.kind], gap = gapTo(f);
     let go = null;
@@ -7009,6 +7067,8 @@ function foeTick(dt) {
       if ((f.push.left -= dt) <= -0.25) f.push = null; // and a moment to find its feet
     }
     f.biteIn = Math.max(0, (f.biteIn || 0) - dt);
+    if (inWater(f) !== !!f.wet) getWet(f, !f.wet);
+    if ((f.mindIn = (f.mindIn || 0) - dt) <= 0) { f.mindIn = 4 + Math.random() * 4; f.swims = Math.random() < 0.5; } // through the water, or around it
     if (f.state === "enter") {
       const [x, y] = f.inside, d = Math.hypot(x - f.x, y - f.y);
       if (d < 0.05) f.state = "walk"; else go = [x, y];
@@ -7018,9 +7078,9 @@ function foeTick(dt) {
       if (!f.launched && f.wait <= def.fly) launch(f);
       if (attackOf(f) === "charge" ? f.launched && !f.hit && hits(f) && passed(f) : f.wait <= 0 && hits(f)) { f.hit = true; hurtMe(f); }
       if (arena !== k || k.state !== "play") return;
-      if (f.state === "wind" && f.wait <= 0) { f.state = "rest"; f.wait = 1.6; endAttack(f); if (!f.hit && behindCover(f)) { showFloatUp("🪨 Safe behind cover!", me.el); k.xp += 2; } }
+      if (f.state === "wind" && f.wait <= 0) { f.state = "rest"; f.wait = 1.6; endAttack(f); if (!f.hit && behindCover(f)) { showFloatUp("🪨 Safe behind cover!", me.el); k.xp += 2; } else if (!f.hit && attackOf(f) !== "spit" && !reaches(f)) { showFloatUp("💦 Safe in the water!", me.el); k.xp += 2; } }
     } else if (f.state === "rest") { if ((f.wait -= dt) <= 0) f.state = "walk"; }
-    else if (def.bite && gap < def.bite && f.biteIn <= 0 && !busy && !k.dash && !k.job && k.safe <= 0 && canAttack(f)) { startAttack(f, "bite"); busy = true; } // too close to a snake
+    else if (def.bite && gap < def.bite && f.biteIn <= 0 && !busy && !k.dash && !k.job && k.safe <= 0 && canAttack(f, "bite")) { startAttack(f, "bite"); busy = true; } // too close to a snake
     else if (def.bite && f.moveOn) go = slitherOn(f, dt);
     else if (!f.tame && !busy && !k.dash && !k.job && k.safe <= 0 && k.attackIn <= 0 && gap < def.reach && (gap < def.near || f.calm <= 0) && canAttack(f)) { startAttack(f); busy = true; }
     else if (gap < def.near && canAttack(f)) f.calm = 0;
@@ -7034,14 +7094,15 @@ function foeTick(dt) {
         f.stroll = pick(around.slice(0, 4).map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => !solidAt(a, b)).map(([a, b]) => [a + 0.5, b + 0.5]));
       }
     } else {
-      const x = Math.floor(f.x), y = Math.floor(f.y), here = k.flow[y * k.w + x];
-      if (here <= 1) go = [me.x, me.y];
-      else if (here < Infinity) {
-        go = downhill(x, y, k.flow);
-      }
+      const x = Math.floor(f.x), y = Math.floor(f.y), swim = f.swims || f.wet, here = (swim ? k.swim : k.flow)[y * k.w + x];
+      if (here <= 1) go = swim || !me.wet ? [me.x, me.y] : null; // the others wait on the shore
+      else if (here < Infinity) go = downhill(x, y, swim ? k.swim : k.flow, swim);
+      else if (!def.bite) go = downhill(x, y, k.swim); // it does not want to get wet: up to the water's edge
+      // water in between: a snake looks for a place to spit across it
+      else if (def.bite && (f.idle = Math.min(0.8, f.idle || 0) - dt) <= 0) { f.idle = 0.8; f.moveOn = {}; }
     }
     if (go && !f.push && !f.rush) {
-      const dx = go[0] - f.x, dy = go[1] - f.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, def.speed * (f.mod ? 1.35 : 1) * (f.state === "enter" ? Math.max(pace, 0.7) : pace) * (f.calm > 0 && f.state === "walk" ? 0.6 : 1) * (k.buffs.slow > 0 && f.state !== "enter" ? 0.45 : 1) * (f.word && typing.typedIndex && typing.target === f.word ? 0.3 : 1) * dt);
+      const dx = go[0] - f.x, dy = go[1] - f.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, def.speed * (f.mod ? 1.35 : 1) * (f.state === "enter" ? Math.max(pace, 0.7) : pace) * (f.calm > 0 && f.state === "walk" ? 0.6 : 1) * (k.buffs.slow > 0 && f.state !== "enter" ? 0.45 : 1) * (f.wet ? 0.5 : 1) * (f.word && typing.typedIndex && typing.target === f.word ? 0.3 : 1) * dt);
       f.x += dx / d * v; f.y += dy / d * v;
       if (Math.abs(dx) > 0.1) f.el.classList.toggle("flip", def.faces * dx < 0);
     }
@@ -7051,9 +7112,10 @@ function foeTick(dt) {
       if (c < room) { const v = Math.min(room - c, 3 * dt); nudge(f, a / c * v, 0); nudge(f, 0, b / c * v); }
     }
     f.el.classList.toggle("dizzy", f.stun > 0.5);
-    f.el.classList.toggle("low", f.y - def.size * 0.8 < 1);
+    f.el.classList.toggle("off", f.off = offScreen(f.x, f.y, def.size * 0.6));
+    f.el.classList.toggle("low", f.low = !f.off && nearTop(f));
     f.el.style.transform = `translate(${f.x.toFixed(3)}em, ${f.y.toFixed(3)}em)`;
-    f.el.style.zIndex = Math.round((f.y + 0.3) * 10) + (f.y < 1.4 ? 16 : 0); // in a cave at the top the word hangs over the cliffs
+    f.el.style.zIndex = Math.round((f.y + 0.3) * 10) + (f.off ? 400 : f.low || f.y < 1.4 ? 22 : 0); // in a cave at the top the word hangs over the cliffs
     edgeTag(f);
   }
   stackTags();
@@ -7062,24 +7124,25 @@ function foeTick(dt) {
 function slitherOn(f, dt) {
   const k = arena, m = f.moveOn, x = Math.floor(f.x), y = Math.floor(f.y);
   if (!m.steps) {
-    const { steps } = flood(x, y), spots = [];
+    const swim = m.swim = f.swims || f.wet ? 1 : 0, { steps } = flood(x, y, swim), spots = [];
     steps.forEach((n, i) => {
       if (n < 3 || n > 7) return;
       const a = i % k.w + 0.5, b = Math.floor(i / k.w) + 0.5, d = Math.hypot(a - k.me.x, b - k.me.y);
-      if (d > 3.5 && d < 8.5 && k.foes.every(o => o === f || Math.hypot(o.x - a, o.y - b) > 1.5) && clearTo(a, b, k.me.x, k.me.y) > d - 0.1) spots.push([a, b]);
+      if (d > 3.5 && d < 8.5 && k.foes.every(o => o === f || Math.hypot(o.x - a, o.y - b) > 1.5) && !solidAt(Math.floor(a), Math.floor(b)) && !offScreen(a, b) && clearTo(a, b, k.me.x, k.me.y) > d - 0.1) spots.push([a, b]);
     });
     if (!spots.length) { f.moveOn = null; return null; }
-    m.to = pick(spots); m.left = 9; m.steps = flood(Math.floor(m.to[0]), Math.floor(m.to[1])).steps;
+    m.to = pick(spots); m.left = 9; m.steps = flood(Math.floor(m.to[0]), Math.floor(m.to[1]), swim).steps;
   }
   if ((m.left -= dt) <= 0 || Math.hypot(m.to[0] - f.x, m.to[1] - f.y) < 0.15) { f.moveOn = null; return null; }
-  return m.steps[y * k.w + x] === 0 ? m.to : downhill(x, y, m.steps);
+  return m.steps[y * k.w + x] === 0 ? m.to : downhill(x, y, m.steps, m.swim);
 }
-// The next tile on the way to where the steps count down to 0
-function downhill(x, y, steps) {
-  const w = arena.w, best = around.map(([dx, dy]) => [x + dx, y + dy, dx && dy && (solidAt(x + dx, y) || solidAt(x, y + dy))]).filter(([a, b, cut]) => !cut && !solidAt(a, b)).sort((a, b) => steps[a[1] * w + a[0]] - steps[b[1] * w + b[0]])[0];
-  return best && [best[0] + 0.5, best[1] + 0.5];
+// The next tile on the way to where the steps count down to 0. Null when none is closer
+function downhill(x, y, steps, swim = false) {
+  const w = arena.w, shut = (a, b) => { const s = solidAt(a, b); return s === 1 || (s === 2 && !swim); };
+  const best = around.map(([dx, dy]) => [x + dx, y + dy, dx && dy && (shut(x + dx, y) || shut(x, y + dy))]).filter(([a, b, cut]) => !cut && !shut(a, b)).sort((a, b) => steps[a[1] * w + a[0]] - steps[b[1] * w + b[0]])[0];
+  return best && steps[best[1] * w + best[0]] < steps[y * w + x] ? [best[0] + 0.5, best[1] + 0.5] : null;
 }
-const nudge = (f, dx, dy) => { if (!solidAt(Math.floor(f.x + dx), Math.floor(f.y + dy))) { f.x += dx; f.y += dy; } };
+const nudge = (f, dx, dy) => { if (solidAt(Math.floor(f.x + dx), Math.floor(f.y + dy)) !== 1) { f.x += dx; f.y += dy; } };
 function newFoe() {
   const k = arena, next = k.foes.some(f => f.shell) ? k.queue.findIndex(q => !q.includes("*")) : 0; // one hard shell at a time
   if (next < 0) { k.spawnIn = 0.6; return; }
@@ -7098,7 +7161,7 @@ function newFoe() {
   Object.assign(f.zone.style, { width: ring * 2 + "em", height: ring * 2 + "em", margin: -ring + "em" });
   f.el.prepend(f.zone);
   f.el.style.transform = `translate(${f.x}em, ${f.y}em)`;
-  f.el.classList.toggle("low", f.y - def.size * 0.8 < 1);
+  f.el.classList.toggle("low", f.low = nearTop(f));
   k.foes.push(f);
   const keys = combosOn();
   if (keys.length && !shell && kind !== "carno" && !f.tame && --k.modIn <= 0) { // every third critter or so
@@ -7112,20 +7175,41 @@ function newFoe() {
   k.spawnIn = k.level.gap * (isAdvanced() ? 0.6 : 1.3);
   if (shell || kind === "carno") sweep(140, 80, 0.4, 0.1, 0, "triangle"); else sweep(200, 260, 0.13, 0.05, 0, "triangle");
 }
-// Words and signs that would cover each other move up
+const nearTop = (f) => { const { cam, view, tile } = arena, top = cam ? Math.max(0.6, (view.t + 44 - cam.y) / tile) : 1; return f.y - FOES[f.kind].size * 0.8 - (f.tagH || 0.8) < top - (f.low ? 0.1 : 0.25); }; // no room for a word above it
+// Words and signs that would cover each other move up, or down when they hang below
 function stackTags() {
-  const done = [];
+  const done = [], hang = [];
+  for (const f of arena.foes.filter(f => f.low).sort((a, b) => a.y - b.y)) {
+    const x = f.x, y = f.y + 0.15, w = f.tagW || 0, h = f.tagH || 0;
+    let drop = 0;
+    for (let i = 0; i < 6; i++) { const o = hang.find(o => Math.abs(o.x - x) < (o.w + w) / 2 && y + drop < o.y + o.h && y + drop + h > o.y); if (!o) break; drop = o.y + o.h + 0.03 - y; }
+    hang.push({ x, y: y + drop, w, h });
+    if (Math.abs(drop + (f.lift || 0)) > 0.04) { f.lift = -drop; f.el.lastElementChild.style.translate = `0 ${drop.toFixed(2)}em`; }
+  }
   for (const f of [...arena.foes].sort((a, b) => b.y - a.y)) {
-    if (f.el.classList.contains("low")) { if (f.lift) { f.lift = 0; f.el.lastElementChild.style.translate = ""; } continue; }
+    if (f.low || f.off) continue;
     const x = f.x, y = f.y - FOES[f.kind].size * 0.8, w = f.tagW || 0, h = f.tagH || 0;
     let lift = 0;
     for (let i = 0; i < 6; i++) { const o = done.find(o => Math.abs(o.x - x) < (o.w + w) / 2 && y - lift > o.y - o.h && y - lift - h < o.y); if (!o) break; lift = y - o.y + o.h + 0.03; }
     done.push({ x, y: y - lift, w, h });
     if (Math.abs(lift - (f.lift || 0)) > 0.04) { f.lift = lift; f.el.lastElementChild.style.translate = `0 ${-lift.toFixed(2)}em`; }
   }
+  // critters that are not on the screen: their words wait at the edge, with an arrow
+  const { cam, view: v, tile } = arena, busy = [...done.map(o => ({ x: o.x, y: o.y - o.h / 2, w: o.w, h: o.h })), ...hang.map(o => ({ x: o.x, y: o.y + o.h / 2, w: o.w, h: o.h }))];
+  const say = 8 + (kEl("k-say").classList.contains("hidden") ? 0 : 48) + (arena.buffsDrawn ? 36 : 0);
+  for (const f of arena.foes.filter(f => f.off)) {
+    const w = f.tagW || 1, h = f.tagH || 0.8, l = (v.l - cam.x + 18) / tile + w / 2, r = (v.r - cam.x - 18) / tile - w / 2, t = (v.t - cam.y + say) / tile + h / 2, b = (v.b - cam.y - 20) / tile - h / 2;
+    const x = clamp(f.x, l, r), up = f.y > (t + b) / 2 ? -1 : 1;
+    let y = clamp(f.y - 0.4, t, b);
+    for (let i = 0; i < 6; i++) { const o = busy.find(o => Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < (o.h + h) / 2); if (!o) break; y = o.y + up * ((o.h + h) / 2 + 0.03); }
+    busy.push({ x, y, w, h });
+    f.el.dataset.side = f.x < l - w / 2 ? "left" : f.x > r + w / 2 ? "right" : f.y < y ? "up" : "down";
+    f.lift = 99;
+    f.el.lastElementChild.style.translate = `${(x - f.x).toFixed(2)}em ${(y - f.y).toFixed(2)}em`;
+  }
 }
-// At the sides of the map the word leans inward, so it can be read
-function edgeTag(f) { f.el.classList.toggle("west", f.x < 1.4); f.el.classList.toggle("east", f.x > arena.w - 1.4); }
+// At the sides of the screen the word leans inward, so it can be read
+function edgeTag(f) { const { cam, view: v, tile } = arena, x = cam.x + f.x * tile, half = (f.tagW || 1) * tile / 2 + 4; f.el.classList.toggle("west", !f.off && x - half < v.l); f.el.classList.toggle("east", !f.off && x + half > v.r); }
 function drawTag(f) {
   const tag = f.el.lastElementChild, typed = f.word && typing.target === f.word ? typing.typedIndex : 0;
   tag.innerHTML = (f.shell ? `<span class="k-sign">${SHELLS[f.shell].sign}</span>` : "") + (f.max > 1 ? `<span class="k-hp">${Array.from({ length: f.max }, (_, i) => `<i class="${i < f.hp ? "on" : ""}"></i>`).join("")}</span>` : "")
@@ -7137,7 +7221,7 @@ function hurtFoe(f, damage, how) {
   if (!k || !k.foes.includes(f)) return false;
   if (f.shell && how !== f.shell) {
     tone(1250, 0.12, "sine", 0.06); tone(1680, 0.1, "sine", 0.03);
-    showFloatUp("🛡️ Clang!", f.el);
+    showFloatUp("🛡️ Clang!", seen(f));
     if (!k.lastClick || performance.now() - k.lastClick.at > 600) kSay(SHELLS[f.shell].tip); // the second click may be on its way
     return false;
   }
@@ -7148,7 +7232,7 @@ function hurtFoe(f, damage, how) {
     f.word = nextWord(f);
     daze(f, 1.8);
     thump(0.18); tone(1500, 0.06, "triangle", 0.05, 0.03);
-    showFloatUp("💥 CRACK!", f.el);
+    showFloatUp("💥 CRACK!", seen(f));
     k.xp += 4;
     drawTag(f);
     return true;
@@ -7166,15 +7250,17 @@ function hurtFoe(f, damage, how) {
   earnCoins(1);
   questDo("beat");
   k.xp += 7 + f.max * 4;
+  const spot = seen(f).getBoundingClientRect();
   f.el.classList.add("beaten");
   f.el.style.setProperty("--away", (dx >= 0 ? 1 : -1) * 2.5 + "em");
   setTimeout(() => f.el.remove(), 700);
-  showFloatUp(pick(["💥 POW!", "💥 BAM!", "💥 CRUNCH!"]), f.el);
-  if (k.hearts < k.maxHearts && k.beaten % 3 === 0 && !solidAt(Math.floor(f.x), Math.floor(f.y))) dropHeart(f.x, f.y);
+  showFloatUp(pick(["💥 POW!", "💥 BAM!", "💥 CRUNCH!"]), { getBoundingClientRect: () => spot });
+  if (k.hearts < k.maxHearts && k.beaten % 3 === 0 && solidAt(Math.floor(f.x), Math.floor(f.y)) !== 1) dropHeart(f.x, f.y);
   renderScore();
   if (!k.queue.length && !k.foes.length) endLevel();
   return true;
 }
+const seen = (f) => f.off ? f.el.lastElementChild : f.el; // where to show something about a critter
 const dropHeart = (x, y, left = 12) => arena.drops.push({ x, y, left, el: kThing("k-drop", x, y, "<span>❤️</span>") });
 function hurtMe(by) {
   const k = arena;
@@ -7230,11 +7316,12 @@ function defendWords() {
 const defendTime = (d) => clamp(1.3 + clamp((16 - gameState.pace) / 8, 0, 1) * 1.4 + Math.max(d.dodge.length, d.block.length) * 12 / clamp(gameState.pace, 5, 60), 1.7, 7) * (isAdvanced() ? 0.75 : 1);
 // After an attack there is time for about two words before the next one
 const attackGap = () => (2 + 8 * 12 / clamp(gameState.pace, 6, 60)) * (isAdvanced() ? 0.7 : 1) * (1 + fails() * 0.3);
-// The straight way from a critter to a point and on. Stops at walls and water
+// The straight way from a critter to a point and on. Stops at walls, and at the shore unless it is swimming
 function wayTo(f, x, y, more) {
   const dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
   let len = 0;
-  while (len < d + more && !solidAt(Math.floor(f.x + ux * (len + 0.4)), Math.floor(f.y + uy * (len + 0.4)))) len += 0.1;
+  const wet = inWater(f), stop = (s) => s === 1 || (s === 2 && !wet);
+  while (len < d + more && !stop(solidAt(Math.floor(f.x + ux * (len + 0.4)), Math.floor(f.y + uy * (len + 0.4))))) len += 0.1;
   return { x: f.x, y: f.y, ux, uy, len, d };
 }
 // How far a straight line gets before a rock or a bush stops it. Water does not
@@ -7246,7 +7333,7 @@ function clearTo(ax, ay, bx, by) {
 const behindCover = (f) => clearTo(f.x, f.y, arena.me.x, arena.me.y) < gapTo(f) - 0.01;
 // Nobody attacks through cover: a critter has to come around it first
 const attackOf = (f) => f.mode || FOES[f.kind].attack; // a snake that is close bites
-const canAttack = (f) => { if (behindCover(f)) return false; if (FOES[f.kind].attack !== "charge") return true; const way = wayTo(f, arena.me.x, arena.me.y, 0); return way.len >= way.d - 0.5; };
+const canAttack = (f, how = FOES[f.kind].attack) => { if (f.off || behindCover(f) || (how !== "spit" && !reaches(f))) return false; if (how !== "charge") return true; const way = wayTo(f, arena.me.x, arena.me.y, 0); return way.len >= way.d - 0.5; };
 function startAttack(f, mode = null) {
   f.mode = mode;
   const { me } = arena, def = FOES[f.kind], how = attackOf(f), d = defendWords();
@@ -7277,8 +7364,8 @@ const ATTACK_SOUND = {
 // Is the player on the red ground?
 function hits(f) {
   const { me } = arena, def = FOES[f.kind];
-  if (behindCover(f)) return false;
   const how = attackOf(f);
+  if (behindCover(f) || (how !== "spit" && !reaches(f))) return false;
   if (how === "bite") return gapTo(f) < def.bite;
   if (how === "spin") return gapTo(f) < def.zone;
   if (how !== "charge") return Math.hypot(me.x - f.spot.x, me.y - f.spot.y) < def.zone;
@@ -7292,7 +7379,7 @@ function launch(f, how) {
   f.launched = true;
   const dx = spot.x - f.x, dy = spot.y - f.y, d = Math.hypot(dx, dy) || 1, side = f.el.classList.contains("flip") ? -1 : 1;
   const done = (fn) => setTimeout(() => { if (arena === k && f.air === air) { f.air = null; fn(); } }, ms);
-  const rushTo = (far) => { while (far > 0 && solidAt(Math.floor(f.x + dx / d * far), Math.floor(f.y + dy / d * far))) far -= 0.1; if (far > 0) f.rush = { x0: f.x, y0: f.y, x: f.x + dx / d * far, y: f.y + dy / d * far, t: 0 }; };
+  const rushTo = (far) => { while (far > 0 && solidAt(Math.floor(f.x + dx / d * far), Math.floor(f.y + dy / d * far)) === 1) far -= 0.1; if (far > 0) f.rush = { x0: f.x, y0: f.y, x: f.x + dx / d * far, y: f.y + dy / d * far, t: 0 }; };
   f.el.classList.add("launched"); setTimeout(() => f.el.classList.remove("launched"), ms + 60);
   if (kind === "bite") {
     const far = Math.max(0.2, gapTo(f) - 0.4), a = (me.x - f.x) / (gapTo(f) || 1) * far * (side < 0 ? -1 : 1), b = (me.y - f.y) / (gapTo(f) || 1) * far;
@@ -7355,8 +7442,9 @@ function openDefend(d) {
   const { me, foes, tile } = arena, from = d.foe || { x: arena.w / 2, y: 2 };
   drawDefend();
   const big = +arena.me.el.style.getPropertyValue("--big") || 1, wide = d.el.offsetWidth / 2 / tile + big * 0.5 + 0.25, high = d.el.offsetHeight / 2 / tile; // never over the dino
+  const { cam, view: v } = arena, outside = (o) => { const x = cam.x + o.x * tile, y = cam.y + o.y * tile, a = d.el.offsetWidth / 2, b = d.el.offsetHeight / 2; return x - a < v.l + 4 || x + a > v.r - 4 || y - b < v.t || y + b > v.b; };
   const spot = [[0, -(big + high + 0.05)], [-wide, -0.45], [wide, -0.45], [0, high + 0.45]].map(([a, b]) => ({ a, b, x: me.x + a, y: me.y + b }))
-    .map(o => ({ ...o, score: Math.min(3, Math.hypot(o.x - from.x, o.y - from.y + 0.4)) + 0.2 * Math.min(3, ...foes.map(f => Math.hypot(f.x - o.x, f.y - 0.5 - o.y))) - (o.x < 1.7 || o.x > arena.w - 1.7 || o.y < 1.1 || o.y > arena.h - 1.1 ? 5 : 0) }))
+    .map(o => ({ ...o, score: Math.min(3, Math.hypot(o.x - from.x, o.y - from.y + 0.4)) + 0.2 * Math.min(3, ...foes.map(f => Math.hypot(f.x - o.x, f.y - 0.5 - o.y))) - (outside(o) ? 5 : 0) }))
     .sort((a, b) => b.score - a.score)[0];
   Object.assign(d.el.style, { left: spot.a * tile + "px", top: spot.b * tile + "px" });
 }
@@ -7499,7 +7587,7 @@ function startFighting() {
     if (k.defend && (word === k.defend.dodge || word === k.defend.block)) { defendWith(word === k.defend.dodge ? "dodge" : "block"); shockwave(); aimWords(); return; }
     const f = k.foes.find(x => x.word === word);
     pickUpWord();
-    if (f && f.mod) { k.xp += COMBOS[f.mod].bonus; noteCombo(f); showFloatUp(`⚡ +${COMBOS[f.mod].bonus} XP`, f.el); }
+    if (f && f.mod) { k.xp += COMBOS[f.mod].bonus; noteCombo(f); showFloatUp(`⚡ +${COMBOS[f.mod].bonus} XP`, seen(f)); }
     if (f) { attack(f); if (arena === k && k.state === "play") shockwave(f); }
     if (arena === k && k.state === "play") aimWords();
   };
@@ -7515,7 +7603,7 @@ function attack(f) {
   f.word = null;
   k.combo++;
   const bite = hasPerk("trex") && k.combo % 3 === 0, damage = k.fast > 0 || bite ? 2 : 1;
-  if (bite && f.hp > 1) showFloatUp("🦷 MEGA BITE!", f.el);
+  if (bite && f.hp > 1) showFloatUp("🦷 MEGA BITE!", seen(f));
   if (hasPerk("ankylosaurus")) for (const o of k.foes) if (o !== f && Math.hypot(o.x - k.me.x, o.y - k.me.y) < 2.6) {
     const a = o.x - k.me.x, b = o.y - k.me.y, c = Math.hypot(a, b) || 1;
     daze(o, 1);
@@ -7614,7 +7702,7 @@ function spellTick(dt) {
   }
   if (k.spells.length || k.job || (k.spellIn -= dt) > 0) return;
   // a free spot a short run away, and not next to a critter
-  const { steps } = flood(Math.floor(me.x), Math.floor(me.y), crossesWater()), far = isAdvanced() ? [3, 5] : [2, 3], spots = [];
+  const { steps } = flood(Math.floor(me.x), Math.floor(me.y), slowInWater() ? 2 : 1), far = isAdvanced() ? [3, 5] : [2, 3], spots = [];
   steps.forEach((n, i) => { const x = i % k.w + 0.5, y = Math.floor(i / k.w) + 0.6; if (y > 2 && k.portals.every(p => Math.hypot(p.x - x, p.y - y) > 0.8) && n >= far[0] && n <= far[1] && !solidAt(Math.floor(x), Math.floor(y)) && k.foes.every(f => Math.hypot(f.x - x, f.y - y) > 1.6)) spots.push([x, y]); });
   if (!spots.length) { k.spellIn = 1; return; }
   const [x, y] = pick(spots), id = pick(Object.keys(SPELLS).filter(s => s !== k.lastSpell));
@@ -7732,6 +7820,12 @@ function pointHelp(dt) {
   k.tip = tip;
   el.classList.toggle("hidden", !to);
   if (to) Object.assign(el.style, to.kind in FOES ? { left: to.x + "em", top: to.y - FOES[to.kind].size * (to.word ? 1.35 : 0.95) - (to.shell ? 0.6 : 0) + "em" } : { left: to.x + 0.5 + "em", top: to.y - 0.35 + "em" });
+  const away = to && k.cam && offScreen(to.x + 0.5, to.y + 0.5, 0.2); // not on the screen: it waits at the edge and points there
+  el.style.rotate = "";
+  if (away) {
+    const { cam, view: v, tile } = k, x = clamp(to.x, (v.l - cam.x) / tile + 1, (v.r - cam.x) / tile - 1), y = clamp(to.y, (v.t - cam.y) / tile + 2.4, (v.b - cam.y) / tile - 0.6);
+    Object.assign(el.style, { left: x + "em", top: y + "em", rotate: Math.atan2(to.y - y, to.x - x) - Math.PI / 2 + "rad" });
+  }
 }
 
 /* ───────── Jobs: a card that needs the keyboard for something else ───────── */
@@ -7964,11 +8058,11 @@ const foeAt = (at, more = 0.2, shell = "double") => arena.foes.map(f => ({ f, d:
 const itemAt = ({ x, y }) => [...arena.drops, ...arena.spells].map(o => ({ o, d: Math.hypot(o.x - x, o.y - 0.25 - y) })).filter(o => o.d < 0.6).sort((a, b) => a.d - b.d).map(o => o.o)[0] || null;
 const stationAt = ({ x, y }) => arena.stations.find(s => x >= s.x - 0.1 && x < s.x + 1.1 && y >= s.y - 0.4 && y < s.y + 1.05) || null;
 kView.addEventListener("contextmenu", (e) => { if (!e.target.closest("input")) e.preventDefault(); }); // the right button walks, like in many games
-kView.addEventListener("pointermove", (e) => { if (arena && arena.tile) arena.mouse = tileUnder(e); });
+kView.addEventListener("pointermove", (e) => { if (arena && arena.tile) { arena.mouseAt = { clientX: e.clientX, clientY: e.clientY }; arena.mouse = tileUnder(e); } });
 kView.addEventListener("pointerdown", (e) => {
   if (arenaBusy() || arena.state !== "play" || e.button === 1 || e.target.closest("button, .k-job")) return;
   const k = arena, at = tileUnder(e), button = e.button === 2 ? "right-button" : "left-button";
-  k.mouse = at;
+  k.mouse = at; k.mouseAt = { clientX: e.clientX, clientY: e.clientY };
   k.actions++;
   padOn(button, true); setTimeout(() => padOn(button, false), 160);
   if (k.job) return;
@@ -8005,6 +8099,7 @@ function usePower(p) {
   const k = arena, { me } = k, el = document.querySelector(`#k-pads [data-power="${p}"]`);
   k.actions++;
   if (k.cool[p] > 0) { playWrong(); return; }
+  if (k.mouseAt) k.mouse = tileUnder(k.mouseAt); // the map moves under the mouse
   const at = k.mouse || { x: me.x + TURNS[me.dir][0] * 3, y: me.y + TURNS[me.dir][1] * 3 }, dx = at.x - me.x, dy = at.y - me.y, d = Math.hypot(dx, dy) || 1;
   k.cool[p] = POWERS[p].wait; // before the hit: it can end the level
   if (p === "Q") {
