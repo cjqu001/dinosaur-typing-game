@@ -1897,10 +1897,10 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .k-defend { position: absolute; z-index: 5; font-size: 16px; transform: translate(-50%, -50%); padding: 4px 4px 8px; border-radius: 12px; background: #c4141f; border: 2px solid #ffd9d9; box-shadow: 0 0 0 2px rgba(255,30,40,0.5), 0 4px 10px rgba(0,0,0,0.4); color: #fff; line-height: 1.1; white-space: nowrap; text-align: center; animation: k-alarm 0.4s ease-in-out infinite alternate; }
 .k-defend.safe { background: #6d5a32; border-color: #ffe9a8; animation: none; }
 .k-defend em { display: block; font: 600 20px 'Fredoka', cursive; } .k-defend > div { display: flex; gap: 4px; }
-.k-defend span { display: block; min-width: 40px; padding: 2px 5px; border-radius: 8px; background: #fff; color: #7a0d16; } .k-defend span.on { outline: 3px solid var(--color-xp); }
-.k-defend small { display: block; font-size: 11px; line-height: 1.1; font-weight: 700; } .k-defend b { display: block; font: 700 20.4px/1.05 'Nunito', sans-serif; letter-spacing: 1px; } .k-defend u { color: #2f9a3a; text-decoration: none; }
-.k-defend .dodge b { font-size: 27px; line-height: 0.95; } .k-defend .tiny b { font-size: 46px; line-height: 26px; height: 26px; margin-top: -7px; margin-bottom: 7px; } .k-defend .how { position: relative; font-size: 11.5px; color: #4b2a8a; white-space: nowrap; } .k-defend.no { animation: k-shake 0.2s linear 2; }
-.move .sign-keys { display: block; font-size: 13px; line-height: 1.1; opacity: 0.9; }
+.k-defend span { display: block; min-width: 40px; padding: 2px 5px; border-radius: 8px; background: #fff; color: #7a0d16; }
+.k-defend small { display: block; font-size: 11px; line-height: 1.1; font-weight: 700; } .k-defend b { display: block; font: 800 30px/1 'Nunito', sans-serif; }
+.k-defend.no { animation: k-shake 0.2s linear 2; }
+.k-belt.busy button { opacity: 0.45; }
 .k-defend i { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 4px; border-radius: 3px; background: #ffd24d; transform-origin: 0 50%; animation: k-drain var(--wind, 2s) linear both; }
 @keyframes k-drain { to { transform: scaleX(0); } }
 @keyframes k-alarm { to { box-shadow: 0 0 0 5px rgba(255,30,40,0.35), 0 4px 10px rgba(0,0,0,0.4); } }
@@ -3029,7 +3029,6 @@ const GAME_DATA = {
       boss: {
         name: "Cinderhorn", art: "cinderhorn", hp: 280, threats: ["rocks", "lane", "low", "high"],
         chargeMs: 8000, damage: 13, rocks: 2,   // throws this many rocks (one more when angry); damage is for each, and other attacks count as this many
-        blockWords: ["ash", "burn", "crust", "dust", "ember", "heat", "lava", "magma", "rock", "smoke"],
         tip: "watch what it throws. Get out of the way first, then hit it while it's dizzy!",
         finisher: "Lava is rock that got so hot it melted."
       } },
@@ -4473,7 +4472,7 @@ function scoreWord(elapsedMs, totalChars, errors, anchorEl, bonus = 0) {
   if (gwam > gameState.stats.bestGwam) gameState.stats.bestGwam = gwam;
   gameState.stats.averageAccuracy = Math.round((gameState.stats.averageAccuracy * 0.9) + (accuracy * 0.1));
   trackWord(gwam, accuracy);
-  if (!/^[^a-z]+$/i.test(typing.target)) notePace(gwam, accuracy, totalChars); // finding a special character says little about typing speed
+  if (!/^[^a-z]+$/i.test(typing.target)) notePace(gwam, accuracy, totalChars); // one number says little about typing speed
   const boost = accuracy >= 90 ? speedBoost() : 1; // racing through with mistakes earns no extra
   if (boost >= 1.25 && !gameState.milestones.speedySeen) {
     gameState.milestones.speedySeen = true;
@@ -4685,10 +4684,10 @@ function handHTML(side) {
 
 // Lights up the next key and the finger that should press it.
 function updateFingerGuide() {
-  const ch = typing.target.charAt(typing.typedIndex).toLowerCase();
+  const ch = typing.show || typing.target.charAt(typing.typedIndex).toLowerCase();
   const finger = ch ? fingerFor(ch) : null;
   // Shift and Ctrl are held by the pinky of the other hand, Alt by its thumb
-  const mod = typing.mod || (SIGN_KEY[ch] && !onGlass() ? "shift" : null), base = SIGN_KEY[ch] || ch; // ! is Shift and 1
+  const mod = (!typing.show && typing.mod) || (SIGN_KEY[ch] && !onGlass() ? "shift" : null), base = SIGN_KEY[ch] || ch; // ! is Shift and 1
   const holdSide = mod && finger ? (finger.id.startsWith("left") ? "right" : "left") : null;
   document.querySelectorAll(".keyboard").forEach(kb => {
     let shown = false; // some keys, like "-", aren't drawn on the keyboard
@@ -4800,6 +4799,7 @@ function practiceKeysHTML() {
 const typing = {
   active: false,
   target: "",         // the active target word/sentence
+  show: "",           // a key for the drawn hands to show instead of the next letter
   typedIndex: 0,
   errors: 0,
   choices: null,      // words to pick from: the first letter typed decides which
@@ -4887,7 +4887,7 @@ document.addEventListener("keydown", guardAlt);
 document.addEventListener("keyup", guardAlt);
 
 document.addEventListener("keydown", (e) => {
-  if (!typing.active || frozenAt || arenaKey(e) || runKey(e)) return;
+  if (!typing.active || frozenAt || arenaKey(e) || runKey(e) || cityKey(e)) return;
   let key = e.key, held = e.shiftKey ? "shift" : null;
   if (key === "Tab" && !e.ctrlKey && !e.altKey) { if (aimAtNext(e.shiftKey)) e.preventDefault(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) {
@@ -4913,11 +4913,10 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   key = key.toLowerCase();
   const special = held === "ctrl" || held === "alt"; // can only mean one attacker, even halfway through a word
-  if (typing.typedIndex === 0 || special) aimByKey(key, held);
+  if (typing.typedIndex === 0 || special || key !== typing.target.charAt(typing.typedIndex).toLowerCase()) aimByKey(key, held); // every right key counts, for any of them
   if (!typing.startTime) typing.startTime = performance.now();
   if (typing.choices && typing.typedIndex === 0) {
     typing.target = typing.choices.find(w => w[0].toLowerCase() === key) || typing.target;
-    if (typing.modOf) typing.mod = typing.modOf(typing.target);
   }
   if (typing.urgent && typing.typedIndex > 0 && key !== typing.target.charAt(typing.typedIndex).toLowerCase()) {
     const next = typing.urgent.find(w => w[0] === key && w !== typing.target);
@@ -6283,7 +6282,7 @@ function renderMoves() {
     const mine = m.word === typing.target, n = mine ? typing.typedIndex : 0;
     const state = started && battle.moves.length > 1 ? (mine ? "chosen" : battle.evades.includes(m) ? "" : "dimmed") : "";
     const evade = battle.evades.includes(m);
-    const html = `<div class="move ${m.cls || ""} ${state}">${m.art || ""}<div class="label">${m.label}${battle.open > 0 ? " <b>x2</b>" : ""}${evade && signKeys(m.word[mine ? n : 0]) ? `<small class="sign-keys">${signKeys(m.word[mine ? n : 0])}</small>` : ""}</div>
+    const html = `<div class="move ${m.cls || ""} ${state}">${m.art || ""}<div class="label">${m.label}${battle.open > 0 ? " <b>x2</b>" : ""}</div>
       <div class="word-bubble ${mine ? "active" : ""}"><span class="typed">${escapeHTML(m.word.slice(0, n))}</span><span>${escapeHTML(m.word.slice(n))}</span></div>
       ${evade ? `<div class="timer" style="transform:scaleX(${clamp(battle.blockLeft / battle.blockTotal, 0, 1)})"></div>` : ""}</div>`;
     return evade ? `<div class="thing evade" data-word="${m.word}" style="--x:${m.x};--s:${m.s};--lift:${m.lift || 0}px">${html}</div>` : html;
@@ -6400,21 +6399,15 @@ function battleTick() {
    lane   two lanes light up red: move to the third
    low    something rolls along the ground: jump
    high   something swings in from above: duck
-   rocks  several rocks, each with a word: knock them all away, in any order */
-const evadeSign = (used) => dodgeSign({ easy: !isAdvanced() && gameState.pace < 10, not: used.map(w => w[0]) });
+   rocks  several rocks, each with a number: knock them all away, in any order
+   Every way out is one number */
+const evadeNumber = (used) => pick([..."1234567890"].filter(n => !used.includes(n)));
 const THREAT_HELP = {
-  lane: "Red lanes get hit! Press the special character in the safe lane.",
+  lane: "Red lanes get hit! Press the number in the safe lane.",
   low: "It's coming along the ground. Jump over it!",
   high: "It's swinging in up high. Duck under it!",
-  rocks: "Rocks! Type every word to knock them back, in any order."
+  rocks: "Rocks! Press every number to knock them back, in any order."
 };
-// A word whose first letter can't be mixed up with anything else on the screen
-function evadeWord(list, used) {
-  const taken = [...used, ...battle.attacks.map(m => m.word)].map(w => w[0]), letters = battle.attacks.map(m => m.word).join("");
-  const free = [...list, "-", ...GAME_DATA.wordLists[4], ...GAME_DATA.wordLists[5]].filter(w => !taken.includes(w[0]) && !battle.evades.some(m => m.word === w));
-  const own = free.slice(0, free.indexOf("-")), clear = own.filter(w => !letters.includes(w[0]));
-  return pick(clear.length ? clear : own.length ? own : free.filter(w => w !== "-"));
-}
 function startThreat() {
   const kinds = battle.boss.threats, seen = gameState.milestones, last = battle.threat ? battle.threat.kind : battle.lastKind;
   const kind = battle.turn < kinds.length ? kinds[battle.turn] : pick(kinds.filter(k => k !== last));
@@ -6434,9 +6427,9 @@ function startThreat() {
       else if (!isAdvanced()) l.classList.add("safe");
     });
   } else if (kind === "rocks") {
-    const { rocks, blockWords } = battle.boss;
+    const { rocks } = battle.boss;
     battle.rocks = [];
-    for (let i = rocks + (battle.angry ? 1 : 0); i > 0; i--) battle.rocks.push(evadeWord(blockWords, battle.rocks));
+    for (let i = rocks + (battle.angry ? 1 : 0); i > 0; i--) battle.rocks.push(evadeNumber(battle.rocks));
     t.spots = Object.fromEntries(battle.rocks.map((w, i) => [w, battle.rocks.length === 2 ? [-0.75, 0.75][i] : [-1, 1, 0][i]]));
   } else {
     t.el = document.createElement("div");
@@ -6445,7 +6438,7 @@ function startThreat() {
     document.getElementById("arena-fx").appendChild(t.el);
   }
   newEvades();
-  const letters = kind === "rocks" ? battle.rocks.reduce((n, w) => n + w.length + 1, 0) : Math.max(...battle.evades.map(m => m.word.length)) * 3; // a special character takes a look at the keys
+  const letters = kind === "rocks" ? battle.rocks.length * 3 : 3; // a number takes a look at the keys
   battle.blockTotal = battle.blockLeft = (isAdvanced() ? 1300 + letters * letterMs() * 1.2 : 2300 + letters * letterMs() * 1.35) * (battle.chained ? 0.85 : 1);
   moveThreat(0);
   renderMoves(); // now with full timers
@@ -6459,12 +6452,12 @@ function newEvades() {
   } else if (kind === "lane") {
     const words = [];
     battle.evades = [-1, 0, 1].filter(l => l !== lane).map(l => {
-      const word = evadeSign(words);
+      const word = evadeNumber(words);
       words.push(word);
       return { word, lane: l, x: l, s: DINO_NEAR, lift: 26, safe: l === safe, label: l < lane ? "⬅️ Go left" : "➡️ Go right", cls: "block" + (easy && l === safe ? " right-one" : "") };
     });
   } else {
-    const side = lane > 0 ? 0 : lane + 1, jump = evadeSign([]), duck = evadeSign([jump]);
+    const side = lane > 0 ? 0 : lane + 1, jump = evadeNumber([]), duck = evadeNumber([jump]);
     battle.evades = [["jump", jump, "⬆️ Jump", 122, kind === "low"], ["duck", duck, "⬇️ Duck", 0, kind === "high"]]
       .map(([act, word, label, lift, good]) => ({ word, act, label, lift, x: side, s: DINO_NEAR, safe: good, cls: "block" + (easy && good ? " right-one" : "") }));
   }
@@ -6774,36 +6767,56 @@ function paintOldCritters() {
   document.head.appendChild(Object.assign(document.createElement("style"), { textContent: css.join("\n") }));
 }
 /* ────────────────────────────────────────────────────────────────────────────
-   SPECIAL CHARACTERS: a dodge is always one of these. They are the way out of an attack,
-   so they get practised a lot. Beginners start with the ones that need no Shift
+   EVERY RIGHT KEY COUNTS
+   Several words can be on the way at the same time, and each keeps its own letters. A key goes to
+   the word that is being typed. When it does not fit there, any other word it does fit gets it.
+   The items (critters, crates, buildings) have a .word, and a .mod when Shift, Ctrl or Alt must be held
    ────────────────────────────────────────────────────────────────────────── */
 const SIGN_KEY = { "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "&": "7", "*": "8", "(": "9", ")": "0", "?": "/", ":": ";", "+": "=" }; // with Shift
-const SIGN_NAMES = { ";": "semicolon", ",": "comma", ".": "period", "/": "slash", "'": "apostrophe", "-": "minus", "=": "equals" };
-const SIGNS = {
-  easy: [...";/,.'-="], both: [..."!@#$%&*?()+:"],
-  leftEasy: [..."!@#"], left: [..."!@#$%"], // for the left hand only: the right one holds the mouse
-  glass: [..."!@#$%&*?;/"] // the ones on the tapping keyboard
-};
 const onGlass = () => touch.on && touch.keys;
-let lastSign = "";
-// Fast Advanced players get two in a row. not: first characters that are in use
-function dodgeSign({ left = false, easy = false, not = [] } = {}) {
-  const list = onGlass() ? SIGNS.glass : SIGNS[left ? (easy ? "leftEasy" : "left") : easy ? "easy" : "both"];
-  const free = list.filter(c => !not.includes(c)), one = lastSign = pick(free.length > 1 ? free.filter(c => c !== lastSign) : free);
-  return isAdvanced() && gameState.pace >= 25 ? one + pick(list) : one;
+// How many letters of its word are there already
+const typedOf = (o) => !o.word ? 0 : o.word === typing.target ? typing.typedIndex : o.part && o.part.word === o.word ? o.part.typedIndex : 0;
+function setAside(o) {
+  if (!o || o.word !== typing.target) return;
+  const { typedIndex, errors, scoredIndex, startTime } = typing;
+  o.part = typedIndex ? { word: o.word, typedIndex, errors, scoredIndex, startTime, at: performance.now() } : null;
 }
-// Which keys to press, in a few words
-const signKeys = (c) => onGlass() ? "" : SIGN_KEY[c] ? "Shift + " + SIGN_KEY[c] : SIGN_NAMES[c] || "";
-const signHelp = (c) => onGlass() ? `Tap <kbd>${escapeHTML(c)}</kbd>` : SIGN_KEY[c] ? `Hold <kbd>Shift</kbd> and press <kbd>${SIGN_KEY[c]}</kbd>` : `Press <kbd>${escapeHTML(c)}</kbd> (${SIGN_NAMES[c]})`;
-const nextSign = () => { const { dodge } = arena.defend; return dodge[typing.target === dodge ? typing.typedIndex : 0]; };
-// A wrong special character: show the right keys, no harm done
-function wrongSign() {
-  playWrong();
-  kSay(signHelp(nextSign()) + " to dodge!");
-  const { el } = arena.defend;
-  el.classList.remove("no"); void el.offsetWidth; el.classList.add("no");
+function takeUp(o) {
+  const { shownAt } = typing, p = o.part && o.part.word === o.word ? o.part : null;
+  typing.setTarget(o.word, o.mod || null);
+  typing.shownAt = shownAt; // it has been in view for a while already
+  if (p) Object.assign(typing, { typedIndex: p.typedIndex, errors: p.errors, scoredIndex: p.scoredIndex, startTime: p.startTime + performance.now() - p.at });
+  o.part = null;
+  updateFingerGuide();
 }
-
+// After a finished word: back to the one that was left last
+function resumeWord(list) {
+  typing.setTarget("");
+  const o = list.filter(o => o.word && o.part && o.part.word === o.word).sort((a, b) => b.part.at - a.part.at)[0];
+  if (o) takeUp(o);
+}
+// Other words that the last keys fit as well. If the next key only fits one of those, it was meant all along
+let alsoMeant = [];
+// Aims the typing engine at the word this key belongs to. list: the closest first. False when it fits nothing
+function routeKey(list, key, held) {
+  const cur = list.find(o => o.word === typing.target), now = performance.now();
+  const letter = (o, n) => (o.word[n] || "").toLowerCase() === key, fits = (o, n) => letter(o, n) && (o.mod ? held === o.mod : held !== "ctrl" && held !== "alt");
+  const going = alsoMeant.filter(a => a.o !== cur && list.includes(a.o) && a.o.word === a.word && fits(a.o, a.n)).map(a => ({ ...a, n: a.n + 1 }));
+  const fresh = list.filter(o => o !== cur && !going.some(a => a.o === o)).map(o => { const at = typedOf(o); return { o, word: o.word, n: fits(o, at) ? at + 1 : at && fits(o, 0) ? 1 : 0, t: now }; }).filter(a => a.n)
+    .sort((a, b) => ((b.o.mod || null) === held) - ((a.o.mod || null) === held));
+  alsoMeant = [...going, ...fresh];
+  if (cur && fits(cur, typing.typedIndex)) return true;
+  const a = alsoMeant.shift();
+  if (!a) { // the right letter without the key to hold: the engine says which one
+    const m = held === "ctrl" || held === "alt" ? null : [cur, ...list].find(o => o && o.mod && letter(o, typedOf(o)));
+    if (m && m !== cur) { setAside(cur); takeUp(m); }
+    return !!m;
+  }
+  setAside(cur);
+  takeUp(a.o);
+  Object.assign(typing, { typedIndex: a.n - 1, scoredIndex: a.n - 2, startTime: typing.startTime || a.t });
+  return true;
+}
 /* ────────────────────────────────────────────────────────────────────────────
    LEVELS
    The player is the dinosaur (an egg at first). Every level is a typing fight that also teaches one
@@ -6811,8 +6824,9 @@ function wrongSign() {
    All critters have to be beaten before the hearts run out. Finishing a level gives 1 to 3 stars
    and opens the next one.
 
-   Walking and typing share the keyboard: no word starts with a key that moves the dino in that
-   level, so W A S D walk until a word has been started, and from then on every letter is typed.
+   Walking and typing at the same time: a level is steered with W A S D or with the mouse (move: "click").
+   No word ever has a letter in it that steers the dino or uses a power in that level, see taken().
+   So in a W A S D level those four keys always walk, and with the mouse all letters are for typing.
 
    Maps: # cliff   . grass   ~ water   ^ bushes   R rocks   P where the player starts   E cave the critters use
          D pile of rocks   M laser computer   Q rock launcher
@@ -6852,17 +6866,12 @@ const SHELLS = {
   rock:   { sign: "🪨 Drag a rock here", tip: "It has a shell! <b>Drag a rock</b> onto it: hold the button, move, let go." },
   laser:  { sign: "⚡ Use the laser", tip: "Nothing gets through that armor. Run to the <b>laser computer</b>!" }
 };
-// Words that block an attack. Beginners start with single letters. (A dodge is a special character, see dodgeSign)
-const BLOCK = {
-  letters: ["b", "g", "v", "i"], leftLetters: ["b", "g", "t", "v"], // for level 1 and for slow typists
-  both: ["block", "guard", "bam", "hold", "push", "nope"], left: ["brace", "bat", "cage", "grab", "face"] // left: for the left hand only
-};
 const STAGE = { name: "Wild Jungle", levels: [
   { id: "1-1", name: "First Steps", skill: "type", also: ["keys"], board: true, letters: true, calm: 1.5, bonus: 100, max: 3, gap: 1.7, elite: "razorclaw", foes: ["raptor", "raptor", "snake", "raptor", "raptor", "snake", "raptor", "scorpion", "raptor", "snake", "raptor", "raptor", "snake", "scorpion", "raptor", "raptor", "snake", "raptor", "scorpion", "raptor", "snake", "raptor", "scorpion", "raptor"],
     goal: "See a critter? Type the letter above it to attack!",
-    words: [["f", "j", "k", "l", "g", "h"], ["fa", "la", "go", "hi", "jo", "ki", "if"], ["jag", "lad", "gas", "kid", "fig", "had", "leg"], ["fall", "half", "glad", "jail", "kick", "lion"]],
-    how: [["Type", "See a critter? Type the letter above it. Each hit pushes the others back!"], ["Red ground", "An attack lands there! Press the special character to DODGE, or the letter to BLOCK."], ["W A S D", "Fast already? Run out of the red area, or hide behind rocks and bushes. Critters can only attack when they see you!"]],
-    tips: [["Type", "Type the letter above a critter. It pushes the others back."], ["Red ground", "Attack! Press the red DODGE sign or BLOCK letter."], ["W A S D", "Run out of the red, or hide behind rocks and bushes."]],
+    words: [["f", "j", "k", "l", "g", "h"], ["go", "hi", "if", "ok", "he", "me", "up", "no"], ["leg", "fig", "egg", "jog", "hop", "log", "bug", "kit"], ["kick", "jump", "lion", "hole", "horn", "bone", "fire", "tree"]],
+    how: [["Type", "See a critter? Type the letter above it. Each hit pushes the others back!"], ["Red ground", "An attack lands there! Press the number to DODGE, or the other one to BLOCK."], ["W A S D", "Run out of the red area, or hide behind rocks and bushes. You can type while you run!"]],
+    tips: [["Type", "Type the letter above a critter. It pushes the others back."], ["Red ground", "Attack! Press the DODGE number or the BLOCK number."], ["W A S D", "Run and hide. These keys are never in a word, so type while you run."]],
     map: ["######E######",
           "#...........#",
           "#..^.....^..#",
@@ -6871,11 +6880,11 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#..^.....^..#",
           "#...........#",
           "#############"] },
-  { id: "1-2", name: "Click Attack", skill: "type", also: ["click", "dbl"], left: true, calm: 2.5, max: 3, gap: 2.2, elite: "queenhiss", foes: ["raptor", "snake", "raptor", "scorpion*double", "snake", "raptor", "scorpion", "raptor", "snake", "raptor", "raptor", "scorpion*double", "snake", "raptor", "raptor", "scorpion", "snake", "carno", "raptor", "snake", "scorpion*double", "raptor", "snake", "carno"],
+  { id: "1-2", name: "Click Attack", skill: "type", also: ["click", "dbl"], move: "click", left: true, calm: 2.5, max: 3, gap: 2.2, elite: "queenhiss", foes: ["raptor", "snake", "raptor", "scorpion*double", "snake", "raptor", "scorpion", "raptor", "snake", "raptor", "raptor", "scorpion*double", "snake", "raptor", "raptor", "scorpion", "snake", "carno", "raptor", "snake", "scorpion*double", "raptor", "snake", "carno"],
     goal: "Type the words to attack! Now and then a hard shell comes: double-click it first.",
-    words: [["cat", "red", "bee", "egg", "fat", "tag", "vet", "zag"], ["tree", "grab", "card", "best", "face", "race", "ever"], ["great", "beast", "craft", "extra", "trace", "fever", "react"], ["garage", "cabbage", "target", "freeze", "reward", "bravest", "extract"]],
-    how: [["Type", "Type the word above a critter."], ["Double-click", "Crack hard shells: click two times, fast, even while you run. Then put your right hand back on J and type!"], ["Move", "Click the ground to run there, or use <b>W A S D</b>. Both work in every level!"]],
-    tips: [["Type", "Type the word above a critter."], ["Double-click", "Cracks a hard shell, also on the run. Then right hand back to J!"], ["Move", "Click the ground, or use W A S D."]],
+    words: [["cat", "red", "bee", "sad", "wet", "add", "fat", "tag", "vet"], ["tree", "crab", "save", "dart", "best", "wave", "face", "race"], ["water", "stage", "great", "beast", "craft", "dared", "award", "fever"], ["sweater", "cabbage", "target", "desert", "average", "reward", "wasted", "freeze"]],
+    how: [["Type", "Type the word above a critter."], ["Double-click", "Crack hard shells: click two times, fast, even while you run. Then put your right hand back on J and type!"], ["Click", "Click the ground to run there, and keep typing. In this level the mouse moves you, W A S D are letters."]],
+    tips: [["Type", "Type the word above a critter."], ["Double-click", "Cracks a hard shell, also on the run. Then right hand back to J!"], ["Click", "Click the ground to run there. Keep typing on the way."]],
     map: ["###E#####E###",
           "#.....~.....#",
           "#..^..~..^..#",
@@ -6886,9 +6895,9 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#############"] },
   { id: "1-3", name: "Mighty Roar", skill: "type", also: ["keys"], board: true, roar: true, calm: 2.5, max: 3, gap: 3.4, pace: 0.8, elite: "stormtail", foes: ["raptor", "snake", "raptor", "scorpion", "snake", "raptor", "carno", "raptor", "snake", "raptor", "scorpion", "raptor", "snake", "carno", "raptor", "snake", "scorpion", "raptor"],
     goal: "Longer words, louder roars! Use both hands.",
-    words: [["fun", "jog", "hop", "lip", "nest", "big", "gum", "oil", "kid"], ["jump", "hunt", "kick", "lion", "milk", "nest", "bone", "roar", "palm"], ["giant", "horn", "jungle", "light", "ocean", "river", "paint"], ["monster", "hunting", "lightning", "fossil", "volcano", "predator", "jumping"]],
-    how: [["Type", "Type the word above a critter. Your dino blasts it with a roar!"], ["Pick", "The first letter picks the critter. Take the closest one first."], ["Both hands", "Back to F and J after every word. That makes you fast."]],
-    tips: [["Type", "Every word you finish is a roar!"], ["Pick", "The first letter picks the critter. Closest one first."], ["Both hands", "Back to F and J after every word."]],
+    words: [["fun", "jog", "hop", "lip", "big", "gum", "oil", "net", "key"], ["jump", "hunt", "kick", "lion", "milk", "bone", "horn", "fire", "grip"], ["tiger", "light", "river", "night", "fight", "mount", "green", "hungry"], ["lightning", "hunting", "jungle", "monkey", "creepy", "fighter", "jumping", "nothing"]],
+    how: [["Type", "Type the word above a critter. Your dino blasts it with a roar!"], ["Any critter", "Every right key counts, for any critter, even halfway through another word."], ["W A S D", "Run and type at the same time. W A S D are never in a word here."]],
+    tips: [["Type", "Every word you finish is a roar!"], ["Any critter", "Every right key counts, even halfway through another word."], ["W A S D", "Run and type at the same time."]],
     map: ["###E#####E###",
           "#...........#",
           "#.^.......^.#",
@@ -6897,11 +6906,11 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#.^.......^.#",
           "#...........#",
           "#############"] },
-  { id: "1-4", name: "Rock Smash", skill: "type", also: ["drag"], left: true, calm: 3, max: 4, gap: 2.8, pace: 0.8, elite: "stonehide*rock", foes: ["raptor", "snake", "carno*rock", "raptor", "scorpion", "snake", "raptor", "scorpion*rock", "snake", "carno", "raptor", "raptor", "snake", "scorpion", "carno*rock", "raptor", "snake", "raptor", "scorpion", "carno*rock", "snake", "raptor"],
+  { id: "1-4", name: "Rock Smash", skill: "type", also: ["drag"], move: "click", left: true, calm: 3, max: 4, gap: 2.8, pace: 0.8, elite: "stonehide*rock", foes: ["raptor", "snake", "carno*rock", "raptor", "scorpion", "snake", "raptor", "scorpion*rock", "snake", "carno", "raptor", "raptor", "snake", "scorpion", "carno*rock", "raptor", "snake", "raptor", "scorpion", "carno*rock", "snake", "raptor"],
     goal: "Type the words to attack! Drag a rock onto a hard shell to crack it.",
-    words: [["egg", "bat", "cat", "red", "fat", "get", "tag", "zag"], ["tree", "crab", "grab", "free", "face", "rest", "bear"], ["great", "beast", "crate", "eager", "trace", "fever"], ["target", "bravest", "created", "extract", "garage", "faster"]],
-    how: [["Drag", "Hold the mouse button on a rock, move it onto a shell, let go. Crack!"], ["Type", "The shell is gone? Type the word with your left hand."], ["Portals", "Step into one and you come out of the other. Critters can't follow!"]],
-    tips: [["Drag", "Hold a rock, move it onto a hard shell, let go."], ["Type", "Shell gone? Type the word."], ["Portals", "In at one, out at the other. Critters can't follow."]],
+    words: [["egg", "bat", "cat", "red", "saw", "dad", "wax", "tag"], ["tree", "crab", "swat", "draw", "free", "west", "bear", "acts"], ["sweet", "drawer", "waves", "great", "beast", "crate", "trace", "fever"], ["target", "bravest", "created", "wasted", "strafe", "desert", "awards", "garage"]],
+    how: [["Drag", "Hold the mouse button on a rock, move it onto a shell, let go. Crack!"], ["Click", "Click the ground to run there. Type with your left hand on the way."], ["Portals", "Step into one and you come out of the other. Critters can't follow!"]],
+    tips: [["Drag", "Hold a rock, move it onto a hard shell, let go."], ["Click", "Click the ground to run there. Keep typing on the way."], ["Portals", "In at one, out at the other. Critters can't follow."]],
     map: ["##E#######E##",
           "#...........#",
           "#..D.....D..#",
@@ -6912,8 +6921,8 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#############"] },
   { id: "1-5", name: "Laser Copy", skill: "type", also: ["copy"], calm: 3, max: 4, gap: 3.2, pace: 0.8, elite: "ironjaw*laser", foes: ["raptor", "snake", "raptor", "carno*laser", "snake", "scorpion", "raptor", "raptor", "snake", "carno*laser", "scorpion", "raptor", "snake", "raptor", "carno*laser", "snake", "scorpion", "raptor"],
     goal: "Type the words to attack! Melt heavy armor with a copied code.",
-    words: [["zap", "bit", "file", "key", "code", "game", "link"], ["laser", "robot", "mouse", "click", "image", "print"], ["button", "folder", "energy", "rocket", "library"], ["computer", "keyboard", "internet", "printer", "monitor"]],
-    how: [["Laser", "Armored critters: run to the laser computer and press Space."], ["Ctrl + C, V", "Copy the secret code, paste it in the empty box, press Enter. ZAP!"], ["Traps", "Press <b>5</b> to set a trap where you stand. It holds the first critter that steps in."]],
+    words: [["bit", "file", "key", "zip", "link", "menu", "type", "hit"], ["robot", "pixel", "click", "print", "phone", "input"], ["button", "number", "energy", "rocket", "online", "mobile"], ["computer", "internet", "printer", "monitor", "printing", "helicopter"]],
+    how: [["Laser", "Armored critters: run to the laser computer and press Space."], ["Ctrl + C, V", "Copy the secret code, paste it in the empty box, press Enter. ZAP!"], ["Traps", "Press <b>5</b> to set a trap where you stand. Walk with <b>W A S D</b>, also while you type."]],
     tips: [["Laser", "Armored critter? Run to the computer, press Space."], ["Ctrl + C, V", "Copy the code, paste it in the box, press Enter."], ["Traps", "Press 5. It holds the first critter that steps in."]],
     map: ["##E#######E##",
           "#...........#",
@@ -6923,10 +6932,10 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#..^..P..^..#",
           "#...........#",
           "#############"] },
-  { id: "1-6", name: "Power Keys", skill: "type", also: ["power", "click"], left: true, powers: true, calm: 3, max: 4, gap: 2, elite: "shadowfang", foes: ["raptor", "snake", "raptor", "scorpion", "snake", "raptor", "carno", "snake", "scorpion", "raptor", "raptor", "snake", "carno", "raptor", "snake", "scorpion", "raptor", "snake", "carno", "raptor", "scorpion", "snake", "raptor", "carno", "snake", "scorpion"],
+  { id: "1-6", name: "Power Keys", skill: "type", also: ["power", "click"], move: "click", left: true, powers: true, calm: 3, max: 4, gap: 2, elite: "shadowfang", foes: ["raptor", "snake", "raptor", "scorpion", "snake", "raptor", "carno", "snake", "scorpion", "raptor", "raptor", "snake", "carno", "raptor", "snake", "scorpion", "raptor", "snake", "carno", "raptor", "scorpion", "snake", "raptor", "carno", "snake", "scorpion"],
     goal: "Mouse to move, Q W E R for powers, left hand types the words!",
-    words: [["bat", "cat", "sad", "fat", "tag", "bag", "gas"], ["grab", "stab", "fast", "crab", "dart", "beat", "cave"], ["beast", "grass", "stage", "crate", "draft", "after"], ["attack", "savage", "strafe", "target", "desert", "faster", "beaver"]],
-    how: [["Move", "Right-click the ground, or use the arrow keys. Then type the words."], ["Q and W", "Q dashes to the mouse, even over water. W roars and stuns."], ["E and R", "E shoots a spike: the word shrinks to one letter. R makes you fast and strong. <b>5</b> sets a trap."]],
+    words: [["bat", "cat", "sad", "fat", "tag", "zag", "dad", "vat"], ["stab", "fast", "cast", "vast", "daft", "gasp", "bath", "tags"], ["attack", "blast", "stomp", "flash", "catch", "giant", "daily"], ["fantastic", "ambush", "splash", "dynamic", "gigantic", "smash", "combat", "tactic"]],
+    how: [["Move", "Right-click the ground, or use the arrow keys. Then type the words."], ["Q and W", "Q dashes to the mouse, even over water. W roars and stuns."], ["E and R", "E shoots a spike: the word shrinks to one letter. R makes you fast and strong. Q W E R are never in a word."]],
     tips: [["Move", "Right-click the ground, or use the arrow keys."], ["Q and W", "Q dashes to the mouse. W roars and stuns."], ["E and R", "E shoots a spike. R makes you fast and strong."]],
     map: ["###E#####E###",
           "#...........#",
@@ -6939,8 +6948,8 @@ const STAGE = { name: "Wild Jungle", levels: [
   { id: "1-B", name: "Boss: Bramblejaw", boss: "bramblejaw", skill: "type", also: ["keys"], bites: 8, foes: [],
     words: ["bite", "claw", "roar", "fang", "tail", "crash", "fight", "brave", "jump", "hunt", "blast"],
     goal: "Get away from the red ground. When the boss is dizzy, run to a launcher and type!",
-    how: [["Red ground", "Thorns are coming! Run off it, or press the special character to DODGE."], ["Launcher", "When Bramblejaw is dizzy, run to a glowing rock launcher."], ["Type", "Type the word to fire a rock at the boss."]],
-    tips: [["Red ground", "Run off it, or press the special character to DODGE."], ["Launcher", "Boss dizzy? Run to a glowing rock launcher."], ["Type", "At a launcher, type the word to fire a rock."]],
+    how: [["Red ground", "Thorns are coming! Run off it with <b>W A S D</b>, or press the DODGE number."], ["Launcher", "When Bramblejaw is dizzy, run to a glowing rock launcher."], ["Type", "Type the word to fire a rock at the boss."]],
+    tips: [["Red ground", "Run off it with W A S D, or press the DODGE number."], ["Launcher", "Boss dizzy? Run to a glowing rock launcher."], ["Type", "At a launcher, type the word to fire a rock."]],
     map: ["^^^^^^^^^^^^^^^^^^^",
           "^^^^^^^^^^^^^^^^^^^",
           "#.................#",
@@ -7169,7 +7178,7 @@ function startArena(id) {
     level, map: layOut(level), portals: [], pools: [], modIn: 1, traps: !level.boss && levelIndex(id) > 3 ? { have: 2, wait: TRAP_WAIT, set: [] } : null, state: "intro", solid: [], stations: [], caves: [], queue: list, defend: null, attackIn: 0, combo: 0, foes: [], drops: [], spells: [], buffs: {}, spellIn: 6, beaten: 0, total: list.length || level.bites, elite: level.elite || null, eliteOut: null, eliteIn: 2.2,
     hearts, maxHearts: hearts, hits: 0, safe: 0, job: null, path: [], then: null, spawnIn: 0.5, biteIn: 0, clock: 0, last: performance.now(), frame: 0, sayLeft: 0, xp: 0, learned: [], actions: 0,
     cool: { Q: 0, W: 0, E: 0, R: 0 }, fast: 0, mouse: null, lastWord: "", walked: 0, flowIn: 0,
-    cam: null, me: { x: 6.5, y: 4.5, dir: "right", side: 1, walking: false, wet: false }
+    handsOff: 0, cam: null, me: { x: 6.5, y: 4.5, dir: "right", side: 1, walking: false, wet: false }
   };
   resetRound();
   kEl("k-things").innerHTML = "";
@@ -7198,7 +7207,7 @@ function startArena(id) {
   if (level.boss) startBoss();
   kEl("k-title").textContent = `${level.boss ? "" : levelIndex(id) + 1 + ". "}${level.name}`;
   kView.dataset.level = level.id;
-  const keys = level.powers ? ["▲", "◀", "▼", "▶"] : [..."WASD"];
+  const keys = level.move === "click" ? ["▲", "◀", "▼", "▶"] : [..."WASD"];
   kEl("k-pads").innerHTML = `<div class="k-keys">${["up", "left", "down", "right"].map((d, i) => `<b data-pad="${d}">${keys[i]}</b>`).join("")}</div>` + (map.join("").includes("M") ? `<div class="k-keys one"><b data-pad="use">Space</b></div>` : "")
     + `<div class="k-mouse"><i data-pad="left-button"></i><i data-pad="right-button"></i></div>`
     + (level.powers ? `<div class="k-powers">${Object.entries(POWERS).map(([k, p]) => `<div data-power="${k}"><span>${p.icon}</span><b>${k}</b><small>${p.name}</small><i></i></div>`).join("")}</div>` : "")
@@ -7246,7 +7255,8 @@ function cleanupArena() {
   typing.stop();
   dropRock();
   steering.length = 0;
-  typing.modOf = null;
+  typing.show = "";
+  alsoMeant = [];
   arena = null;
 }
 // 1em is one tile. The screen shows a part of the map, and the view follows the dino
@@ -7393,7 +7403,6 @@ function arenaTick(now) {
   k.clock += dt;
   k.biteIn -= dt;
   let moved = 0;
-  if (k.hold && k.clock - k.hold.at > 0.2) { const dir = MOVE_KEYS[k.hold.code]; k.hold = null; if (!steering.includes(dir)) steering.push(dir); padOn(dir, true); }
   if (k.pounce) { // waits until the critter is close enough
     if (!k.foes.includes(k.pounce.foe) || (k.pounce.left -= dt) <= 0 || k.job) k.pounce = null;
     else if (!k.dash && gapTo(k.pounce.foe) < RUN_POUNCE) pounce(k.pounce.foe);
@@ -7622,7 +7631,7 @@ function newFoe(special) {
   f.el.classList.toggle("low", f.low = nearTop(f));
   k.foes.push(f);
   if (shell === "double") wakeRightHand(f);
-  const keys = combosOn();
+  const keys = combosOn().filter(m => m !== "ctrl" || k.level.move === "click"); // Ctrl and W together would close the tab
   if (keys.length && !shell && kind !== "carno" && !def.elite && !f.tame && --k.modIn <= 0) { // every third critter or so
     k.modIn = isAdvanced() ? 2 : 3;
     f.mod = keys[k.modAt = ((k.modAt === undefined ? some(keys.length) : k.modAt + 1) % keys.length)];
@@ -7671,7 +7680,7 @@ function stackTags() {
 // At the sides of the screen the word leans inward, so it can be read
 function edgeTag(f) { const { cam, view: v, tile } = arena, x = cam.x + f.x * tile, half = (f.tagW || 1) * tile / 2 + 4; f.el.classList.toggle("west", !f.off && x - half < v.l); f.el.classList.toggle("east", !f.off && x + half > v.r); }
 function drawTag(f) {
-  const tag = f.el.lastElementChild, typed = f.word && typing.target === f.word ? typing.typedIndex : 0;
+  const tag = f.el.lastElementChild, typed = typedOf(f);
   tag.innerHTML = (FOES[f.kind].elite ? `<span class="k-name">${FOES[f.kind].name}</span>` : "") + (f.shell ? `<span class="k-sign">${forTouch(SHELLS[f.shell].sign)}</span>` : "") + (f.max > 1 ? `<span class="k-hp">${Array.from({ length: f.max }, (_, i) => `<i class="${i < f.hp ? "on" : ""}"></i>`).join("")}</span>` : "")
     + (f.word ? `<span class="k-target ${typing.target === f.word ? "on" : ""} ${f.mod || ""}">${f.mod ? `<kbd>${COMBOS[f.mod].label}</kbd>+ ` : ""}<u>${f.word.slice(0, typed)}</u>${f.word.slice(typed)}</span>` : "");
   f.tagW = tag.offsetWidth / arena.tile; f.tagH = tag.offsetHeight / arena.tile;
@@ -7769,19 +7778,19 @@ function daze(f, secs) {
   f.el.classList.remove("hit"); void f.el.offsetWidth; f.el.classList.add("hit");
 }
 
-/* ───────── Attacks on the player: red ground shows where it lands, and a red sign to DODGE and a red word to BLOCK offer a way out ───────── */
-// Keys that move the dino or use a power here, so no word may start with them
-// First letters on the screen right now. Each may be there only once
-const inUse = (but) => [...arena.foes.filter(f => f !== but && f.word).map(f => f.word[0].toLowerCase()), ...(arena.defend ? [arena.defend.dodge[0], arena.defend.block[0]] : [])];
-const taken = () => arena.level.powers ? "qwer" : "wasd";
+/* ───────── Attacks on the player: red ground shows where it lands, and a number to DODGE and a number to BLOCK offer a way out ───────── */
+// Letters that new words can't start with: the first letters on the screen, and the next letters of half-typed words
+const inUse = (but) => arena.foes.filter(f => f !== but && f.word).flatMap(f => [f.word[0], f.word[typedOf(f)] || ""]).map(c => c.toLowerCase());
+// Keys that move the dino or use a power here. No word has them in it
+const taken = () => arena.level.powers ? "qwer" : arena.level.move === "click" ? "" : "wasd";
+const typable = (w) => ![...taken()].some(c => w.toLowerCase().includes(c));
+// One number each. Dodge is for the left hand and block for the right one, unless that has the mouse
 function defendWords() {
-  const { level } = arena, left = level.left, easy = !isAdvanced() && (gameState.pace < 10 || (level.letters && !isFast())), kind = easy ? (left ? "leftLetters" : "letters") : left ? "left" : "both";
-  const used = inUse(), rest = typing.target.slice(typing.typedIndex), spare = [...(left ? "gbvftcxz" : "hnumbgvijklpyt")];
-  const free = [BLOCK[kind], spare].map(l => l.filter(w => !taken().includes(w[0]) && !used.includes(w[0]))).find(l => l.length), clear = free.filter(w => !rest.includes(w[0]));
-  return { dodge: dodgeSign({ left, easy }), block: pick(clear.length ? clear : free) };
+  const old = arena.lastDefend || {}, free = (list, ...not) => pick([...list].filter(c => !not.includes(c))), dodge = free("12345", old.dodge, old.block);
+  return { dodge, block: free(arena.level.left ? "12345" : "67890", dodge, old.block) };
 }
-// Time to see it, and then to type the longer one at this player's own speed. A special character takes a look at the keys
-const defendTime = (d) => { const pace = clamp(gameState.pace, 5, 60); return clamp(1.3 + clamp((16 - gameState.pace) / 8, 0, 1) * 1.4 + Math.max(d.dodge.length * (0.5 + 20 / pace), d.block.length * 12 / pace), 1.7, 7) * (isAdvanced() ? 0.75 : 1); };
+// Time to see it, and to find the number at this player's own speed
+const defendTime = () => { const pace = clamp(gameState.pace, 5, 60); return clamp(1.7 + clamp((16 - gameState.pace) / 8, 0, 1) * 1.4 + 14 / pace, 1.7, 7) * (isAdvanced() ? 0.75 : 1); };
 // After an attack there is time for about two words before the next one
 const attackGap = () => (2 + 8 * 12 / clamp(gameState.pace, 6, 60)) * (isAdvanced() ? 0.7 : 1) * (1 + fails() * 0.3);
 // The straight way from a critter to a point and on. Stops at walls, and at the shore unless it is swimming
@@ -7901,6 +7910,10 @@ function endAttack(f) {
 }
 function openDefend(d) {
   arena.defend = d;
+  arena.lastDefend = d;
+  typing.show = d.dodge; // the drawn hands show how to dodge
+  updateFingerGuide();
+  kEl("k-belt").classList.add("busy"); // the numbers are for this now
   d.el = document.createElement("div");
   d.el.className = "k-defend";
   d.el.style.setProperty("--wind", d.time + "s");
@@ -7908,7 +7921,6 @@ function openDefend(d) {
   arena.me.el.classList.add("defending");
   // beside the player, on the side with the most room and never on top of the attacker
   const { me, foes, tile } = arena, from = d.foe || { x: arena.w / 2, y: 2 };
-  if (!typing.typedIndex) typing.setTarget(d.dodge); // the drawn hands show how to dodge first
   drawDefend();
   const big = +arena.me.el.style.getPropertyValue("--big") || 1, wide = d.el.offsetWidth / 2 / tile + big * 0.5 + 0.25, high = d.el.offsetHeight / 2 / tile; // never over the dino
   const { cam, view: v } = arena, outside = (o) => { const x = cam.x + o.x * tile, y = cam.y + o.y * tile, a = d.el.offsetWidth / 2, b = d.el.offsetHeight / 2; return x - a < v.l + 4 || x + a > v.r - 4 || y - b < v.t || y + b > v.b; };
@@ -7918,7 +7930,7 @@ function openDefend(d) {
   Object.assign(d.el.style, { left: spot.a * tile + "px", top: spot.b * tile + "px" });
 }
 function drawDefend() {
-  const d = arena.defend, chip = (w, label) => { const n = typing.target === w ? typing.typedIndex : 0, how = label === "DODGE" && signKeys(w[n]); return `<span class="${n ? "on" : ""} ${label.toLowerCase()} ${".,".includes(w[n] || " ") ? "tiny" : ""}"><small>${label}</small><b><u>${escapeHTML(w.slice(0, n))}</u>${escapeHTML(w.slice(n))}</b>${how ? `<small class="how">${how}</small>` : ""}</span>`; };
+  const d = arena.defend, chip = (n, label) => `<span class="${label.toLowerCase()}"><small>${label}</small><b>${n}</b></span>`;
   d.el.innerHTML = `<div>${chip(d.dodge, "DODGE")}${chip(d.block, "BLOCK")}</div><i></i>`;
 }
 function closeDefend() {
@@ -7927,15 +7939,27 @@ function closeDefend() {
   d.el.remove();
   arena.me.el.classList.remove("defending");
   arena.defend = null;
-  if ([d.dodge, d.block].includes(typing.target)) pickUpWord();
+  arena.handsOff = arena.clock + 0.5; // a number that comes a moment too late must not use up an item
+  typing.show = "";
+  updateFingerGuide();
+  kEl("k-belt").classList.remove("busy");
 }
-// Back to the word that was left for a dodge or a block
-function pickUpWord() {
-  const half = typing.half;
-  typing.setTarget("");
-  if (!half || !arena.foes.some(f => f.word === half.target)) return;
-  const { at, ...word } = half;
-  Object.assign(typing, word, { mod: modOf(word.target), startTime: word.startTime + performance.now() - at });
+// A number while an attack is coming
+function answerDefend(n) {
+  const k = arena, d = k.defend, how = n === d.dodge ? "dodge" : n === d.block ? "block" : "";
+  k.actions++;
+  if (!how) { // the wrong one does no harm
+    playWrong();
+    kSay(`Press <kbd>${d.dodge}</kbd> to DODGE, or <kbd>${d.block}</kbd> to BLOCK!`);
+    d.el.classList.remove("no"); void d.el.offsetWidth; d.el.classList.add("no");
+    return;
+  }
+  playTick();
+  flashKey(n);
+  practiceSkill("type");
+  defendWith(how);
+  shockwave();
+  aimWords();
 }
 function defendTick() {
   const { defend, me } = arena;
@@ -8009,10 +8033,10 @@ function chase(dt) {
 }
 
 /* ───────── Typing: the word above a critter ───────── */
-const modOf = (word) => { const f = arena && word && arena.foes.find(f => f.word === word); return (f && f.mod) || null; }; // the key to hold for a word
+const foesByGap = () => arena.foes.filter(f => f.word).sort((a, b) => gapTo(a) - gapTo(b));
 // Quick critters that need Shift, Ctrl or Alt and a letter. On in Advanced, or with the boxes in the settings
 function modWord(mod) {
-  const used = inUse(), left = arena.level.left, list = [...(mod === "shift" ? (left ? "FGBVTCXZ" : "JKLFHNMUIPG") : COMBOS[mod].letters)].filter(c => mod !== "shift" || !taken().includes(c.toLowerCase()));
+  const used = inUse(), left = arena.level.left, list = [...(mod === "shift" ? (left ? "FGBVTCXZ" : "JKLFHNMUIPG") : COMBOS[mod].letters)].filter(typable);
   const free = list.filter(c => !used.includes(c.toLowerCase())), a = pick(free.length ? free : list);
   return mod === "shift" && gameState.level >= 25 ? a + pick(list.filter(c => c !== a)) : a;
 }
@@ -8027,12 +8051,12 @@ const TWO_HANDS = [["he", "go", "it", "me", "if", "an", "so", "do", "am", "of"],
 const mouseTime = () => arena.foes.some(f => f.shell === "double");
 function wakeRightHand(but) { // the others get new words, except one that is being typed
   const k = arena;
-  for (const f of k.foes) if (f !== but && f.word && !f.mod && !bothHands(f.word) && !(typing.target === f.word && typing.typedIndex)) { f.word = foeWord(); drawTag(f); }
+  for (const f of k.foes) if (f !== but && f.word && !f.mod && !bothHands(f.word) && !typedOf(f)) { f.word = foeWord(); drawTag(f); }
 }
 function foeWord() {
   const { level, beaten, total } = arena, used = inUse(), steps = level.words, last = steps.length - 1;
   const step = isAdvanced() ? last : Math.min(last, Math.floor(beaten / total * 3) + (isFast() ? 1 : 0));
-  const free = (list) => list.filter(w => !used.includes(w[0]) && !taken().includes(w[0]) && w !== arena.lastWord);
+  const free = (list) => list.filter(w => !used.includes(w[0]) && typable(w) && w !== arena.lastWord);
   const list = [steps[step], ...steps.slice(0, step).reverse(), ...steps.slice(step + 1), [..."fjklghbnmuitcvz"]].map(free).find(l => l.length);
   if (mouseTime()) {
     const lists = [steps[step].filter(bothHands), TWO_HANDS[step], ...TWO_HANDS].map(free), two = lists.find(l => l.length > 1) || lists.find(l => l.length);
@@ -8043,41 +8067,35 @@ function foeWord() {
 // A single letter that nothing else starts with
 function shrinkWord(f) {
   if (!f.word || f.word.length < 2) return;
-  const used = inUse(f), free = [..."fgbvctzhnumjklpxy"].filter(c => !used.includes(c) && !taken().includes(c));
+  const used = inUse(f), free = [..."fgbvctzhnumjklpxy"].filter(c => !used.includes(c) && typable(c));
   if (typing.target === f.word) typing.setTarget("");
   f.word = pick(free);
   drawTag(f);
 }
-// Every word in sight can be typed. A word that has been started stays the target
+// Every word in sight can be typed, see routeKey. A word that has been started stays the target
 function aimWords() {
   const k = arena;
   if (k.job) return;
-  const save = k.defend ? [k.defend.dodge, k.defend.block] : [], near = k.foes.filter(f => f.word).sort((a, b) => gapTo(a) - gapTo(b)), words = [...save, ...near.map(f => f.word)];
-  if (typing.typedIndex && !save.includes(typing.target) && !k.foes.some(f => f.word === typing.target)) typing.setTarget("");
-  if (!typing.typedIndex && !words.includes(typing.target)) { const w = near.length ? near[0].word : words[0] || ""; typing.setTarget(w, modOf(w)); }
-  typing.choices = words.length ? words : null;
-  typing.urgent = save.length ? save : null;
-  const now = words.join() + "|" + typing.target + typing.typedIndex + "|" + k.foes.length;
+  const near = foesByGap();
+  if (!near.some(f => f.word === typing.target)) { if (typing.target) resumeWord(near); if (!typing.target && near.length) takeUp(near[0]); }
+  const now = near.map(f => f.word + typedOf(f)).join() + "|" + typing.target + "|" + k.foes.length;
   if (now === k.drawn) return;
   k.drawn = now;
   k.foes.forEach(drawTag);
-  if (k.defend) drawDefend();
 }
 function startFighting() {
   const k = arena;
   typing.setTarget("");
-  typing.onCorrect = () => { k.actions++; k.strayed = false; aimWords(); };
-  typing.modOf = modOf;
-  typing.onWrong = () => { if (k.defend && typing.target === k.defend.dodge) { wrongSign(); return; } if (typing.mod) kSay(`Hold <kbd>${COMBOS[typing.mod].label}</kbd> and press <kbd>${typing.target[typing.typedIndex] || typing.target[0]}</kbd>.`); const f = k.foes.find(x => x.word === typing.target); if (f) { f.el.classList.remove("no"); void f.el.offsetWidth; f.el.classList.add("no"); } };
+  typing.onCorrect = () => { k.actions++; aimWords(); };
+  typing.onWrong = () => { if (typing.mod) kSay(`Hold <kbd>${COMBOS[typing.mod].label}</kbd> and press <kbd>${typing.target[typing.typedIndex] || typing.target[0]}</kbd>.`); const f = k.foes.find(x => x.word === typing.target); if (f) { f.el.classList.remove("no"); void f.el.offsetWidth; f.el.classList.add("no"); } };
   typing.onComplete = (ms, chars, errors) => {
     const word = typing.target;
     scoreWord(ms, chars, errors, null);
     practiceSkill("type");
     questDo("words");
     if (!errors) questDo("clean");
-    if (k.defend && (word === k.defend.dodge || word === k.defend.block)) { defendWith(word === k.defend.dodge ? "dodge" : "block"); shockwave(); aimWords(); return; }
     const f = k.foes.find(x => x.word === word);
-    pickUpWord();
+    resumeWord(k.foes.filter(x => x !== f));
     if (f && f.mod) { k.xp += COMBOS[f.mod].bonus; noteCombo(f); showFloatUp(`⚡ +${COMBOS[f.mod].bonus} XP`, seen(f)); }
     if (f) { attack(f); if (arena === k && k.state === "play") shockwave(f); }
     if (arena === k && k.state === "play") aimWords();
@@ -8087,7 +8105,6 @@ function startFighting() {
 // A finished word is a hit
 function attack(f) {
   const k = arena, dx = f.x - k.me.x, dy = f.y - k.me.y;
-  k.path = []; k.then = null;
   if (k.level.roar || Math.hypot(dx, dy) > 2.6) { // too far to bite
     face(dx, dy); wave(f); sweep(170, 95, 0.28, 0.1, 0, "triangle"); } else lunge(dx, dy);
   whoosh();
@@ -8309,7 +8326,7 @@ function pointHelp(dt) {
   k.idle = k.me.walking || k.job || typing.typedIndex ? 0 : (k.idle || 0) + dt;
   const goal = !k.job && !k.rock && !k.defend && (learning || k.idle > 6) ? nextStep() : null, to = goal && goal.word ? null : goal, el = kEl("k-arrow");
   // the first critter is a lesson
-  const first = k.level.letters && k.foes.find(f => f.tame), tip = k.defend && k.hits + (k.saves || 0) < 2 ? `An attack is coming! ${signHelp(nextSign())} to dodge${k.defend.dodge[1] ? ", then the next one" : ""}!` : first && typing.target ? `Type <kbd>${typing.target.toUpperCase()}</kbd> to attack!` : "";
+  const first = k.level.letters && k.foes.find(f => f.tame), tip = k.defend && k.hits + (k.saves || 0) < 2 ? `An attack is coming! Press <kbd>${k.defend.dodge}</kbd> to dodge!` : first && typing.target ? `Type <kbd>${typing.target.toUpperCase()}</kbd> to attack!` : "";
   if (tip && (tip !== k.tip || k.sayLeft < 0.5)) kSay(tip);
   k.tip = tip;
   el.classList.toggle("hidden", !to);
@@ -8327,6 +8344,7 @@ function openJob(st, html, cls) {
   const k = arena;
   k.path = []; k.then = null;
   steering.length = 0;
+  setAside(k.foes.find(f => f.word === typing.target));
   typing.stop();
   k.job = { st };
   const box = kEl("k-job");
@@ -8346,7 +8364,7 @@ function closeJob() {
   if (arena.state === "play") startFighting();
 }
 function jobWord() {
-  const lists = GAME_DATA.wordLists, list = isAdvanced() ? [...lists[5], ...lists[6], ...lists[7]] : arena.level.words, fresh = list.filter(w => w !== arena.lastWord && !taken().includes(w[0]));
+  const lists = GAME_DATA.wordLists, list = isAdvanced() ? [...lists[5], ...lists[6], ...lists[7]] : arena.level.words, fresh = list.filter(w => w !== arena.lastWord);
   return arena.lastWord = pickForPractice([fresh]) || pick(fresh);
 }
 function openTyping(st, label, count, done) {
@@ -8493,44 +8511,37 @@ const arenaBusy = () => activeScreen !== "screen-arena" || !arena || frozenAt;
 // Asked by the typing engine first: does this key belong to the dino instead of to a word?
 function arenaKey(e) {
   if (!arena || arena.state !== "play" || arena.job) return false;
-  const key = /^Key/.test(e.code) && (e.ctrlKey || e.altKey) ? e.code.slice(3).toLowerCase() : e.key.toLowerCase(), held = e.metaKey || (e.ctrlKey && e.altKey) ? null : e.ctrlKey ? "ctrl" : e.altKey ? "alt" : e.shiftKey ? "shift" : null, next = typing.typedIndex ? (typing.target[typing.typedIndex] || "").toLowerCase() : "";
-  // a key held down can mean one critter only, even halfway through another word. That word waits
-  const quick = held && !e.repeat && next && !(held === "shift" && key === next) && arena.foes.find(f => f.mod === held && f.word && f.word !== typing.target && f.word[0].toLowerCase() === key);
-  if (quick) {
-    const { target, typedIndex, errors, scoredIndex, startTime } = typing;
-    if (arena.foes.some(f => f.word === target)) typing.half = { target, typedIndex, errors, scoredIndex, startTime, at: performance.now() };
-    Object.assign(typing, { target: quick.word, mod: held, typedIndex: 0, errors: 0, scoredIndex: -1, startTime: performance.now() });
-    return false;
-  }
-  if (held === "ctrl" || held === "alt") return false;
-  // after a few steps halfway through a word, the first letter of another word picks that one
-  const other = next && arena.strayed && !e.repeat && key !== next && (typing.choices || []).find(w => w !== typing.target && w[0].toLowerCase() === key);
-  if (other) { arena.strayed = false; typing.setTarget(other, modOf(other)); return false; }
-  // special characters belong to the dodge. A wrong one is no mistake in a word
-  if (e.key.length === 1 && !e.metaKey && !/[\p{L}\p{N}\s]/u.test(e.key) && key !== next && !(arena.defend && key === arena.defend.dodge[0] && !e.repeat)) {
+  const k = arena, held = e.metaKey || (e.ctrlKey && e.altKey) ? null : e.ctrlKey ? "ctrl" : e.altKey ? "alt" : e.shiftKey ? "shift" : null, special = e.ctrlKey || e.altKey || e.metaKey;
+  const key = /^Key/.test(e.code) && special ? e.code.slice(3).toLowerCase() : e.key.toLowerCase(), digit = /^\d$/.test(e.key) ? e.key : /^Digit\d$/.test(e.code) ? e.code.slice(-1) : "";
+  if (digit) { // a way out of an attack, or an item from the belt
+    if (special || !(k.defend || k.clock < k.handsOff || onGlass())) return true;
     e.preventDefault();
-    if (arena.defend && !e.repeat) wrongSign();
+    if (k.defend && !e.repeat) answerDefend(digit);
     return true;
   }
-  return e.repeat || /^[ 0-9]$/.test(e.key) || (taken().includes(key) && key !== next); // halfway through a word they still move, unless the word needs that very letter
+  if (special) { if (held && !e.repeat) routeKey(foesByGap(), key, held); return false; }
+  if (e.repeat || key === " " || taken().includes(key)) return true;
+  if (key.length !== 1) return false;
+  if (!/\p{L}/u.test(key)) { e.preventDefault(); return true; } // no word has one of these: no mistake
+  if (routeKey(foesByGap(), key, held) || typing.typedIndex || !MOVE_KEYS[e.code] || k.level.powers) return false;
+  e.preventDefault();
+  kSay("In this level you <b>click the ground</b> to run there. The arrow keys work too.");
+  return true;
 }
 document.addEventListener("keydown", (e) => {
   if (arenaBusy()) return;
   const k = arena;
   if (k.state === "intro") { if (e.defaultPrevented) return; if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); if (!e.repeat) beginLevel(); } return; }
-  if (e.defaultPrevented && !e.repeat && !e.ctrlKey && !e.altKey && !k.job && !k.level.powers && k.state === "play" && MOVE_KEYS[e.code]) k.hold = { code: e.code, at: k.clock }; // a letter of a word: keep it down to walk as well
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || k.state !== "play") return; // prevented: it was a letter of a word
-  if (k.defend && /^\d$/.test(e.key) && SIGN_KEY[nextSign()] === e.key) { e.preventDefault(); if (!e.repeat) wrongSign(); return; } // forgot to hold Shift: that must not use up an item
   if (!k.job && !(e.shiftKey && !/^\d$/.test(e.key)) && /^Digit[1-5]$/.test(e.code)) { e.preventDefault(); if (!e.repeat) useItem(+e.code.slice(5) - 1); return; }
   if (k.job) { if (e.key.startsWith("Arrow") && !e.target.closest("input")) { e.preventDefault(); closeJob(); } return; }
   const power = k.level.powers && /^Key[QWER]$/.test(e.code) ? e.code.slice(3) : null;
   if (power) { e.preventDefault(); if (!e.repeat) usePower(power); return; }
-  const dir = MOVE_KEYS[e.code];
+  const dir = k.level.move === "click" && /^Key/.test(e.code) ? null : MOVE_KEYS[e.code];
   if (dir) {
     e.preventDefault();
     if (e.repeat) return;
     k.actions++;
-    if (typing.typedIndex) k.strayed = true; // the word stays as it is
     if (!steering.includes(dir)) steering.push(dir);
     padOn(dir, true);
   } else if (e.code === "Space" || e.code === "Enter") {
@@ -8542,8 +8553,8 @@ document.addEventListener("keydown", (e) => {
     if (st) useStation(st);
   }
 });
-document.addEventListener("keyup", (e) => { if (arena && arena.hold && arena.hold.code === e.code) arena.hold = null; const dir = MOVE_KEYS[e.code], i = steering.indexOf(dir); if (i >= 0) { steering.splice(i, 1); padOn(dir, false); } });
-window.addEventListener("blur", () => { steering.length = 0; if (arena) arena.hold = null; dropRock(); });
+document.addEventListener("keyup", (e) => { const dir = MOVE_KEYS[e.code], i = steering.indexOf(dir); if (i >= 0) { steering.splice(i, 1); padOn(dir, false); } });
+window.addEventListener("blur", () => { steering.length = 0; dropRock(); });
 
 function tileUnder(e) {
   const r = kEl("k-world").getBoundingClientRect(), t = arena.tile;
@@ -8677,7 +8688,7 @@ function showResult(k, n, xp, oldLevel) {
     <div class="k-skills">${skills.map(s => `<div><span>${SKILLS[s].icon} ${SKILLS[s].name}${k.learned.includes(s) ? " <b>Learned!</b>" : ""}</span><div class="bar xp"><div class="fill" style="width:${skillPercent(s)}%"></div></div></div>`).join("")}</div>
     ${k.loot && !k.loot.taken ? `<p class="k-use">🎁 The prize in the middle got away. Run to it next time!</p>` : ""}
     ${n && !next ? `<p>🏆 You finished Stage 1! ${starTotal() < allStars ? "Can you get 3 stars everywhere?" : "And every single star!"}</p>${end ? `<p class="k-use">${end.text}</p>` : ""}` : ""}
-    ${n < 3 ? `<p class="k-use">${n ? "Get hit 2 times at most for 3 stars." : "Tip: when a red circle fills up, run out of it, or press the special character to DODGE!"}</p>` : ""}
+    ${n < 3 ? `<p class="k-use">${n ? "Get hit 2 times at most for 3 stars." : "Tip: when a red circle fills up, run out of it, or press the DODGE number!"}</p>` : ""}
     <div class="k-buttons">${n && next ? `<button class="btn success" id="k-next">Next level ▶</button>` : end ? `<button class="btn success" id="k-next">${end.button}</button>` : ""}<button class="btn ${n && (next || end) ? "secondary" : "success"}" id="k-again">${n ? "Play again" : "Try again!"}</button><button class="btn secondary" id="k-map">Level map</button></div></div>`;
   kEl("k-result").classList.remove("hidden");
   syncTouch();
@@ -9025,17 +9036,17 @@ function levelDone() {
    SPEED RUNS
    The dino runs by itself along three lanes. Words on crates are typed to smash them, W and S
    change lanes, Space jumps. Bumping into something only costs time, so every run can be finished.
-   No word starts with W or S, so those keys always steer until a word has been started.
+   No word has a W or an S in it, so those keys always steer, also halfway through a word.
    ────────────────────────────────────────────────────────────────────────── */
 const RUNS = [
   { id: "R1", name: "Jungle Dash", icon: "🌴", price: 40, speed: 5, parts: 24, mix: ["crate", "log", "crate", "rock"], medals: [44, 58],
     words: [["cat", "fig", "hop", "jet", "log", "nut", "run", "bug", "map"], ["jump", "leaf", "dino", "race", "tree", "palm", "kick", "fern"], ["jungle", "banana", "monkey", "parrot", "tiger", "coconut"]],
     how: [["Type", "Type the word on a crate to smash it before you get there!"], ["Space", "Jump over logs, rocks and puddles."], ["W and S", "Change lanes to grab coins and to get out of the way."]] },
   { id: "R2", name: "River Rush", icon: "🌊", price: 80, speed: 5.6, parts: 28, mix: ["crate", "water", "log", "crate", "rock", "water"], medals: [50, 72],
-    words: [["fish", "boat", "crab", "dive", "rain", "lake", "frog"], ["river", "ocean", "paddle", "bubble", "turtle", "coral"], ["crocodile", "lightning", "umbrella", "raindrop", "fishing", "diving"]],
+    words: [["reef", "boat", "crab", "dive", "rain", "lake", "frog"], ["river", "ocean", "paddle", "bubble", "turtle", "coral"], ["crocodile", "lightning", "umbrella", "raindrop", "floating", "diving"]],
     how: [["Type", "Longer words! Type them to smash the crates."], ["W and S", "Stay out of the water, it is slow. Swimmers and flyers love it!"], ["Combo", "No bumps makes you faster and faster."]] },
   { id: "R3", name: "Lava Escape", icon: "🌋", price: 120, speed: 6, parts: 30, mix: ["crate", "log", "crate", "rock", "log"], boulder: true, medals: [52, 76],
-    words: [["lava", "burn", "hot", "ash", "rock", "fire", "melt"], ["flame", "magma", "crater", "danger", "heat", "escape"], ["volcano", "eruption", "earthquake", "burning", "fireball", "lightning"]],
+    words: [["lava", "burn", "hot", "coal", "rock", "fire", "melt"], ["flame", "magma", "crater", "danger", "heat", "erupt"], ["volcano", "eruption", "earthquake", "burning", "fireball", "lightning"]],
     how: [["Run!", "A giant boulder is rolling after you!"], ["Type", "Smash the crates fast, or the boulder catches up."], ["Space", "Jump over logs and rocks. Every bump slows you down."]] }
 ];
 const LANES = [4.75, 5.85, 6.95]; // in tiles from the top
@@ -9135,7 +9146,7 @@ function beginRun() {
   typing.onWrong = () => { const c = run.items.find(o => o.word === typing.target && !o.done); if (c) playClass2(c.el, "no", 250); };
   typing.onComplete = (ms, chars, errors) => {
     const crate = run.items.find(o => o.word === typing.target && !o.done);
-    typing.setTarget("");
+    resumeWord(cratesInSight().filter(o => o !== crate));
     if (!crate) return;
     scoreWord(ms, chars, errors, null);
     practiceSkill("type");
@@ -9165,17 +9176,17 @@ function sizeRun() {
 }
 window.addEventListener("resize", sizeRun);
 
-// Crates in sight, the closest first. A word that has been started stays the target
+const cratesInSight = () => run.items.filter(o => o.word && !o.done && o.x - run.x < run.see - 3); // the closest first
+// A word that has been started stays the target
 function aimCrates() {
-  const near = run.items.filter(o => o.word && !o.done && o.x - run.x < run.see - 3), words = near.map(o => o.word);
-  if (!typing.typedIndex && !words.includes(typing.target)) typing.setTarget(words[0] || "");
-  typing.choices = words.length ? words : null;
-  const now = words.join() + typing.target + typing.typedIndex;
+  const near = cratesInSight(), words = near.map(o => o.word);
+  if (!words.includes(typing.target)) { if (typing.target) resumeWord(near); if (!typing.target && near.length) takeUp(near[0]); }
+  const now = near.map(o => o.word + typedOf(o)).join() + typing.target;
   if (now !== run.drawn) { run.drawn = now; drawWords(); }
 }
 function drawWords() {
   for (const o of run.items) if (o.word && !o.done) {
-    const on = o.word === typing.target, n = on ? typing.typedIndex : 0;
+    const on = o.word === typing.target, n = typedOf(o);
     o.el.lastElementChild.innerHTML = `<u>${o.word.slice(0, n)}</u>${o.word.slice(n)}`;
     o.el.lastElementChild.classList.toggle("on", on);
   }
@@ -9301,7 +9312,13 @@ function leaveRun(then) {
 }
 kEl("r-home").addEventListener("click", () => leaveRun(() => showStages(stageSave().at)));
 // Asked by the typing engine first, like arenaKey
-const runKey = (e) => !!run && run.state === "play" && (e.repeat || e.key === " " || ("ws".includes(e.key.toLowerCase()) && !(typing.typedIndex && (typing.target[typing.typedIndex] || "").toLowerCase() === e.key.toLowerCase())));
+function runKey(e) {
+  if (!run || run.state !== "play") return false;
+  const key = e.key.toLowerCase();
+  if (e.repeat || key === " " || key === "w" || key === "s") return true;
+  if (key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) routeKey(cratesInSight(), key, null);
+  return false;
+}
 document.addEventListener("keydown", (e) => {
   if (activeScreen !== "screen-run" || !run || frozenAt || e.ctrlKey || e.metaKey || e.altKey) return;
   if (run.state === "intro") { if (e.defaultPrevented) return; if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); if (!e.repeat) beginRun(); } return; }
@@ -9821,12 +9838,16 @@ function wake() {
   for (const b of k.blocks) if (b.word && !b.gone && !b.on && live().length < max && !used().includes(b.word[0].toLowerCase())) { b.on = true; b.tag.classList.remove("hidden"); }
   aimCity();
 }
+const cityWords = () => [...city.foes, ...city.blocks.filter(b => b.word && b.on && !b.gone)];
+// Asked by the typing engine first: the word this key belongs to
+function cityKey(e) {
+  if (city && city.state === "play" && !city.ask && !e.repeat && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) routeKey(cityWords(), e.key.toLowerCase(), null);
+  return false;
+}
 function aimCity() {
-  const k = city, list = [...k.foes, ...k.blocks.filter(b => b.on && !b.gone)], words = list.map(o => o.word);
-  if (k.ask) return;
-  if (!typing.typedIndex && !words.includes(typing.target)) typing.setTarget(words[0] || "");
-  typing.choices = words.length ? words : null;
-  typing.urgent = k.foes.map(f => f.word);
+  if (city.ask) return;
+  const list = cityWords();
+  if (!list.some(o => o.word === typing.target)) { if (typing.target) resumeWord(list); if (!typing.target && list.length) takeUp(list[0]); }
   drawTags(); drawLine();
 }
 function keepIn(o) { // a long word near the edge moves inward
@@ -9836,7 +9857,7 @@ function keepIn(o) { // a long word near the edge moves inward
 function drawTags() {
   const k = city;
   for (const o of [...k.blocks, ...k.foes]) if (o.tag && o.word) {
-    const half = typing.half && typing.half.target === o.word ? typing.half.typedIndex : 0, on = o.word === typing.target && !k.ask, n = on ? typing.typedIndex : half, text = o.long ? "📜 " + o.word.split(" ").slice(0, 2).join(" ") + "…" : o.word, html = o.long ? text : `<u>${text.slice(0, n)}</u>${text.slice(n)}`;
+    const on = o.word === typing.target && !k.ask, n = typedOf(o), text = o.long ? "📜 " + o.word.split(" ").slice(0, 2).join(" ") + "…" : o.word, html = o.long ? text : `<u>${text.slice(0, n)}</u>${text.slice(n)}`;
     if (o.tag.innerHTML !== html || !o.tag.style.translate && o.box) { o.tag.innerHTML = html; if (o.box) keepIn(o); }
     o.tag.classList.toggle("on", on);
   }
@@ -9860,7 +9881,7 @@ function drawLine() {
   if (line.offsetHeight > k.lineH) setSky();
 }
 function cityWord(ms, chars, errors) {
-  const k = city, word = typing.target, half = typing.half;
+  const k = city, word = typing.target;
   if (!k) return;
   const { pace } = gameState;
   scoreWord(ms, chars, errors, null);
@@ -9870,7 +9891,7 @@ function cityWord(ms, chars, errors) {
   if (!errors) questDo("clean");
   if (k.ask) { answered(); return; }
   const foe = k.foes.find(f => f.word === word), b = !foe && k.blocks.find(b => b.word === word && b.on && !b.gone);
-  typing.setTarget("");
+  resumeWord(cityWords().filter(o => o !== foe && o !== b));
   if (foe) {
     breathe(foe.x, foe.y - 0.6);
     k.foes.splice(k.foes.indexOf(foe), 1);
@@ -9879,7 +9900,6 @@ function cityWord(ms, chars, errors) {
     later(300, () => { thump(); });
     setTimeout(() => foe.el.remove(), 900);
     k.coins++;
-    if (half) { const { at, ...rest } = half; Object.assign(typing, rest); typing.startTime += performance.now() - at; }
   } else if (b) {
     b.gone = true; k.done++; k.told = b;
     b.tag.classList.add("hidden");
@@ -10428,22 +10448,22 @@ function syncTouch() {
 function drawTouch(keys, side, mods) {
   const box = kEl("touch"), key = (c) => `<div class="key ${HOMEROW.includes(c) ? "homerow" : ""} ${c === " " ? "space" : ""}" data-key="${c}" style="--finger:${fingerFor(c).color}">${c === " " ? "space" : c}${keys === "powers" && POWERS[c.toUpperCase()] ? `<span>${POWERS[c.toUpperCase()].icon}</span><i data-power="${c.toUpperCase()}"></i>` : ""}</div>`;
   const row = (list) => `<div class="keyrow">${list.join("")}</div>`, letters = (s) => [...s].map(key), hold = mods.map(m => `<div class="key hold" data-mod="${m}">${COMBOS[m].label}</div>`);
-  const text = keys === "text", enter = keys === "copy" ? [`<div class="key hold enter" data-key="enter">Enter</div>`] : [], marks = [..."',.-!"], signs = keys === "words" || keys === "powers"; // signs: to dodge
+  const text = keys === "text", enter = keys === "copy" ? [`<div class="key hold enter" data-key="enter">Enter</div>`] : [], marks = [..."',.-!"], numbers = keys === "words" || keys === "powers"; // numbers: to dodge and to block
   if (!keys) { box.innerHTML = ""; return; }
   const w = innerWidth, h = innerHeight, kw = side ? Math.min(46, w / 19.5) : Math.min(76, (w - 8) / 10), kh = side ? clamp(h * 0.145, 36, 50) : clamp(h * 0.062, 38, 58);
   box.style.setProperty("--kw", kw + "px"); box.style.setProperty("--kh", kh + "px");
   box.innerHTML = side
-    ? `<div class="tk-half">${row(letters("qwert"))}${row(letters("asdfg"))}${row(letters("zxcvb"))}${text || keys === "run" ? row([key(" ")]) : signs ? row(letters(SIGNS.glass.slice(0, 5))) : ""}</div>
-       <div class="tk-half right">${row(letters("yuiop"))}${row(letters(text ? "hjkl;" : "hjkl"))}${row([...letters("nm"), ...hold, ...enter])}${text ? row(marks.map(key)) : keys === "run" ? row([key(" ")]) : signs ? row(letters(SIGNS.glass.slice(5))) : ""}</div>`
-    : (signs ? row(letters(SIGNS.glass)) : "") + row(letters("qwertyuiop")) + row(letters(text ? "asdfghjkl;" : "asdfghjkl")) + row([...hold, ...letters("zxcvbnm"), ...enter]) + (text ? row([key("'"), key(","), key(" "), key("."), key("-"), key("!")]) : keys === "run" ? row([key(" ")]) : "");
+    ? `<div class="tk-half">${row(letters("qwert"))}${row(letters("asdfg"))}${row(letters("zxcvb"))}${text || keys === "run" ? row([key(" ")]) : numbers ? row(letters("12345")) : ""}</div>
+       <div class="tk-half right">${row(letters("yuiop"))}${row(letters(text ? "hjkl;" : "hjkl"))}${row([...letters("nm"), ...hold, ...enter])}${text ? row(marks.map(key)) : keys === "run" ? row([key(" ")]) : numbers ? row(letters("67890")) : ""}</div>`
+    : (numbers ? row(letters("1234567890")) : "") + row(letters("qwertyuiop")) + row(letters(text ? "asdfghjkl;" : "asdfghjkl")) + row([...hold, ...letters("zxcvbnm"), ...enter]) + (text ? row([key("'"), key(","), key(" "), key("."), key("-"), key("!")]) : keys === "run" ? row([key(" ")]) : "");
   document.body.style.setProperty("--tkw", side ? Math.ceil(kw * 5 + 8) + "px" : "0px");
   document.body.style.setProperty("--tkh", side ? "0px" : box.offsetHeight + "px");
   updateFingerGuide();
 }
 const showArmed = () => document.querySelectorAll("#touch [data-mod]").forEach(k => k.classList.toggle("held", touch.armed.has(k.dataset.mod)));
-const KEY_CODES = { " ": "Space", ";": "Semicolon", "'": "Quote", ",": "Comma", ".": "Period", "-": "Minus", "!": "Digit1", "@": "Digit2", "#": "Digit3", "$": "Digit4", "%": "Digit5", "&": "Digit7", "*": "Digit8", "?": "Slash", "/": "Slash", enter: "Enter" };
+const KEY_CODES = { " ": "Space", ";": "Semicolon", "'": "Quote", ",": "Comma", ".": "Period", "-": "Minus", "!": "Digit1", enter: "Enter" };
 function sendKey(type, key, mod) {
-  document.body.dispatchEvent(new KeyboardEvent(type, { key: key === "enter" ? "Enter" : mod === "shift" ? key.toUpperCase() : key, code: KEY_CODES[key] || "Key" + key.toUpperCase(), shiftKey: mod === "shift", ctrlKey: mod === "ctrl", altKey: mod === "alt", bubbles: true, cancelable: true }));
+  document.body.dispatchEvent(new KeyboardEvent(type, { key: key === "enter" ? "Enter" : mod === "shift" ? key.toUpperCase() : key, code: KEY_CODES[key] || (/\d/.test(key) ? "Digit" + key : "Key" + key.toUpperCase()), shiftKey: mod === "shift", ctrlKey: mod === "ctrl", altKey: mod === "alt", bubbles: true, cancelable: true }));
 }
 kEl("touch").addEventListener("touchstart", (e) => e.preventDefault(), { passive: false }); // no zoom, and the chosen box stays chosen
 kEl("touch").addEventListener("mousedown", (e) => e.preventDefault());
@@ -10507,8 +10527,9 @@ window.addEventListener("pointerup", (e) => { const s = run && run.swipe; if (!s
 
 /* Words for fingers instead of a mouse */
 const TOUCH_HOW = {
-  "W A S D": ["Tap", "Fast already? Tap the ground to run out of the red area, or hide behind rocks and bushes. Critters can only attack when they see you!", "Tap the ground to run out of the red, or hide behind rocks."],
+  "W A S D": ["Tap", "Tap the ground to run out of the red area, or hide behind rocks and bushes. You can type while you run!", "Tap the ground to run there. You can type while you run."],
   "Double-click": ["Double-tap", "Crack hard shells: tap two times, fast, even while you run. Then type.", "Cracks a hard shell. Then type its word."],
+  "Click": ["Tap", "Tap the ground to run there, and keep typing on the way.", "Tap the ground to run there. Keep typing on the way."],
   "Move": ["Move", "Tap the ground to run there. It works in every level!", "Tap the ground to run there."],
   "Drag": ["Drag", "Hold your finger on a rock, move it onto a shell, let go. Crack!", "Hold a rock, move it onto a hard shell, let go."],
   "Laser": ["Laser", "Armored critter? Tap the laser computer to run there.", "Armored critter? Tap the laser computer."],
