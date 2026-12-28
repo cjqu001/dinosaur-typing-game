@@ -1896,9 +1896,7 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 /* the way out of an attack */
 .k-defend { position: absolute; z-index: 5; font-size: 16px; transform: translate(-50%, -50%); padding: 4px 4px 8px; border-radius: 12px; background: #c4141f; border: 2px solid #ffd9d9; box-shadow: 0 0 0 2px rgba(255,30,40,0.5), 0 4px 10px rgba(0,0,0,0.4); color: #fff; line-height: 1.1; white-space: nowrap; text-align: center; animation: k-alarm 0.4s ease-in-out infinite alternate; }
 .k-defend.safe { background: #6d5a32; border-color: #ffe9a8; animation: none; }
-.k-defend em { display: block; font: 600 20px 'Fredoka', cursive; } .k-defend > div { display: flex; gap: 4px; }
-.k-defend span { display: block; min-width: 40px; padding: 2px 5px; border-radius: 8px; background: #fff; color: #7a0d16; }
-.k-defend small { display: block; font-size: 11px; line-height: 1.1; font-weight: 700; } .k-defend b { display: block; font: 800 30px/1 'Nunito', sans-serif; }
+.k-defend small { display: block; font-size: 14px; line-height: 1.2; font-weight: 800; padding: 0 4px; } .k-defend b { display: block; border-radius: 8px; background: #fff; color: #7a0d16; font: 800 34px/1.1 'Nunito', sans-serif; }
 .k-defend.no { animation: k-shake 0.2s linear 2; }
 .k-belt.busy button { opacity: 0.45; }
 .k-defend i { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 4px; border-radius: 3px; background: #ffd24d; transform-origin: 0 50%; animation: k-drain var(--wind, 2s) linear both; }
@@ -6870,8 +6868,8 @@ const STAGE = { name: "Wild Jungle", levels: [
   { id: "1-1", name: "First Steps", skill: "type", also: ["keys"], board: true, letters: true, calm: 1.5, bonus: 100, max: 3, gap: 1.7, elite: "razorclaw", foes: ["raptor", "raptor", "snake", "raptor", "raptor", "snake", "raptor", "scorpion", "raptor", "snake", "raptor", "raptor", "snake", "scorpion", "raptor", "raptor", "snake", "raptor", "scorpion", "raptor", "snake", "raptor", "scorpion", "raptor"],
     goal: "See a critter? Type the letter above it to attack!",
     words: [["f", "j", "k", "l", "g", "h"], ["go", "hi", "if", "ok", "he", "me", "up", "no"], ["leg", "fig", "egg", "jog", "hop", "log", "bug", "kit"], ["kick", "jump", "lion", "hole", "horn", "bone", "fire", "tree"]],
-    how: [["Type", "See a critter? Type the letter above it. Each hit pushes the others back!"], ["Red ground", "An attack lands there! Press the number to DODGE, or the other one to BLOCK."], ["W A S D", "Run out of the red area, or hide behind rocks and bushes. You can type while you run!"]],
-    tips: [["Type", "Type the letter above a critter. It pushes the others back."], ["Red ground", "Attack! Press the DODGE number or the BLOCK number."], ["W A S D", "Run and hide. These keys are never in a word, so type while you run."]],
+    how: [["Type", "See a critter? Type the letter above it. Each hit pushes the others back!"], ["Red ground", "An attack lands there! Press the AVOID number to jump away."], ["W A S D", "Run out of the red area, or hide behind rocks and bushes. You can type while you run!"]],
+    tips: [["Type", "Type the letter above a critter. It pushes the others back."], ["Red ground", "Attack! Press the AVOID number."], ["W A S D", "Run and hide. These keys are never in a word, so type while you run."]],
     map: ["######E######",
           "#...........#",
           "#..^.....^..#",
@@ -6948,8 +6946,8 @@ const STAGE = { name: "Wild Jungle", levels: [
   { id: "1-B", name: "Boss: Bramblejaw", boss: "bramblejaw", skill: "type", also: ["keys"], bites: 8, foes: [],
     words: ["bite", "claw", "roar", "fang", "tail", "crash", "fight", "brave", "jump", "hunt", "blast"],
     goal: "Get away from the red ground. When the boss is dizzy, run to a launcher and type!",
-    how: [["Red ground", "Thorns are coming! Run off it with <b>W A S D</b>, or press the DODGE number."], ["Launcher", "When Bramblejaw is dizzy, run to a glowing rock launcher."], ["Type", "Type the word to fire a rock at the boss."]],
-    tips: [["Red ground", "Run off it with W A S D, or press the DODGE number."], ["Launcher", "Boss dizzy? Run to a glowing rock launcher."], ["Type", "At a launcher, type the word to fire a rock."]],
+    how: [["Red ground", "Thorns are coming! Run off it with <b>W A S D</b>, or press the AVOID number."], ["Launcher", "When Bramblejaw is dizzy, run to a glowing rock launcher."], ["Type", "Type the word to fire a rock at the boss."]],
+    tips: [["Red ground", "Run off it with W A S D, or press the AVOID number."], ["Launcher", "Boss dizzy? Run to a glowing rock launcher."], ["Type", "At a launcher, type the word to fire a rock."]],
     map: ["^^^^^^^^^^^^^^^^^^^",
           "^^^^^^^^^^^^^^^^^^^",
           "#.................#",
@@ -7778,17 +7776,14 @@ function daze(f, secs) {
   f.el.classList.remove("hit"); void f.el.offsetWidth; f.el.classList.add("hit");
 }
 
-/* ───────── Attacks on the player: red ground shows where it lands, and a number to DODGE and a number to BLOCK offer a way out ───────── */
+/* ───────── Attacks on the player: red ground shows where it lands, and one number to AVOID it is the way out ───────── */
 // Letters that new words can't start with: the first letters on the screen, and the next letters of half-typed words
 const inUse = (but) => arena.foes.filter(f => f !== but && f.word).flatMap(f => [f.word[0], f.word[typedOf(f)] || ""]).map(c => c.toLowerCase());
 // Keys that move the dino or use a power here. No word has them in it
 const taken = () => arena.level.powers ? "qwer" : arena.level.move === "click" ? "" : "wasd";
 const typable = (w) => ![...taken()].some(c => w.toLowerCase().includes(c));
-// One number each. Dodge is for the left hand and block for the right one, unless that has the mouse
-function defendWords() {
-  const old = arena.lastDefend || {}, free = (list, ...not) => pick([...list].filter(c => !not.includes(c))), dodge = free("12345", old.dodge, old.block);
-  return { dodge, block: free(arena.level.left ? "12345" : "67890", dodge, old.block) };
-}
+// One number, never the same twice in a row. It is for the left hand where the right one has the mouse
+const avoidNumber = () => pick([...(arena.level.left ? "12345" : "1234567890")].filter(n => n !== arena.lastAvoid));
 // Time to see it, and to find the number at this player's own speed
 const defendTime = () => { const pace = clamp(gameState.pace, 5, 60); return clamp(1.7 + clamp((16 - gameState.pace) / 8, 0, 1) * 1.4 + 14 / pace, 1.7, 7) * (isAdvanced() ? 0.75 : 1); };
 // After an attack there is time for about two words before the next one
@@ -7813,8 +7808,8 @@ const attackOf = (f) => f.mode || FOES[f.kind].attack; // a snake that is close 
 const canAttack = (f, how = FOES[f.kind].attack) => { if (f.off || behindCover(f) || (how !== "spit" && !reaches(f))) return false; if (how !== "charge") return true; const way = wayTo(f, arena.me.x, arena.me.y, 0); return way.len >= way.d - 0.5; };
 function startAttack(f, mode = null) {
   f.mode = mode;
-  const { me } = arena, def = FOES[f.kind], how = attackOf(f), d = defendWords();
-  Object.assign(f, { state: "wind", wait: defendTime(d), spot: { x: me.x, y: me.y }, launched: false, hit: false, calm: 0 });
+  const { me } = arena, def = FOES[f.kind], how = attackOf(f), number = avoidNumber();
+  Object.assign(f, { state: "wind", wait: defendTime(), spot: { x: me.x, y: me.y }, launched: false, hit: false, calm: 0 });
   if (Math.abs(me.x - f.x) > 0.1) f.el.classList.toggle("flip", def.faces * (me.x - f.x) < 0);
   f.el.classList.add("angry");
   f.el.classList.toggle("biting", how === "bite");
@@ -7828,7 +7823,7 @@ function startAttack(f, mode = null) {
     Object.assign(f.mark.style, { width: def.zone * 2 + "em", height: def.zone * 2 + "em", margin: -def.zone + "em" });
   }
   (f.mark || f.zone).style.setProperty("--wind", f.wait + "s");
-  openDefend({ ...d, foe: f, time: f.wait });
+  openDefend({ number, foe: f, time: f.wait });
   ATTACK_SOUND[how]();
 }
 const ATTACK_SOUND = {
@@ -7850,8 +7845,8 @@ function hits(f) {
   return along > -0.3 && along < l.len + def.zone && Math.abs(a * l.uy - b * l.ux) < def.zone;
 }
 const passed = (f) => { const { me } = arena, l = f.lane; return !f.rush || (f.x - me.x) * l.ux + (f.y - me.y) * l.uy > -0.6; }; // the charge has come to the player
-// The blow itself. how: "block" stops it right in front of the player
-function launch(f, how) {
+// The blow itself
+function launch(f) {
   const k = arena, { me } = k, def = FOES[f.kind], beast = f.el.querySelector(".k-beast"), ms = def.fly * 1000, air = f.air = {}, spot = f.spot, kind = attackOf(f);
   f.launched = true;
   const dx = spot.x - f.x, dy = spot.y - f.y, d = Math.hypot(dx, dy) || 1, side = f.el.classList.contains("flip") ? -1 : 1;
@@ -7863,7 +7858,7 @@ function launch(f, how) {
     beast.animate([{ translate: "0 0" }, { translate: `${-a * 0.25 / def.size}em 0`, offset: 0.55 }, { translate: `${a / def.size}em ${b / def.size}em`, offset: 0.8 }, { translate: "0 0" }], ms + 160);
     done(() => { puff("k-claws", me.x, me.y - 0.3, CLAWS); tone(520, 0.08, "triangle", 0.1); thump(0.1); });
   } else if (kind === "pounce") {
-    rushTo(d - (how === "block" ? 0.95 : 0.3));
+    rushTo(d - 0.3);
     beast.animate([{ transform: "scale(1.15, 0.75)" }, { transform: "translateY(-1.1em) scale(0.95, 1.15) rotate(-14deg)", offset: 0.5 }, { transform: "translateY(0) scale(1.2, 0.75)", offset: 0.9 }, { transform: "none" }], { duration: ms + 80, easing: "ease-out" });
     tone(420, 0.16, "triangle", 0.1); tone(900, 0.12, "triangle", 0.07, 0.06);
     done(() => { puff("k-claws", spot.x, spot.y - 0.3, CLAWS); puff("k-dust", spot.x, spot.y); thump(0.1); });
@@ -7881,7 +7876,7 @@ function launch(f, how) {
     puff("k-spin", f.x, f.y - 0.2, SPIN, ms + 200);
     for (let i = 0; i < 4; i++) sweep(420 + i * 90, 300 + i * 90, 0.09, 0.07, i * 0.07);
   } else {
-    rushTo(how === "block" ? d - 1.15 : f.lane.len);
+    rushTo(f.lane.len);
     beast.animate([0, 1, 2, 3, 4].map(i => ({ transform: `translateY(${i % 2 ? -0.16 : 0}em) rotate(${side * def.faces * (i % 2 ? 4 : 11)}deg)` })), ms);
     for (let i = 0; i < 5; i++) setTimeout(() => { if (arena === k && f.air) puff("k-dust", f.x, f.y); }, i * ms / 5);
     for (let i = 0; i < 4; i++) thump(0.13, i * 0.11);
@@ -7910,8 +7905,8 @@ function endAttack(f) {
 }
 function openDefend(d) {
   arena.defend = d;
-  arena.lastDefend = d;
-  typing.show = d.dodge; // the drawn hands show how to dodge
+  arena.lastAvoid = d.number;
+  typing.show = d.number; // the drawn hands show the way out
   updateFingerGuide();
   kEl("k-belt").classList.add("busy"); // the numbers are for this now
   d.el = document.createElement("div");
@@ -7921,17 +7916,13 @@ function openDefend(d) {
   arena.me.el.classList.add("defending");
   // beside the player, on the side with the most room and never on top of the attacker
   const { me, foes, tile } = arena, from = d.foe || { x: arena.w / 2, y: 2 };
-  drawDefend();
+  d.el.innerHTML = `<small>AVOID</small><b>${d.number}</b><i></i>`;
   const big = +arena.me.el.style.getPropertyValue("--big") || 1, wide = d.el.offsetWidth / 2 / tile + big * 0.5 + 0.25, high = d.el.offsetHeight / 2 / tile; // never over the dino
   const { cam, view: v } = arena, outside = (o) => { const x = cam.x + o.x * tile, y = cam.y + o.y * tile, a = d.el.offsetWidth / 2, b = d.el.offsetHeight / 2; return x - a < v.l + 4 || x + a > v.r - 4 || y - b < v.t || y + b > v.b; };
   const spot = [[0, -(big + high + 0.05)], [-wide, -0.45], [wide, -0.45], [0, high + 0.45]].map(([a, b]) => ({ a, b, x: me.x + a, y: me.y + b }))
     .map(o => ({ ...o, score: Math.min(3, Math.hypot(o.x - from.x, o.y - from.y + 0.4)) + 0.2 * Math.min(3, ...foes.map(f => Math.hypot(f.x - o.x, f.y - 0.5 - o.y))) - (outside(o) ? 5 : 0) }))
     .sort((a, b) => b.score - a.score)[0];
   Object.assign(d.el.style, { left: spot.a * tile + "px", top: spot.b * tile + "px" });
-}
-function drawDefend() {
-  const d = arena.defend, chip = (n, label) => `<span class="${label.toLowerCase()}"><small>${label}</small><b>${n}</b></span>`;
-  d.el.innerHTML = `<div>${chip(d.dodge, "DODGE")}${chip(d.block, "BLOCK")}</div><i></i>`;
 }
 function closeDefend() {
   const d = arena.defend;
@@ -7946,18 +7937,18 @@ function closeDefend() {
 }
 // A number while an attack is coming
 function answerDefend(n) {
-  const k = arena, d = k.defend, how = n === d.dodge ? "dodge" : n === d.block ? "block" : "";
+  const k = arena, d = k.defend;
   k.actions++;
-  if (!how) { // the wrong one does no harm
+  if (n !== d.number) { // the wrong one does no harm
     playWrong();
-    kSay(`Press <kbd>${d.dodge}</kbd> to DODGE, or <kbd>${d.block}</kbd> to BLOCK!`);
+    kSay(`Press <kbd>${d.number}</kbd> to AVOID it!`);
     d.el.classList.remove("no"); void d.el.offsetWidth; d.el.classList.add("no");
     return;
   }
   playTick();
   flashKey(n);
   practiceSkill("type");
-  defendWith(how);
+  avoid();
   shockwave();
   aimWords();
 }
@@ -7972,12 +7963,12 @@ function slide(dx, dy, far) {
   for (let s = far; s > 0.2; s -= 0.1) { const x = me.x + dx / d * s, y = me.y + dy / d * s; if (fits(x, y)) return [x, y, s]; }
   return [me.x, me.y, 0];
 }
-function defendWith(how) {
+// A jump to the side, or back where there is no room. The attack misses and leaves the critter dizzy
+function avoid() {
   const k = arena, { me } = k, d = k.defend, f = d.foe;
   const [dx, dy] = f ? [f.x - me.x || 0.01, f.y - me.y] : [0, -1]; // where the attack comes from
   let to;
-  if (how === "block") to = slide(-dx, -dy, 1.4);
-  else if (f) { const side = Math.random() < 0.5 ? 1 : -1, a = slide(-dy * side, dx * side, 1.3), b = slide(dy * side, -dx * side, 1.3); to = a[2] >= 0.7 || a[2] >= b[2] ? a : b; }
+  if (f) { const side = Math.random() < 0.5 ? 1 : -1, a = slide(-dy * side, dx * side, 1.3), b = slide(dy * side, -dx * side, 1.3); to = a[2] >= 0.7 || a[2] >= b[2] ? a : b; if (to[2] < 0.5) to = slide(-dx, -dy, 1.4); }
   else { // off the thorns, to the left or the right
     const free = [...Array(k.w - 2).keys()].map(i => i + 1.5).filter(x => !k.wave.where(Math.floor(x), Math.floor(me.y)) && fits(x, me.y)).sort((a, b) => Math.abs(a - me.x) - Math.abs(b - me.x));
     to = free.length ? [free[0], me.y] : slide(Math.random() < 0.5 ? 1 : -1, 0, 1.3);
@@ -7988,15 +7979,15 @@ function defendWith(how) {
   questDo("save");
   k.xp += 3;
   if (f) { // the blow comes right now, and misses
-    if (!f.launched || how === "block") launch(f, how);
+    if (!f.launched) launch(f);
     f.state = "rest"; f.wait = 1.6;
     endAttack(f);
-    if (how === "block") { f.state = "walk"; daze(f, 1.8); }
+    daze(f, 1.8);
   } else k.safe = Math.max(k.safe, k.wave.left + 0.5);
   k.dash = { x0: me.x, y0: me.y, x: to[0], y: to[1], t: 0, done: new Set() };
   face(dx, dy);
-  showFloatUp(how === "block" ? "🛡️ BLOCKED!" : "💨 DODGED!", me.el, true);
-  if (how === "block") { tone(620, 0.14, "sine", 0.1); thump(0.14, 0.02); } else { tone(300, 0.12, "sine", 0.12); tone(700, 0.1, "sine", 0.1, 0.05); }
+  showFloatUp("💨 AVOIDED!", me.el, true);
+  tone(300, 0.12, "sine", 0.12); tone(700, 0.1, "sine", 0.1, 0.05);
 }
 
 // A double-click: jump onto the critter and back. It works on the run too, and the run goes on
@@ -8326,7 +8317,7 @@ function pointHelp(dt) {
   k.idle = k.me.walking || k.job || typing.typedIndex ? 0 : (k.idle || 0) + dt;
   const goal = !k.job && !k.rock && !k.defend && (learning || k.idle > 6) ? nextStep() : null, to = goal && goal.word ? null : goal, el = kEl("k-arrow");
   // the first critter is a lesson
-  const first = k.level.letters && k.foes.find(f => f.tame), tip = k.defend && k.hits + (k.saves || 0) < 2 ? `An attack is coming! Press <kbd>${k.defend.dodge}</kbd> to dodge!` : first && typing.target ? `Type <kbd>${typing.target.toUpperCase()}</kbd> to attack!` : "";
+  const first = k.level.letters && k.foes.find(f => f.tame), tip = k.defend && k.hits + (k.saves || 0) < 2 ? `An attack is coming! Press <kbd>${k.defend.number}</kbd> to avoid it!` : first && typing.target ? `Type <kbd>${typing.target.toUpperCase()}</kbd> to attack!` : "";
   if (tip && (tip !== k.tip || k.sayLeft < 0.5)) kSay(tip);
   k.tip = tip;
   el.classList.toggle("hidden", !to);
@@ -8472,7 +8463,7 @@ function bossTick(dt) {
   const where = WAVES[k.waves < WAVES.length ? k.waves : Math.floor(Math.random() * WAVES.length)](), els = [];
   for (let y = 2; y < k.h - 1; y++) for (let x = 1; x < k.w - 1; x++) if (where(x, y)) els.push(kThing("k-warn", x, y, `<svg viewBox="0 0 100 100"><g fill="#4f8a3a" stroke="#1b3312" stroke-width="5" stroke-linejoin="round"><path d="M12 96Q20 50 14 20Q36 50 38 96Z"/><path d="M38 98Q50 40 50 2Q62 46 66 98Z"/><path d="M64 96Q72 56 88 26Q82 60 90 96Z"/></g></svg>`, -y * 10 - 3));
   k.wave = { where, els, left: Math.max(1.05, 1.75 - k.beaten * 0.08) * slow, hit: false };
-  if (where(Math.floor(k.me.x), Math.floor(k.me.y))) { const d = defendWords(); k.wave.left = Math.max(k.wave.left, defendTime(d)); openDefend({ ...d, foe: null, time: k.wave.left }); }
+  if (where(Math.floor(k.me.x), Math.floor(k.me.y))) { k.wave.left = Math.max(k.wave.left, defendTime()); openDefend({ number: avoidNumber(), foe: null, time: k.wave.left }); }
   kEl("k-boss").classList.add("rearing");
   playGrowl();
 }
@@ -8688,7 +8679,7 @@ function showResult(k, n, xp, oldLevel) {
     <div class="k-skills">${skills.map(s => `<div><span>${SKILLS[s].icon} ${SKILLS[s].name}${k.learned.includes(s) ? " <b>Learned!</b>" : ""}</span><div class="bar xp"><div class="fill" style="width:${skillPercent(s)}%"></div></div></div>`).join("")}</div>
     ${k.loot && !k.loot.taken ? `<p class="k-use">🎁 The prize in the middle got away. Run to it next time!</p>` : ""}
     ${n && !next ? `<p>🏆 You finished Stage 1! ${starTotal() < allStars ? "Can you get 3 stars everywhere?" : "And every single star!"}</p>${end ? `<p class="k-use">${end.text}</p>` : ""}` : ""}
-    ${n < 3 ? `<p class="k-use">${n ? "Get hit 2 times at most for 3 stars." : "Tip: when a red circle fills up, run out of it, or press the DODGE number!"}</p>` : ""}
+    ${n < 3 ? `<p class="k-use">${n ? "Get hit 2 times at most for 3 stars." : "Tip: when a red circle fills up, run out of it, or press the AVOID number!"}</p>` : ""}
     <div class="k-buttons">${n && next ? `<button class="btn success" id="k-next">Next level ▶</button>` : end ? `<button class="btn success" id="k-next">${end.button}</button>` : ""}<button class="btn ${n && (next || end) ? "secondary" : "success"}" id="k-again">${n ? "Play again" : "Try again!"}</button><button class="btn secondary" id="k-map">Level map</button></div></div>`;
   kEl("k-result").classList.remove("hidden");
   syncTouch();
@@ -8884,7 +8875,7 @@ const QUESTS = {
   beat:  { icon: "⚔️", text: "Beat 25 critters",               goal: 25, pay: 30 },
   win:   { icon: "🏆", text: "Win 2 levels",                   goal: 2,  pay: 35 },
   stars: { icon: "⭐", text: "Get 3 stars in a level",         goal: 1,  pay: 40 },
-  save:  { icon: "🛡️", text: "Dodge or block 5 attacks",       goal: 5,  pay: 35 },
+  save:  { icon: "🛡️", text: "Avoid 5 attacks",       goal: 5,  pay: 35 },
   clean: { icon: "🎯", text: "Type 15 words with no mistakes", goal: 15, pay: 35 },
   drag:  { icon: "✋", text: "Drag 4 rocks onto critters",     goal: 4,  pay: 35, open: () => wonLevel("1-3") },
   paste: { icon: "📋", text: "Copy and paste 2 codes",         goal: 2,  pay: 40, open: () => wonLevel("1-4") },
@@ -10448,7 +10439,7 @@ function syncTouch() {
 function drawTouch(keys, side, mods) {
   const box = kEl("touch"), key = (c) => `<div class="key ${HOMEROW.includes(c) ? "homerow" : ""} ${c === " " ? "space" : ""}" data-key="${c}" style="--finger:${fingerFor(c).color}">${c === " " ? "space" : c}${keys === "powers" && POWERS[c.toUpperCase()] ? `<span>${POWERS[c.toUpperCase()].icon}</span><i data-power="${c.toUpperCase()}"></i>` : ""}</div>`;
   const row = (list) => `<div class="keyrow">${list.join("")}</div>`, letters = (s) => [...s].map(key), hold = mods.map(m => `<div class="key hold" data-mod="${m}">${COMBOS[m].label}</div>`);
-  const text = keys === "text", enter = keys === "copy" ? [`<div class="key hold enter" data-key="enter">Enter</div>`] : [], marks = [..."',.-!"], numbers = keys === "words" || keys === "powers"; // numbers: to dodge and to block
+  const text = keys === "text", enter = keys === "copy" ? [`<div class="key hold enter" data-key="enter">Enter</div>`] : [], marks = [..."',.-!"], numbers = keys === "words" || keys === "powers"; // numbers: to avoid attacks
   if (!keys) { box.innerHTML = ""; return; }
   const w = innerWidth, h = innerHeight, kw = side ? Math.min(46, w / 19.5) : Math.min(76, (w - 8) / 10), kh = side ? clamp(h * 0.145, 36, 50) : clamp(h * 0.062, 38, 58);
   box.style.setProperty("--kw", kw + "px"); box.style.setProperty("--kh", kh + "px");
