@@ -177,6 +177,9 @@ body.side .milestone-card { width: 100%; max-height: 100%; box-sizing: border-bo
 body.side .hud .icon-btn:not([data-pause]):not([title="My home page"]) { display: none; } body.side #hud-incubation, body.side #hud-feeding { flex-wrap: nowrap; padding: 4px 8px; gap: 6px; margin-bottom: 4px; } body.side #hud-incubation .hud-block, body.side #hud-feeding .hud-block { font-size: 12px; gap: 4px; } body.side #hud-incubation .bar, body.side #hud-feeding .bar { width: 40px; } body.side #inc-xp-text { display: none; }
 body.side .warmth-display { padding: 3px 12px; margin: 0 0 4px; font-size: 13px; } body.side #inc-play-field :is(.egg-stage, .nest) { zoom: 0.8; }
 body.small:not(.wide) .hatch-area { height: 250px; } body.small:not(.wide) .hatch-area .baby-reveal { font-size: 160px; } body.wide .hatch-area { height: 104px; } body.wide .hatch-area .baby-reveal { font-size: 96px; } body.wide #hatch-stats p { display: none; }
+/* JUMP and DUCK in a map battle: small enough to stay under the two attack words */
+body.small #battle-evades .thing:has(.way-jump, .way-duck) { bottom: 24%; }
+body.small .move.block:is(.way-jump, .way-duck) { padding: 5px 12px; } body.small .move.block:is(.way-jump, .way-duck) .label { font-size: 19px; } body.small .move.block:is(.way-jump, .way-duck) .word-bubble { font-size: 34px; }
 </style>
 <style>
 /*
@@ -1621,7 +1624,17 @@ button.btn.success   { background: var(--color-success); }
 #boss-place, #dino-place { width: max-content; will-change: transform; }
 #boss-place::before, #dino-place::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -14px; height: 34px; border-radius: 50%; background: rgba(0,0,0,0.42); }
 .thing.sweep { width: 99%; filter: drop-shadow(0 6px 5px rgba(0,0,0,0.5)); }
-.sweep.low svg { animation: sweep-roll 0.24s linear infinite alternate; }
+.sweep.low svg { animation: sweep-roll 0.16s linear infinite alternate; }
+.sweep.low .bark { animation: log-bark 0.22s linear infinite; } .sweep.low .front { animation: log-front 0.44s linear infinite; } .sweep.low :is(.spin-a, .spin-b) { transform-box: view-box; transform-origin: 0 30px; animation: log-spike 0.44s linear infinite; } .sweep.low .spin-b { animation-delay: -0.22s; }
+.sweep.low::before, .sweep.low::after { content: ""; position: absolute; bottom: -16px; width: 22%; height: 34px; border-radius: 50%; background: radial-gradient(ellipse, rgba(240,220,180,0.85), transparent 70%); animation: log-dust 0.4s ease-out infinite; } .sweep.low::before { left: 8%; } .sweep.low::after { right: 8%; animation-delay: -0.2s; }
+.sweep.high .swing { transform-box: view-box; transform-origin: 300px -560px; animation: branch-swing 0.9s ease-in-out infinite alternate; }
+@keyframes log-bark { to { transform: translateY(30px); } } @keyframes log-front { from { transform: translateY(-34px); } to { transform: translateY(70px); } } @keyframes log-spike { 0% { transform: scaleY(0); } 40% { transform: scaleY(1); } 100% { transform: scaleY(0.1); } } @keyframes log-dust { from { transform: scale(0.5); } to { transform: translateY(-14px) scale(1.5); opacity: 0; } } @keyframes branch-swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+/* where it will hit: along the ground, or at the height of the head. The arrows show the way out */
+.thing.danger-band { width: 99%; height: 54px; pointer-events: none; transition: none; border-radius: 40px; background: linear-gradient(180deg, transparent, rgba(255,40,40,0.75)); border-bottom: 7px solid #ff2f2f; animation: lane-danger 0.35s ease-in-out infinite alternate; } .danger-band.high { height: 74px; background: linear-gradient(0deg, transparent, rgba(255,40,40,0.7)); border-bottom: 0; border-top: 7px solid #ff2f2f; }
+.danger-band::after { content: "⬆ ⬆ ⬆"; position: absolute; left: 0; right: 0; bottom: 62px; text-align: center; font: 800 50px/1 'Nunito', sans-serif; letter-spacing: 90px; text-indent: 90px; color: #9fd0ff; text-shadow: 0 0 12px #1467c9, 0 3px 0 rgba(0,0,0,0.5); animation: way-up 0.45s ease-in-out infinite alternate; } .danger-band.high::after { content: "⬇ ⬇ ⬇"; bottom: -44px; color: #ffc27a; text-shadow: 0 0 12px #c25a00, 0 3px 0 rgba(0,0,0,0.5); animation-name: way-down; }
+@keyframes way-up { to { transform: translateY(-20px); } } @keyframes way-down { to { transform: translateY(20px); } }
+.move.block.way-jump { border-color: #9fd0ff; background: rgba(20,80,170,0.97); } .move.block.way-duck { border-color: #ffc27a; background: rgba(170,75,0,0.97); } .move:is(.way-jump, .way-duck) .label { font: 600 30px/1.1 'Fredoka', cursive; color: #fff; } .move.block:is(.way-jump, .way-duck) .word-bubble { font-size: clamp(40px, 5vw, 58px); line-height: 1.05; }
+.battle-dino.ready-jump { animation: ready-jump 0.4s ease-in-out infinite alternate; } .battle-dino.ready-duck { animation: ready-duck 0.4s ease-in-out infinite alternate; } @keyframes ready-jump { from { transform: scale(1.02, 0.96); } to { transform: scale(1.08, 0.86); } } @keyframes ready-duck { to { transform: rotate(5deg) scale(1.03, 0.93); } }
 .sweep.high::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -118px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.4); }
 .thing.lava-rock { width: 96px; }
 .thing.lava-rock svg { filter: drop-shadow(0 0 12px #FF7A1A); animation: rock-spin 0.6s linear infinite; }
@@ -1641,8 +1654,8 @@ button.btn.success   { background: var(--color-success); }
 .battle-dino .pic-badge { transform: scaleX(-1); }
 .battle-dino.strike { animation: dino-strike 0.6s; }
 .battle-dino.power  { animation: dino-power 0.75s; }
-.battle-dino.jump   { animation: dino-jump 0.8s; }
-.battle-dino.duck   { animation: dino-duck 0.8s; }
+.battle-dino.jump   { animation: dino-jump 0.85s; }
+.battle-dino.duck   { animation: dino-duck 0.85s; }
 .battle-dino.hop    { animation: dino-hop 0.4s; }
 .battle-dino.struck { animation: struck 0.45s ease-out; }
 .battle-dino.guard::after {
@@ -1714,8 +1727,8 @@ button.btn.success   { background: var(--color-success); }
 @keyframes boss-beaten { 0% { transform: rotate(0); } 25% { transform: translateX(-10px) rotate(-5deg); } 100% { transform: translateX(40px) translateY(70%) rotate(38deg) scale(0.7); opacity: 0; } }
 @keyframes dino-strike { 0%, 100% { transform: none; } 18% { transform: translateY(6px) scale(1.06,0.88); } 50%, 62% { transform: translate(var(--tx), var(--ty)) scale(0.62); } }
 @keyframes dino-power { 0%, 100% { transform: none; } 20% { transform: translateY(10px) scale(1.14,0.76); } 42% { transform: translate(calc(var(--tx) * 0.7), calc(var(--ty) - 130px)) rotate(-14deg) scale(0.95); } 58%, 68% { transform: translate(var(--tx), var(--ty)) rotate(14deg) scale(0.78); } }
-@keyframes dino-jump { 0%, 100% { transform: none; } 12% { transform: scale(1.1,0.8); } 45%, 60% { transform: translateY(-150px) rotate(-6deg); } 90% { transform: scale(1.08,0.88); } }
-@keyframes dino-duck { 0%, 100% { transform: none; } 18%, 78% { transform: scale(1.12,0.46); } }
+@keyframes dino-jump { 0%, 100% { transform: none; } 8% { transform: scale(1.12,0.74); } 32%, 60% { transform: translateY(-185px) rotate(-8deg) scale(0.96,1.06); } 88% { transform: scale(1.12,0.8); } }
+@keyframes dino-duck { 0%, 100% { transform: none; } 12%, 80% { transform: scale(1.18,0.4); } }
 @keyframes dino-hop { 0%, 100% { transform: none; } 45% { transform: translateY(-46px); } }
 @keyframes guard-pop { 0% { transform: scale(0.4); opacity: 0; } 25% { transform: scale(1.08); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
 @keyframes battle-banner { 0% { transform: scale(0.5); opacity: 0; } 18% { transform: scale(1.12); opacity: 1; } 75% { transform: scale(1); opacity: 1; } 100% { opacity: 0; } }
@@ -2008,6 +2021,38 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .sn-head .jaw { transition: transform 0.18s; transform-origin: 12px 4px; } .k-foe.reared .sn-head .jaw, .k-foe.biting .sn-head .jaw { transform: rotate(-26deg); } .sn-head .tongue { animation: b-tongue 1.3s linear infinite; } @keyframes b-tongue { 0%, 55%, 100% { transform: translateX(24px); } 65%, 90% { transform: none; } 78% { transform: translateX(10px); } }
 .k-foe.angry .jaw { animation-duration: 0.3s; } .k-foe.angry .arm, .k-foe.angry .claw-l, .k-foe.angry .claw-r { animation-duration: 0.16s; } .k-foe.angry .tail { animation-duration: 0.2s; } .k-foe.dizzy .critter * { animation-play-state: paused; }
 .k-foe.raptor .k-beast { bottom: -0.12em; } .k-foe.snake .k-beast { bottom: -0.1em; } .k-foe.scorpion .k-beast { bottom: -0.12em; } .k-foe.carno .k-beast { bottom: -0.1em; }
+/* ───────── Bosses in Advanced ───────── */
+.k-target.exact { background: #efe2ff; border-color: #7a3fd0; font-family: 'Consolas', 'DejaVu Sans Mono', 'Menlo', monospace; letter-spacing: 2px; } .k-target em, .k-word em { font-style: normal; color: #c4141f; } .k-target.exact u em { color: #2f9a3a; } .k-word em { color: #ffb347; } .k-word .typed em { color: inherit; } .k-word:has(em) { font-family: 'Consolas', 'DejaVu Sans Mono', 'Menlo', monospace; }
+.k-foe.gone .k-beast, .k-foe.gone::before, .k-foe.gone::after, .k-foe.special .k-zone { visibility: hidden; } .k-foe.gone .k-tag { opacity: 0.55; }
+.k-danger.blink { border-radius: 50%; border: 0.1em solid #b44bff; background: rgba(150,40,255,0.25); } .k-danger.blink i { border-radius: 50%; background: rgba(255,30,60,0.6); animation: k-fill var(--wind, 1s) linear both; }
+.k-danger.howl { border-radius: 50%; border: 0.09em dashed #ff9d2e; background: radial-gradient(circle, rgba(255,140,30,0.05) 30%, rgba(255,140,30,0.28)); } .k-danger.howl i { border-radius: 50%; background: rgba(255,120,30,0.22); animation: k-fill var(--wind, 1s) linear both; }
+.k-howl { width: 13em; height: 13em; margin: -6.5em; border-radius: 50%; border: 0.22em solid #ffb347; box-shadow: inset 0 0 1em rgba(255,140,30,0.6); pointer-events: none; animation: k-roar 0.7s ease-out both; }
+.k-foe.special.angry .k-beast { filter: drop-shadow(0 0 0.08em #b44bff) drop-shadow(0 0 0.16em #ff2a6a); }
+.k-letters { width: 0; height: 0; pointer-events: none; } .k-letters b { position: absolute; font: 800 0.55em 'Nunito', sans-serif; color: #fff; -webkit-text-stroke: 0.05em #7a3fd0; animation: k-letter 0.7s ease-out both; } @keyframes k-letter { to { transform: rotate(var(--a)) translateY(-2.6em) rotate(300deg); opacity: 0; } }
+.k-me.tossed::before { transform: scale(0.55); opacity: 0.6; } .k-me.mute::after { content: "🤐"; position: absolute; left: 0.45em; top: -1.5em; font-size: 0.6em; }
+/* stalkers */
+.k-foe.stalker .k-beast { bottom: -0.1em; transition: opacity 0.14s; } .k-foe.stalker .k-tag, .k-foe.stalker::before { transition: opacity 0.14s; }
+.k-foe.hiding .k-beast { opacity: 0.07; } .k-foe.hiding .k-tag, .k-foe.hiding::before, .k-foe.hiding .k-zone { opacity: 0 !important; animation: none; }
+.k-smoke { width: 0; height: 0; pointer-events: none; } .k-smoke i { position: absolute; width: 1em; height: 1em; margin: -0.5em; border-radius: 50%; background: radial-gradient(circle, rgba(120,90,170,0.85), rgba(60,40,100,0)); animation: k-smoke 0.5s ease-out both; } .k-smoke i:nth-child(2) { left: 0.4em; animation-duration: 0.42s; } .k-smoke i:nth-child(3) { left: -0.4em; top: 0.15em; animation-duration: 0.46s; } @keyframes k-smoke { from { transform: scale(0.4); } to { transform: translateY(-0.5em) scale(1.5); opacity: 0; } }
+.beast-stalker .tail { transform-box: view-box; transform-origin: 176px 150px; animation: b-curl 1.1s ease-in-out infinite alternate; } @keyframes b-curl { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
+.beast-stalker .blade { transform-box: view-box; transform-origin: 84px 132px; animation: b-slash 0.55s ease-in-out infinite alternate; } .beast-stalker .blade.far { animation-delay: -0.3s; } @keyframes b-slash { from { transform: rotate(-10deg); } to { transform: rotate(16deg); } }
+.beast-stalker .leg { transform-box: fill-box; transform-origin: 50% 0; animation: b-step 0.36s ease-in-out infinite alternate; } .beast-stalker .leg.far { animation-direction: alternate-reverse; } .beast-stalker .jaw { transform-box: view-box; transform-origin: 92px 98px; animation: b-chomp 0.8s ease-in-out infinite; }
+.k-foe.angry.stalker .k-beast { animation: k-crouch 0.3s ease-in-out infinite; }
+/* ───────── Bramblejaw ───────── */
+.k-warn.plain { box-shadow: none; animation: none; background: rgba(232,40,50,0.42); } .k-warn.plain.strike { background: rgba(60,20,20,0.4); }
+.k-warn.hide { background: rgba(70,220,90,0.75); box-shadow: inset 0 0 0 0.06em #c9ffcf; animation: k-glow 0.35s linear infinite alternate; } .k-warn.hide svg { display: block; width: 0.8em; margin: 0.1em; }
+.k-cue { position: absolute; left: 0; bottom: 1.35em; transform: translate(-50%, 0); font: 600 max(20px, 0.55em)/1.1 'Fredoka', cursive; padding: 3px 12px 5px; border-radius: 12px; border: 2px solid #fff; background: #c4141f; color: #fff; white-space: nowrap; pointer-events: none; animation: k-alarm 0.35s ease-in-out infinite alternate; } .k-cue.hide { background: #1f8a34; } .k-cue.run { background: #c25a00; }
+.k-defend.jump { background: #1467c9; border-color: #cfe6ff; box-shadow: 0 0 0 2px rgba(40,130,255,0.6), 0 4px 10px rgba(0,0,0,0.4); } .k-defend.duck { background: #c25a00; border-color: #ffe2c2; box-shadow: 0 0 0 2px rgba(255,140,30,0.6), 0 4px 10px rgba(0,0,0,0.4); } .k-defend:is(.jump, .duck) small { font-size: 18px; }
+.k-branch { width: 0; height: 0; pointer-events: none; } .k-branch > * { position: absolute; left: 0; top: -1.1em; width: 10em; height: 2.2em; transform-origin: 0 50%; } .k-branch svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.k-branch > div { filter: drop-shadow(0 0 0.1em #ff3b2a); } .k-branch > i { border-radius: 0 50% 50% 0; background: rgba(20,10,5,0.35); height: 0.8em; top: 0.1em; } .k-branch.duck > div { margin-top: -1.15em; } .k-branch.duck > i { opacity: 0.8; }
+.k-branch:not(.swing) > div { animation: k-tremble 0.12s linear infinite alternate; } @keyframes k-tremble { from { translate: 0 -0.05em; } to { translate: 0 0.05em; } }
+.k-shade { width: 5em; height: 2.4em; margin: -1.2em -2.5em; border-radius: 50%; background: radial-gradient(ellipse, rgba(10,5,5,0.8) 40%, rgba(10,5,5,0.35) 70%, transparent); pointer-events: none; }
+.k-crash { width: 0; height: 0; pointer-events: none; } .k-crash i { position: absolute; width: 22em; height: 14em; margin: -7em -11em; border-radius: 50%; border: 0.35em solid #ffd9a0; animation: k-roar 0.8s ease-out both; } .k-crash i:nth-child(2) { animation-delay: 0.12s; border-color: #ff7a4a; }
+.k-throw.big { width: 1.3em; } .k-throw.big svg { width: 100% !important; height: auto !important; }
+.k-chips { width: 0; height: 0; pointer-events: none; } .k-chips i { position: absolute; width: 0.24em; height: 0.2em; background: #8d8a80; border: 0.03em solid #35332f; border-radius: 0.05em; animation: k-chip 0.45s ease-out both; } .k-chips i:nth-child(1) { --x: -1.1em; } .k-chips i:nth-child(2) { --x: 1em; } .k-chips i:nth-child(3) { --x: -0.5em; } .k-chips i:nth-child(4) { --x: 0.5em; } @keyframes k-chip { 40% { transform: translate(calc(var(--x) * 0.6), -0.9em) rotate(140deg); } to { transform: translate(var(--x), 0.2em) rotate(300deg); opacity: 0; } }
+.k-station.k-launcher { font-size: 1em; } .k-station.going > svg { animation: k-blink 0.18s linear infinite; }
+.boss.slam-l { animation: k-lean 0.26s ease-out; } @keyframes k-lean { 40% { transform: translateY(0.12em) scale(1.08, 0.92); } }
+.move .word-bubble em { font-style: normal; color: #ffb347; } .move .word-bubble .typed em { color: inherit; } .move .word-bubble:has(em) { font-family: 'Consolas', 'DejaVu Sans Mono', 'Menlo', monospace; font-weight: 700; }
 /* ───────── Coins, quests, shop, finds and the character page ───────── */
 .coin { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #ffe46b 0 38%, #e8a81c 40% 52%, #ffd23a 54%); box-shadow: inset 0 0 0 0.07em #a86a08, inset 0.1em 0.12em 0 0.07em rgba(255,255,255,0.55); }
 button.hud-block { border: 2px solid var(--color-xp); color: var(--color-text); cursor: pointer; font: 600 18px 'Fredoka', cursive; background: var(--color-panel-light); border-radius: 12px; padding: 6px 14px; white-space: nowrap; }
@@ -2301,7 +2346,7 @@ body.small #w-score { order: 4; margin-left: auto; }
   animation: float-up 1s ease-out forwards;
   z-index: 100;
 }
-.float-up.big { font-size: 52px; white-space: nowrap; animation: level-pop 2s ease-out forwards; }
+.float-up.big { font-size: clamp(26px, 5vw, 52px); white-space: nowrap; animation: level-pop 2s ease-out forwards; }
 @keyframes level-pop {
   0%   { opacity: 0; transform: translate(-50%, 20px) scale(0.4); }
   15%  { opacity: 1; transform: translate(-50%, 0) scale(1.15); }
@@ -4622,6 +4667,10 @@ function showFloatUp(text, anchorEl, big = false) {
   el.style.left = (r.left + r.width / 2 - (big ? 0 : 30)) + "px";
   el.style.top = (r.top) + "px";
   document.body.appendChild(el);
+  if (big) { // the middle of it sits on the anchor, but no letter may fall off the screen
+    const half = Math.min(el.offsetWidth, innerWidth - 16) / 2 + 8;
+    el.style.left = clamp(r.left + r.width / 2, half, innerWidth - half) + "px";
+  }
   setTimeout(() => el.remove(), big ? 2000 : 1000);
 }
 
@@ -4656,9 +4705,9 @@ const FINGERS = [
   { id: "left-pointer",  name: "Pointer", color: "#6EC6FF", keys: "rfvtgb45$%" },
   { id: "thumb",         name: "Thumb",   color: "#F5E6C8", keys: " " },
   { id: "right-pointer", name: "Pointer", color: "#C9A0FF", keys: "yhnujm67^&" },
-  { id: "right-middle",  name: "Middle",  color: "#8FE388", keys: "ik,8*" },
-  { id: "right-ring",    name: "Ring",    color: "#FFB05C", keys: "ol.9(" },
-  { id: "right-pinky",   name: "Pinky",   color: "#FF8FA3", keys: "p;/0-'?:)=+" }
+  { id: "right-middle",  name: "Middle",  color: "#8FE388", keys: "ik,8*<" },
+  { id: "right-ring",    name: "Ring",    color: "#FFB05C", keys: "ol.9(>" },
+  { id: "right-pinky",   name: "Pinky",   color: "#FF8FA3", keys: "p;/0-'?:)=+[]{}\\|\"_" }
 ];
 function fingerFor(ch) {
   return FINGERS.find(f => f.keys.includes(ch.toLowerCase())) || null;
@@ -4685,7 +4734,7 @@ function updateFingerGuide() {
   const ch = typing.show || typing.target.charAt(typing.typedIndex).toLowerCase();
   const finger = ch ? fingerFor(ch) : null;
   // Shift and Ctrl are held by the pinky of the other hand, Alt by its thumb
-  const mod = (!typing.show && typing.mod) || (SIGN_KEY[ch] && !onGlass() ? "shift" : null), base = SIGN_KEY[ch] || ch; // ! is Shift and 1
+  const mod = (!typing.show && typing.mod) || ((SIGN_KEY[ch] || (typing.exact && /[A-Z]/.test(typing.target.charAt(typing.typedIndex)))) && !typing.show && !onGlass() ? "shift" : null), base = SIGN_KEY[ch] || ch; // ! is Shift and 1
   const holdSide = mod && finger ? (finger.id.startsWith("left") ? "right" : "left") : null;
   document.querySelectorAll(".keyboard").forEach(kb => {
     let shown = false; // some keys, like "-", aren't drawn on the keyboard
@@ -4743,7 +4792,7 @@ function buildKeyboard(containerId) {
 }
 function flashKey(ch) {
   const lc = ch.toLowerCase();
-  document.querySelectorAll('.keyboard .key[data-key="' + lc + '"]').forEach(k => {
+  document.querySelectorAll('.keyboard .key[data-key="' + CSS.escape(lc) + '"]').forEach(k => {
     k.classList.add("flash");
     setTimeout(() => k.classList.remove("flash"), 180);
   });
@@ -4804,6 +4853,7 @@ const typing = {
   urgent: null,       // words that can be started halfway through another one
   half: null,         // the word that was left for one of those
   mod: null,          // "shift", "ctrl" or "alt" when that key must be held
+  exact: false,       // big and small letters count
   scoredIndex: -1,    // last position counted in keyStats, so each letter counts once
   startTime: null,
   shownAt: 0,         // when the word came up
@@ -4822,6 +4872,7 @@ const typing = {
   setTarget(t, mod = null) {
     typing.target = t;
     typing.mod = mod;
+    typing.exact = false;
     typing.choices = typing.urgent = typing.half = null;
     typing.typedIndex = 0;
     typing.errors = 0;
@@ -4909,6 +4960,7 @@ document.addEventListener("keydown", (e) => {
   if (key.length !== 1) return;
   if (typing.typedIndex >= typing.target.length) return;
   e.preventDefault();
+  const raw = key;
   key = key.toLowerCase();
   const special = held === "ctrl" || held === "alt"; // can only mean one attacker, even halfway through a word
   if (typing.typedIndex === 0 || special || key !== typing.target.charAt(typing.typedIndex).toLowerCase()) aimByKey(key, held); // every right key counts, for any of them
@@ -4927,7 +4979,13 @@ document.addEventListener("keydown", (e) => {
     }
   }
   const expected = typing.target.charAt(typing.typedIndex);
-  const hit = key === expected.toLowerCase();
+  const hit = typing.exact ? raw === expected : key === expected.toLowerCase();
+  if (!hit && typing.exact && key === expected.toLowerCase()) { // the right key, only big or small is wrong: a nudge
+    playWrong();
+    if (typing.onWrong) typing.onWrong(raw);
+    typing.resetInactivity();
+    return;
+  }
   if (typing.mod !== held && (special || (hit && typing.mod))) { // wrong key held: a nudge, not a mistake
     playWrong();
     if (typing.onWrong) typing.onWrong(key);
@@ -6143,12 +6201,25 @@ function arenaFloor(placeId) {
 }
 // What comes at the dino: along the ground, or swinging from above. The same log or lava bar either way
 function sweepHTML(high) {
-  const lava = battle.boss.art === "cinderhorn", [a, b, c, d] = lava ? ["#ffe07a", "#e0401c", "#4a1410", "#ff7a1a"] : ["#a9743f", "#5a3519", "#24120a", "#d9e08a"];
-  const thorns = Array.from({ length: 13 }, (_, i) => `<path d="M${28 + i * 43} 22L${40 + i * 43} ${i % 2 ? -8 : -2}L${52 + i * 43} 22ZM${28 + i * 43} 52L${40 + i * 43} ${i % 2 ? 78 : 72}L${52 + i * 43} 52Z" fill="${d}" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`).join("");
-  const ropes = high ? [90, 510].map(x => `<path d="M${x} 20V-420" stroke="${c}" stroke-width="16"/><path d="M${x} 20V-420" stroke="${lava ? "#8d8790" : "#5f9a3c"}" stroke-width="9" ${lava ? 'stroke-dasharray="16 8"' : ""}/>`).join("") : "";
-  return `<svg viewBox="0 0 600 74" aria-hidden="true"><defs><linearGradient id="sweep" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
-    ${ropes}${thorns}<rect x="6" y="14" width="588" height="46" rx="23" fill="url(#sweep)" stroke="${c}" stroke-width="5"/>
-    <path d="M40 28H180M230 24H330M390 30H540M80 46H260M320 48H470" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".45"/></svg>`;
+  const lava = battle.boss.art === "cinderhorn", ink = "#24120a";
+  const [a, b, c, d] = lava ? ["#ff9a3a", "#8a1f12", "#ffe07a", "#5a4a52"] : ["#b9824c", "#5a3519", "#8a5a30", "#fff0cf"];
+  if (!high) { // a log that rolls: the bark runs down over it, the spikes come around
+    const bark = Array.from({ length: 5 }, (_, i) => `<path d="M${30 + i % 2 * 40} ${i * 30 - 24}H${170 + i % 2 * 30}M${230 + i % 2 * 30} ${i * 30 - 16}H${390 - i % 2 * 30}M${430 - i % 2 * 20} ${i * 30 - 26}H570"/>`).join("");
+    const spikes = (y, up, k) => Array.from({ length: 10 }, (_, i) => `<path d="M${22 + i * 58 + k} ${y}L${38 + i * 58 + k} ${y - up * 34}L${54 + i * 58 + k} ${y}Z"/>`).join("");
+    return `<svg viewBox="0 0 600 120" aria-hidden="true"><defs><linearGradient id="sweep" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="#1a0c08"/></linearGradient><clipPath id="sweep-log"><rect x="8" y="24" width="584" height="84" rx="34"/></clipPath></defs>
+      <g fill="${d}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"><g class="spin-a">${spikes(30, 1, 0)}</g><g class="spin-b">${spikes(30, 1, 28)}</g></g>
+      <rect x="8" y="24" width="584" height="84" rx="34" fill="url(#sweep)" stroke="${ink}" stroke-width="7"/>
+      <g clip-path="url(#sweep-log)"><g class="bark" fill="none" stroke="${lava ? c : "#3d2212"}" stroke-width="${lava ? 9 : 7}" stroke-linecap="round" opacity=".75">${bark}</g><g class="front" fill="${d}" stroke="${ink}" stroke-width="5" stroke-linejoin="round">${Array.from({ length: 9 }, (_, i) => `<path d="M${50 + i * 62} 46L${62 + i * 62} 74L${74 + i * 62} 46Z"/>`).join("")}</g></g>
+      <path d="M40 38H560" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".35"/></svg>`;
+  }
+  // a branch that hangs from vines and swings, or a beam on chains
+  const leaf = (x, y, r, s, col) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0C6 -24 34 -36 60 -24C52 0 24 12 0 0ZM6 -3L44 -18" fill="${col}" stroke="#16341a" stroke-width="4" stroke-linejoin="round"/>`;
+  const ropes = [110, 490].map(x => lava ? `<path d="M${x} 30V-560" stroke="#241c22" stroke-width="17"/><path d="M${x} 30V-560" stroke="#a49aa6" stroke-width="9" stroke-dasharray="18 9"/>` : `<path d="M${x} 30C${x - 26} -120 ${x + 26} -300 ${x} -560" fill="none" stroke="#16341a" stroke-width="17"/><path d="M${x} 30C${x - 26} -120 ${x + 26} -300 ${x} -560" fill="none" stroke="#5f9a3c" stroke-width="9"/>`).join("");
+  const thorns = [70, 160, 250, 340, 430, 520].map((x, i) => `<path d="M${x - 15} 58L${x + 4} ${112 - i % 2 * 12}L${x + 17} 58Z"/>`).join("");
+  return `<svg viewBox="0 0 600 120" aria-hidden="true"><g class="swing">${ropes}<g fill="${d}" stroke="${ink}" stroke-width="5" stroke-linejoin="round">${thorns}</g>
+    <path d="M6 40C80 10 170 34 280 24S500 12 594 36C600 52 590 62 570 64C470 76 380 58 290 66S90 80 20 66C2 62 -2 50 6 40Z" fill="${lava ? "#5a2a26" : "#7d4c28"}" stroke="${ink}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M30 38C120 22 200 40 300 32S480 24 560 38" fill="none" stroke="${a}" stroke-width="8" stroke-linecap="round"/><path d="M90 58C170 50 240 60 320 54M400 54C450 58 500 58 540 52" fill="none" stroke="${lava ? "#ff7a1a" : "#4a2a14"}" stroke-width="6" stroke-linecap="round"/>
+    ${lava ? "" : leaf(40, 30, -40, 1.1, "#3f8f45") + leaf(180, 28, -60, 1, "#5cb04e") + leaf(300, 30, -20, 1.2, "#7ccb5a") + leaf(400, 26, -70, 1, "#3f8f45") + leaf(540, 34, -10, 1.2, "#5cb04e") + leaf(220, 64, 50, 1, "#3f8f45") + leaf(460, 64, 40, 1.1, "#5cb04e")}</g></svg>`;
 }
 const rockSVG = () => `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M8 42L18 14L46 6L70 22L74 50L54 74L24 70Z" fill="#46303a" stroke="#1c1014" stroke-width="4" stroke-linejoin="round"/><path d="M20 18L38 32L66 24M38 32L34 54L14 54M34 54L52 68" fill="none" stroke="#ffab2e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const spikesSVG = () => battle.boss.art === "cinderhorn"
@@ -6281,9 +6352,9 @@ function renderMoves() {
     const state = started && battle.moves.length > 1 ? (mine ? "chosen" : battle.evades.includes(m) ? "" : "dimmed") : "";
     const evade = battle.evades.includes(m);
     const html = `<div class="move ${m.cls || ""} ${state}">${m.art || ""}<div class="label">${m.label}${battle.open > 0 ? " <b>x2</b>" : ""}</div>
-      <div class="word-bubble ${mine ? "active" : ""}"><span class="typed">${escapeHTML(m.word.slice(0, n))}</span><span>${escapeHTML(m.word.slice(n))}</span></div>
+      <div class="word-bubble ${mine ? "active" : ""}"><span class="typed">${showLetters(m.word.slice(0, n), typing.exact)}</span><span>${showLetters(m.word.slice(n), typing.exact && !evade)}</span></div>
       ${evade ? `<div class="timer" style="transform:scaleX(${clamp(battle.blockLeft / battle.blockTotal, 0, 1)})"></div>` : ""}</div>`;
-    return evade ? `<div class="thing evade" data-word="${m.word}" style="--x:${m.x};--s:${m.s};--lift:${m.lift || 0}px">${html}</div>` : html;
+    return evade ? `<div class="thing evade" data-word="${escapeHTML(m.word)}" style="--x:${m.x};--s:${m.s};--lift:${m.lift || 0}px">${html}</div>` : html;
   };
   document.getElementById("battle-moves").innerHTML = battle.attacks.map(card).join("");
   document.getElementById("battle-evades").innerHTML = battle.evades.map(card).join("");
@@ -6301,10 +6372,13 @@ function refreshWords() {
     }
   }
   typing.choices = words.length > 1 ? words : null;
+  typing.exact = exactBattle();
+  updateFingerGuide();
   typing.urgent = battle.evades.map(m => m.word);
   renderMoves();
 }
 
+const exactBattle = () => isAdvanced() && !onGlass() && battle.phase !== "finish"; // big letters and signs count, like for the other bosses
 function newAttacks() {
   const lists = GAME_DATA.wordLists, level = gameState.level;
   const taken = battle.evades.map(m => m.word[0]), old = battle.attacks.map(m => m.word);
@@ -6312,7 +6386,8 @@ function newAttacks() {
   const quick = free(level < 20 ? [...lists[4], ...lists[5]] : level < 35 ? lists[5] : lists[6]);
   const quickWord = pickForPractice([quick]) || pick(quick);
   const strong = free([...(level < 20 ? lists[6] : []), ...lists[7]].filter(w => w[0] !== quickWord[0]));
-  battle.attacks = [{ label: "⚔️ Bite", word: quickWord }, { label: "💥 Power leap", word: pickForPractice([strong]) || pick(strong), power: true }];
+  const strongWord = pickForPractice([strong]) || pick(strong), exact = exactBattle();
+  battle.attacks = [{ label: "⚔️ Bite", word: exact ? twistWord(quickWord, "caps") : quickWord }, { label: "💥 Power leap", word: exact ? twistWord(strongWord, "signs") : strongWord, power: true }];
   refreshWords();
 }
 function onBattleWord(elapsedMs, totalChars, errors) {
@@ -6379,7 +6454,7 @@ function battleTick() {
       if (battle.nextIn <= 0) startThreat();
     } else if (battle.chargeHeld > 0) battle.chargeHeld -= dt;
     else {
-      battle.charge = Math.min(1, battle.charge + dt / (battle.boss.chargeMs * clamp(letterMs() / 900, 0.35, 1) * (battle.angry ? 0.75 : 1)));
+      battle.charge = Math.min(1, battle.charge + dt / (battle.boss.chargeMs * (isAdvanced() ? 0.6 : 1) * clamp(letterMs() / 900, 0.35, 1) * (battle.angry ? 0.75 : 1)));
       document.getElementById("battle-charge-fill").style.width = battle.charge * 100 + "%";
       if (battle.charge >= 1) startThreat();
     }
@@ -6402,8 +6477,8 @@ function battleTick() {
 const evadeNumber = (used) => pick([..."1234567890"].filter(n => !used.includes(n)));
 const THREAT_HELP = {
   lane: "Red lanes get hit! Press the number in the safe lane.",
-  low: "It's coming along the ground. Jump over it!",
-  high: "It's swinging in up high. Duck under it!",
+  low: "It rolls along the ground: JUMP over it!",
+  high: "It swings in up high: DUCK under it!",
   rocks: "Rocks! Press every number to knock them back, in any order."
 };
 function startThreat() {
@@ -6434,10 +6509,15 @@ function startThreat() {
     t.el.className = "thing sweep " + kind;
     t.el.innerHTML = sweepHTML(kind === "high");
     document.getElementById("arena-fx").appendChild(t.el);
+    t.band = document.createElement("div");
+    t.band.className = "thing danger-band " + kind;
+    placeAt(t.band, 0, DINO_NEAR, kind === "high" ? 92 : -20);
+    document.getElementById("arena-fx").appendChild(t.band);
+    document.getElementById("battle-dino").classList.add(kind === "low" ? "ready-jump" : "ready-duck");
   }
   newEvades();
   const letters = kind === "rocks" ? battle.rocks.length * 3 : 3; // a number takes a look at the keys
-  battle.blockTotal = battle.blockLeft = (isAdvanced() ? 1300 + letters * letterMs() * 1.2 : 2300 + letters * letterMs() * 1.35) * (battle.chained ? 0.85 : 1);
+  battle.blockTotal = battle.blockLeft = (isAdvanced() ? 1000 + letters * letterMs() * 1.1 : 2300 + letters * letterMs() * 1.35) * (battle.chained ? 0.85 : 1);
   moveThreat(0);
   renderMoves(); // now with full timers
   if (!seen[kind + "Seen"]) toast(THREAT_HELP[kind], 5000);
@@ -6455,16 +6535,15 @@ function newEvades() {
       return { word, lane: l, x: l, s: DINO_NEAR, lift: 26, safe: l === safe, label: l < lane ? "⬅️ Go left" : "➡️ Go right", cls: "block" + (easy && l === safe ? " right-one" : "") };
     });
   } else {
-    const side = lane > 0 ? 0 : lane + 1, jump = evadeNumber([]), duck = evadeNumber([jump]);
-    battle.evades = [["jump", jump, "⬆️ Jump", 122, kind === "low"], ["duck", duck, "⬇️ Duck", 0, kind === "high"]]
-      .map(([act, word, label, lift, good]) => ({ word, act, label, lift, x: side, s: DINO_NEAR, safe: good, cls: "block" + (easy && good ? " right-one" : "") }));
+    const act = kind === "low" ? "jump" : "duck";
+    battle.evades = [{ word: evadeNumber([]), act, label: act === "jump" ? "⬆️ JUMP!" : "⬇️ DUCK!", lift: act === "jump" ? 175 : 150, x: lane > 0 ? 0 : lane + 1, s: DINO_NEAR, safe: true, cls: "block way-" + act }];
   }
   refreshWords();
 }
 // The closer to the end of its time, the closer it is to the dino
 function moveThreat(done) {
   const t = battle.threat;
-  if (t.el) placeAt(t.el, 0, BOSS_MID + (DINO_NEAR - 0.06 - BOSS_MID) * done, t.kind === "high" ? 118 : 0);
+  if (t.el) placeAt(t.el, 0, BOSS_MID + (DINO_NEAR - 0.06 - BOSS_MID) * done, t.kind === "high" ? 112 : 0);
   if (t.kind === "rocks") for (const m of battle.evades) {
     m.s = +(0.52 + 0.4 * done).toFixed(3);
     const el = document.querySelector(`#battle-evades [data-word="${m.word}"]`);
@@ -6483,10 +6562,10 @@ function onEvade(move) {
     else dodged();
     return;
   }
-  if (move.act) playClass("battle-dino", move.act, 800);
+  if (move.act) { document.getElementById("battle-dino").classList.remove("ready-jump", "ready-duck"); playClass("battle-dino", move.act, 850); }
   else { moveDino(move.lane); playClass("battle-dino", "hop", 400); }
   if (move.safe) { dodged(); return; }
-  battleBanner(move.act ? "Look again!" : "Still not safe!");
+  battleBanner("Still not safe!");
   newEvades();
 }
 // The attack comes down, on the dino or on nothing
@@ -6496,7 +6575,9 @@ function finishThreat() {
   document.getElementById("battle-charge").classList.remove("full");
   document.getElementById("battle-charge-fill").style.width = "0%";
   document.querySelectorAll("#arena-scene .lane").forEach(l => l.classList.remove("safe", "danger"));
+  document.getElementById("battle-dino").classList.remove("ready-jump", "ready-duck");
   if (!t) return;
+  if (t.band) t.band.remove();
   if (t.kind === "lane") {
     playClass("battle-boss", "slam", 700);
     for (const lane of t.danger) flyThing("spikes", spikesSVG(), [lane, DINO_NEAR + 0.02], [lane, DINO_NEAR + 0.02], 700);
@@ -6506,7 +6587,7 @@ function finishThreat() {
   } else if (t.el) { // rushes past, out of the picture
     const el = t.el;
     el.style.transition = "bottom 0.55s ease-in, transform 0.55s ease-in, opacity 0.55s ease-in 0.1s";
-    placeAt(el, 0, 1.35, t.kind === "high" ? 118 : 0);
+    placeAt(el, 0, 1.4, t.kind === "high" ? 112 : 0);
     el.style.opacity = 0;
     setTimeout(() => el.remove(), 700);
   }
@@ -6536,7 +6617,7 @@ function closeOpening() {
 }
 function bossLandsHit() {
   const { rocks, evades, threat, lane } = battle, mine = battle;
-  const damage = Math.round(battle.boss.damage * (threat.kind === "rocks" ? rocks.length : battle.boss.rocks || 1) * (1 - getDamageReduction()));
+  const damage = Math.round(battle.boss.damage * (threat.kind === "rocks" ? rocks.length : battle.boss.rocks || 1) * (isAdvanced() ? 1.5 : 1) * (1 - getDamageReduction()));
   if (threat.kind === "rocks") evades.forEach(m => flyThing("lava-rock", rockSVG(), [m.x, m.s, m.lift], [lane, DINO_NEAR, 40], 300));
   battle.hp = Math.max(0, battle.hp - damage);
   battle.chained = false;
@@ -6694,6 +6775,7 @@ const BEAST_COLORS = { // a light, b dark, c far side, m marks, u belly, e eyes,
   snake:      ["#4f9a2e", "#12361a", "#12361a", "#0b1c0c", "#ecd86a", "#ff2a1a", "#0b1c0c"],
   scorpion:   ["#7a3aa8", "#260f3e", "#260f3e", "#15061f", "#c79ae0", "#ff3a2a", "#15061f"],
   carno:      ["#8c3a34", "#3a0f18", "#260a12", "#1c0509", "#d9a88c", "#ffd21f", "#1f1418"],
+  stalker:    ["#5b4a86", "#150f2b", "#110c22", "#0a0716", "#a58be0", "#7dffd0", "#d9d2f2"],
   razorclaw:  ["#c22f28", "#4a0a12", "#2c070d", "#1a0306", "#e8b08a", "#ffe23a", "#17141c"],
   queenhiss:  ["#8a2bd0", "#260840", "#260840", "#12031f", "#ff9ad0", "#b6ff2a", "#12031f"],
   stormtail:  ["#2f6fd8", "#0a1c4a", "#0a1c4a", "#050c22", "#9ad0ff", "#fff23a", "#050c22"],
@@ -6701,6 +6783,25 @@ const BEAST_COLORS = { // a light, b dark, c far side, m marks, u belly, e eyes,
   ironjaw:    ["#7d8fa3", "#1f2a38", "#141c26", "#0c1118", "#b9c9d8", "#ff1f2f", "#c9d6e2"],
   shadowfang: ["#3a3350", "#0d0a16", "#07050c", "#000", "#6d5f94", "#ff1f5a", "#5a1fb8"]
 };
+// The stalker: low on the ground, a hooked crest, a coiled tail and two long blades instead of hands
+BEAST_ART.stalker = (() => {
+  const ink = "#0c0814", o = `stroke="${ink}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+  const leg = (x, y) => `<path d="M${x} ${y}C${x + 26} ${y + 4} ${x + 30} ${y + 34} ${x + 14} ${y + 48}L${x + 22} ${y + 74}L${x - 20} ${y + 80}L${x - 6} ${y + 66}L${x - 14} ${y + 44}C${x - 24} ${y + 26} ${x - 18} ${y + 4} ${x} ${y}Z" fill="%b" ${o}/><path d="M${x - 20} ${y + 80}L${x - 34} ${y + 82}L${x - 16} ${y + 70}Z" fill="%x" ${o}/>`;
+  const blade = (dx, dy) => `<g transform="translate(${dx} ${dy})"><path d="M92 128C72 122 50 128 40 146L54 156C66 146 84 148 98 146Z" fill="%a" ${o}/><path d="M56 144C26 148 6 176 4 226C22 198 42 182 60 160Z" fill="%x" ${o}/><path d="M48 158C28 168 14 188 9 212" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="fk1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="%a"/><stop offset="1" stop-color="%b"/></linearGradient><radialGradient id="fk2"><stop stop-color="#fff"/><stop offset=".35" stop-color="%e"/><stop offset="1" stop-color="%e" stop-opacity="0"/></radialGradient></defs>
+    <g class="blade far">${blade(34, -8)}</g><g class="leg far">${leg(128, 160)}</g><g class="leg far">${leg(196, 156)}</g>
+    <g class="tail"><path d="M172 138C214 128 246 104 244 70C242 40 206 30 190 52C178 70 194 88 208 80C218 74 214 62 206 64" fill="none" stroke="${ink}" stroke-width="29" stroke-linecap="round"/><path d="M172 138C214 128 246 104 244 70C242 40 206 30 190 52C178 70 194 88 208 80C218 74 214 62 206 64" fill="none" stroke="%b" stroke-width="17" stroke-linecap="round"/><path d="M176 134C212 124 240 102 239 70C238 46 210 38 197 54" fill="none" stroke="%a" stroke-width="7" stroke-linecap="round"/></g>
+    <path d="M96 92L112 58L122 88L142 60L148 94L170 74L172 108L192 98L188 134Z" fill="%x" ${o}/>
+    <path d="M74 118C92 88 142 82 178 106C202 124 204 160 178 174C142 188 96 180 80 156Z" fill="url(#fk1)" ${o}/>
+    <path d="M112 100Q104 130 118 166L128 164Q116 130 126 98ZM144 98Q138 130 150 168L160 166Q150 132 158 102ZM176 110Q170 134 180 160L188 154Q182 134 188 122Z" fill="%m" opacity=".75"/>
+    <path d="M86 152C108 172 148 178 176 170C148 186 104 182 86 152Z" fill="%u" opacity=".6"/>
+    <g class="leg near">${leg(112, 164)}</g><g class="leg near">${leg(178, 160)}</g>
+    <g class="jaw"><path d="M100 106C74 122 42 126 14 116C30 106 58 100 88 92Z" fill="%b" ${o}/><path d="M24 116L30 102L38 116L46 101L54 114L62 99L70 111L78 97L84 106Z" fill="#fff" stroke="${ink}" stroke-width="2.5"/></g>
+    <path d="M6 92C16 74 40 62 62 58C66 36 92 14 126 8C116 26 118 40 126 54C132 80 122 104 98 108C70 98 34 104 6 92Z" fill="url(#fk1)" ${o}/>
+    <path d="M14 93L20 110L28 96L36 113L44 97L52 110L60 97L68 109L76 99" fill="#fff" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M74 50C82 34 98 24 114 18C106 32 106 44 112 56Z" fill="%m" opacity=".6"/><circle cx="72" cy="70" r="21" fill="url(#fk2)"/><path d="M50 62L94 72C88 86 60 86 50 62Z" fill="%e" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M72 66L76 82L68 81Z" fill="${ink}"/><path d="M44 54L98 66" stroke="${ink}" stroke-width="9" stroke-linecap="round"/>
+    <g class="blade near">${blade(0, 0)}</g></svg>`;
+})();
 const paint = (art, colors) => art.replace(/%([abcmuex])/g, (_, c) => colors["abcmuex".indexOf(c)]);
 function beastArt(kind) {
   const base = FOES[kind].base || kind, colors = BEAST_COLORS[kind];
@@ -6770,7 +6871,7 @@ function paintOldCritters() {
    the word that is being typed. When it does not fit there, any other word it does fit gets it.
    The items (critters, crates, buildings) have a .word, and a .mod when Shift, Ctrl or Alt must be held
    ────────────────────────────────────────────────────────────────────────── */
-const SIGN_KEY = { "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "&": "7", "*": "8", "(": "9", ")": "0", "?": "/", ":": ";", "+": "=" }; // with Shift
+const SIGN_KEY = { "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "&": "7", "*": "8", "^": "6", "_": "-", "{": "[", "}": "]", "|": "\\", '"': "'", "<": ",", ">": ".", "(": "9", ")": "0", "?": "/", ":": ";", "+": "=" }; // with Shift
 const onGlass = () => touch.on && touch.keys;
 // How many letters of its word are there already
 const typedOf = (o) => !o.word ? 0 : o.word === typing.target ? typing.typedIndex : o.part && o.part.word === o.word ? o.part.typedIndex : 0;
@@ -6783,6 +6884,7 @@ function takeUp(o) {
   const { shownAt } = typing, p = o.part && o.part.word === o.word ? o.part : null;
   typing.setTarget(o.word, o.mod || null);
   typing.shownAt = shownAt; // it has been in view for a while already
+  typing.exact = !!o.exact;
   if (p) Object.assign(typing, { typedIndex: p.typedIndex, errors: p.errors, scoredIndex: p.scoredIndex, startTime: p.startTime + performance.now() - p.at });
   o.part = null;
   updateFingerGuide();
@@ -6796,9 +6898,10 @@ function resumeWord(list) {
 // Other words that the last keys fit as well. If the next key only fits one of those, it was meant all along
 let alsoMeant = [];
 // Aims the typing engine at the word this key belongs to. list: the closest first. False when it fits nothing
-function routeKey(list, key, held) {
+// raw: the key as it came, for words where big and small letters count
+function routeKey(list, key, held, raw = key) {
   const cur = list.find(o => o.word === typing.target), now = performance.now();
-  const letter = (o, n) => (o.word[n] || "").toLowerCase() === key, fits = (o, n) => letter(o, n) && (o.mod ? held === o.mod : held !== "ctrl" && held !== "alt");
+  const letter = (o, n) => o.exact ? o.word[n] === raw : (o.word[n] || "").toLowerCase() === key, fits = (o, n) => letter(o, n) && (o.mod ? held === o.mod : held !== "ctrl" && held !== "alt");
   const going = alsoMeant.filter(a => a.o !== cur && list.includes(a.o) && a.o.word === a.word && fits(a.o, a.n)).map(a => ({ ...a, n: a.n + 1 }));
   const fresh = list.filter(o => o !== cur && !going.some(a => a.o === o)).map(o => { const at = typedOf(o); return { o, word: o.word, n: fits(o, at) ? at + 1 : at && fits(o, 0) ? 1 : 0, t: now }; }).filter(a => a.n)
     .sort((a, b) => ((b.o.mod || null) === held) - ((a.o.mod || null) === held));
@@ -6845,7 +6948,8 @@ const FOES = {
   raptor:   { pic: "🦎", hp: 1, speed: 1.45, size: 1.05, faces: -1,  attack: "pounce", reach: 2.5, near: 1,    zone: 0.95, fly: 0.34, ouch: "🐾 Scratched!" }, // jumps on the spot where the player stands
   snake:    { pic: "🐍", hp: 1, speed: 0.75, size: 1.1, faces: -1, attack: "spit", reach: 9, near: 0, zone: 1.4, fly: 0.95, bite: 1.4, ouch: "🟢 Yuck, poison!" }, // slow. Spits poison from far away, then moves to another place. Bites whoever comes close
   scorpion: { pic: "🦂", hp: 2, speed: 1.3, size: 1.05, faces: 0,  attack: "spin",   reach: 1.15, near: 1.1, zone: 1.55, fly: 0.3,  ouch: "⚡ Stung!" }, // spins its tail all around itself
-  carno:    { pic: "🦖", hp: 3, speed: 1.1,  size: 1.45, faces: -1, attack: "charge", reach: 3.2, near: 1.35, zone: 0.8,  fly: 0.5,  ouch: "💥 Trampled!" } // runs straight ahead and through
+  carno:    { pic: "🦖", hp: 3, speed: 1.1,  size: 1.45, faces: -1, attack: "charge", reach: 3.2, near: 1.35, zone: 0.8,  fly: 0.5,  ouch: "💥 Trampled!" }, // runs straight ahead and through
+  stalker:  { pic: "👻", hp: 1, speed: 1.15, size: 1.2, faces: -1, attack: "pounce", reach: 2.8, near: 1.1, zone: 1.05, fly: 0.3, stealth: true, ouch: "🗡️ Ambushed!" } // here one second, gone the next. Its word goes with it
 };
 // The elite waits at the end of a level, when all the others are beaten. It takes many words. At half its health it
 // gets mad: faster, and it calls for help or its armor grows back
@@ -6891,7 +6995,7 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#..^..~..^..#",
           "#.....~.....#",
           "#############"] },
-  { id: "1-3", name: "Mighty Roar", skill: "type", also: ["keys"], board: true, roar: true, calm: 2.5, max: 3, gap: 3.4, pace: 0.8, elite: "stormtail", foes: ["raptor", "snake", "raptor", "scorpion", "snake", "raptor", "carno", "raptor", "snake", "raptor", "scorpion", "raptor", "snake", "carno", "raptor", "snake", "scorpion", "raptor"],
+  { id: "1-3", name: "Mighty Roar", skill: "type", also: ["keys"], board: true, roar: true, calm: 2.5, max: 3, gap: 3.4, pace: 0.8, elite: "stormtail", foes: ["raptor", "snake", "raptor", "scorpion", "snake", "raptor", "carno", "stalker", "snake", "raptor", "scorpion", "stalker", "snake", "carno", "raptor", "snake", "scorpion", "raptor"],
     goal: "Longer words, louder roars! Use both hands.",
     words: [["fun", "jog", "hop", "lip", "big", "gum", "oil", "net", "key"], ["jump", "hunt", "kick", "lion", "milk", "bone", "horn", "fire", "grip"], ["tiger", "light", "river", "night", "fight", "mount", "green", "hungry"], ["lightning", "hunting", "jungle", "monkey", "creepy", "fighter", "jumping", "nothing"]],
     how: [["Type", "Type the word above a critter. Your dino blasts it with a roar!"], ["Any critter", "Every right key counts, for any critter, even halfway through another word."], ["W A S D", "Run and type at the same time. W A S D are never in a word here."]],
@@ -6904,7 +7008,7 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#.^.......^.#",
           "#...........#",
           "#############"] },
-  { id: "1-4", name: "Rock Smash", skill: "type", also: ["drag"], move: "click", left: true, calm: 3, max: 4, gap: 2.8, pace: 0.8, elite: "stonehide*rock", foes: ["raptor", "snake", "carno*rock", "raptor", "scorpion", "snake", "raptor", "scorpion*rock", "snake", "carno", "raptor", "raptor", "snake", "scorpion", "carno*rock", "raptor", "snake", "raptor", "scorpion", "carno*rock", "snake", "raptor"],
+  { id: "1-4", name: "Rock Smash", skill: "type", also: ["drag"], move: "click", left: true, calm: 3, max: 4, gap: 2.8, pace: 0.8, elite: "stonehide*rock", foes: ["raptor", "snake", "carno*rock", "raptor", "scorpion", "snake", "stalker", "scorpion*rock", "snake", "carno", "raptor", "stalker", "snake", "scorpion", "carno*rock", "raptor", "snake", "stalker", "scorpion", "carno*rock", "snake", "raptor"],
     goal: "Type the words to attack! Drag a rock onto a hard shell to crack it.",
     words: [["dig", "rod", "bit", "got", "fig", "cub", "tug", "sob", "and", "end"], ["slab", "tile", "clod", "bird", "rise", "wait", "fold", "give", "dust", "edit"], ["grit", "cold", "wide", "tube", "fort", "ride", "slow", "bolt", "dirt", "acid"], ["grid", "clad", "bolt", "dirt", "slit", "trod", "fort", "rift", "gold", "raid", "void", "edit", "acid", "wait", "stud", "crib"]],
     how: [["Drag", "Hold the mouse button on a rock, move it onto a shell, let go. Crack! Then bring your right hand straight back: it types the middle of every word."], ["Click", "Click the ground to run there. Keep typing on the way."], ["Portals", "Step into one and you come out of the other. Critters can't follow!"]],
@@ -6917,7 +7021,7 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#...........#",
           "#..^..D..^..#",
           "#############"] },
-  { id: "1-5", name: "Laser Copy", skill: "type", also: ["copy"], calm: 3, max: 4, gap: 3.2, pace: 0.8, elite: "ironjaw*laser", foes: ["raptor", "snake", "raptor", "carno*laser", "snake", "scorpion", "raptor", "raptor", "snake", "carno*laser", "scorpion", "raptor", "snake", "raptor", "carno*laser", "snake", "scorpion", "raptor"],
+  { id: "1-5", name: "Laser Copy", skill: "type", also: ["copy"], calm: 3, max: 4, gap: 3.2, pace: 0.8, elite: "ironjaw*laser", foes: ["raptor", "snake", "raptor", "carno*laser", "snake", "scorpion", "stalker", "raptor", "snake", "carno*laser", "scorpion", "stalker", "snake", "raptor", "carno*laser", "snake", "scorpion", "stalker"],
     goal: "Type the words to attack! Melt heavy armor with a copied code.",
     words: [["bit", "file", "key", "zip", "link", "menu", "type", "hit"], ["robot", "pixel", "click", "print", "phone", "input"], ["button", "number", "energy", "rocket", "online", "mobile"], ["computer", "internet", "printer", "monitor", "printing", "helicopter"]],
     how: [["Laser", "Armored critters: run to the laser computer and press Space."], ["Ctrl + C, V", "Copy the secret code, paste it in the empty box, press Enter. ZAP!"], ["Traps", "Press <b>5</b> to set a trap where you stand. Walk with <b>W A S D</b>, also while you type."]],
@@ -6930,7 +7034,7 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#..^..P..^..#",
           "#...........#",
           "#############"] },
-  { id: "1-6", name: "Power Keys", skill: "type", also: ["power", "click"], move: "click", left: true, powers: true, calm: 3, max: 4, gap: 2, elite: "shadowfang", foes: ["raptor", "snake", "raptor", "scorpion", "snake", "raptor", "carno", "snake", "scorpion", "raptor", "raptor", "snake", "carno", "raptor", "snake", "scorpion", "raptor", "snake", "carno", "raptor", "scorpion", "snake", "raptor", "carno", "snake", "scorpion"],
+  { id: "1-6", name: "Power Keys", skill: "type", also: ["power", "click"], move: "click", left: true, powers: true, calm: 3, max: 4, gap: 2, elite: "shadowfang", foes: ["raptor", "snake", "raptor", "scorpion", "snake", "stalker", "carno", "snake", "scorpion", "raptor", "stalker", "snake", "carno", "raptor", "snake", "scorpion", "stalker", "snake", "carno", "raptor", "scorpion", "snake", "stalker", "carno", "snake", "scorpion"],
     goal: "Mouse to move, Q W E R for powers, and both hands type the words!",
     words: [["bug", "dig", "fog", "cut", "sit", "tub", "ant", "got", "dot", "and"], ["flag", "clad", "gold", "bias", "fist", "dust", "toad", "slab", "acid", "visa", "coat", "stub"], ["attack", "blast", "stomp", "flash", "catch", "giant", "daily"], ["fantastic", "ambush", "splash", "dynamic", "gigantic", "smash", "combat", "tactic"]],
     how: [["Move", "Right-click the ground, or use the arrow keys. Then type the words."], ["Q and W", "Q dashes to the mouse, even over water. W roars and stuns."], ["E and R", "E shoots a spike: the word shrinks to one letter. R makes you fast and strong. Q W E R are never in a word."]],
@@ -6945,20 +7049,20 @@ const STAGE = { name: "Wild Jungle", levels: [
           "#############"] },
   { id: "1-B", name: "Boss: Bramblejaw", boss: "bramblejaw", skill: "type", also: ["keys"], bites: 8, foes: [],
     words: ["bite", "claw", "roar", "fang", "tail", "crash", "fight", "brave", "jump", "hunt", "blast"],
-    goal: "Get away from the red ground. When the boss is dizzy, run to a launcher and type!",
-    how: [["Red ground", "Thorns are coming! Run off it with <b>W A S D</b>, or press the AVOID number."], ["Launcher", "When Bramblejaw is dizzy, run to a glowing rock launcher."], ["Type", "Type the word to fire a rock at the boss."]],
-    tips: [["Red ground", "Run off it with W A S D, or press the AVOID number."], ["Launcher", "Boss dizzy? Run to a glowing rock launcher."], ["Type", "At a launcher, type the word to fire a rock."]],
+    goal: "Get away from its attacks. When it is dizzy, catch a rock thrower and type!",
+    how: [["Watch out", "Red ground: get off it with <b>W A S D</b>, or press the number. Rocks: keep running! Big stomp: <b>hide behind a boulder!</b>"], ["Catch it", "Bramblejaw dizzy? Rock throwers drive around or pop up. Run after one and touch it!"], ["Type", "Type the word to fire. Each one fires only once, then catch the next!"]],
+    tips: [["Red ground", "Get off it, or press the number: AVOID, JUMP or DUCK."], ["Big stomp", "Hide behind a boulder, on the green ground."], ["Boss dizzy", "Catch a rock thrower and type its word. Each fires once."]],
     map: ["^^^^^^^^^^^^^^^^^^^",
           "^^^^^^^^^^^^^^^^^^^",
           "#.................#",
           "#.................#",
+          "#....R.......R....#",
           "#.................#",
-          "Q.................Q",
           "#.................#",
-          "#.................#",
+          "#....R.......R....#",
           "#........P........#",
           "#.................#",
-          "#########Q#########"] }
+          "###################"] }
 ] };
 const POWERS = {
   Q: { icon: "💨", name: "Dash", wait: 2.5 },
@@ -7165,7 +7269,7 @@ function layOut(level) {
 }
 // Somebody who still types slowly meets fewer critters, so a level stays short. The special ones all come
 const isSlow = () => !!gameState.pace && gameState.pace < 7;
-const critters = (level) => isSlow() ? level.foes.filter((f, i) => f.includes("*") || i % 2 === 0) : [...level.foes];
+const critters = (level) => (isAdvanced() && !level.foes.includes("stalker") && !level.boss ? level.foes.map((f, i) => f === "raptor" && i % 5 === 4 ? "stalker" : f) : isSlow() ? level.foes.filter((f, i) => f.includes("*") || i % 2 === 0) : [...level.foes]);
 function startArena(id) {
   cleanupArena();
   typing.stop();
@@ -7189,7 +7293,7 @@ function startArena(id) {
     if (c === "O") arena.portals.push({ x: x + 0.5, y: y + 0.55, el: kThing("k-portal", x + 0.5, y + 0.55, "<i></i>", -(y + 0.55) * 10 - 3) });
     if (!wall) return;
     if (c === "~") { kThing("k-water", x, y, "", -y * 10 - 5); return; }
-    if (c === "^" || c === "R") { const n = level.boss ? ["bush", "fern", "tree"][(x * 3 + y) % 3] : c === "R" ? "rock" : "bush"; kThing("k-plant", x + 0.5 - SCENERY[n][0] / 2, y + 1, kDrawing(n)); return; }
+    if (c === "^" || c === "R") { const n = c === "R" ? "rock" : level.boss ? ["bush", "fern", "tree"][(x * 3 + y) % 3] : "bush"; kThing("k-plant", x + 0.5 - SCENERY[n][0] / 2, y + 1, kDrawing(n)); return; }
     const kind = { D: "rocks", M: "laser", Q: "launcher" }[c];
     if (c === "#" || c === "E" || c === "Q") kThing("k-cliff" + (c === "E" ? " cave" : "") + (/[#EQ]/.test((map[y + 1] || ".")[x]) ? " mid" : ""), x, y + 1, "", -4);
     if (c === "E") arena.caves.push([x, y]);
@@ -7364,7 +7468,8 @@ function kPath(tx, ty) {
 }
 const noWay = () => kSay("There is no way to walk there.");
 function goTo(st) {
-  const ways = around.slice(0, 4).map(([dx, dy]) => [st.x + dx, st.y + dy]).filter(([x, y]) => !solidAt(x, y)).map(([x, y]) => kPath(x, y)).filter(p => p.near === 0);
+  const sx = Math.round(st.x), sy = Math.round(st.y); // rock throwers move
+  const ways = around.slice(0, 4).map(([dx, dy]) => [sx + dx, sy + dy]).filter(([x, y]) => !solidAt(x, y)).map(([x, y]) => kPath(x, y)).filter(p => p.near === 0);
   if (!ways.length) { noWay(); return false; }
   arena.path = ways.sort((a, b) => a.path.length - b.path.length)[0].path;
   return true;
@@ -7402,10 +7507,12 @@ function arenaTick(now) {
   k.biteIn -= dt;
   let moved = 0;
   if (k.pounce) { // waits until the critter is close enough
-    if (!k.foes.includes(k.pounce.foe) || (k.pounce.left -= dt) <= 0 || k.job) k.pounce = null;
+    if (!k.foes.includes(k.pounce.foe) || k.pounce.foe.shell !== "double" || (k.pounce.left -= dt) <= 0 || k.job) k.pounce = null;
     else if (!k.dash && gapTo(k.pounce.foe) < RUN_POUNCE) pounce(k.pounce.foe);
   }
-  if (!k.job && !k.dash) {
+  if (k.air > 0) flyTick(dt);
+  k.mute = Math.max(0, (k.mute || 0) - dt);
+  if (!k.job && !k.dash && !(k.air > 0)) {
     const v = mySpeed() * dt;
     if (steering.length) {
       k.path = []; k.then = null;
@@ -7436,7 +7543,7 @@ function arenaTick(now) {
     }
     d.t = Math.min(1, d.t + dt / (0.18 + Math.max(0, Math.hypot(d.x - d.x0, d.y - d.y0) - 4) * 0.02));
     me.x = d.x0 + (d.x - d.x0) * d.t; me.y = d.y0 + (d.y - d.y0) * d.t;
-    if (d.hit) for (const f of [...k.foes]) if (!d.done.has(f) && gapTo(f) < 1) { d.done.add(f); if (d.hit === "push") daze(f, 1.6); else hurtFoe(f, 1, d.hit); }
+    if (d.hit) for (const f of [...k.foes]) if (!d.done.has(f) && gapTo(f) < 1) { d.done.add(f); if (d.hit === "push") daze(f, 1.6, "push"); else hurtFoe(f, 1, d.hit); }
     if (d.t >= 1 && d.foe && !d.done.has(d.foe) && k.foes.includes(d.foe)) { d.done.add(d.foe); hurtFoe(d.foe, 1, d.hit); } // a rock in the way does not make a double-click miss
     if (d.t >= 1) { // a pounce ends with a jump back to where it began
       k.dash = d.foe ? { x0: me.x, y0: me.y, x: d.x0, y: d.y0, t: 0, back: true, done: new Set() } : null;
@@ -7447,6 +7554,7 @@ function arenaTick(now) {
   }
   if (inWater(me) !== me.wet) getWet(me, !me.wet);
   follow(dt);
+  if (moved > 0) k.walkedAt = k.clock;
   if (me.walking !== moved > 0) me.el.classList.toggle("walking", me.walking = moved > 0);
   me.el.style.transform = `translate(${me.x.toFixed(3)}em, ${me.y.toFixed(3)}em)`;
   me.el.style.zIndex = Math.round((me.y + 0.3) * 10);
@@ -7494,13 +7602,15 @@ function foeTick(dt) {
   k.spawnIn -= dt * (k.job ? 0.25 : 1);
   if (k.queue.length && (k.spawnIn <= 0 || !k.foes.length && k.spawnIn < k.level.gap - 0.7) && k.foes.length < Math.max(2, k.level.max - fails())) newFoe();
   if (k.elite && !k.eliteOut && !k.queue.length && !k.foes.length) {
-    if (k.eliteIn === 2.2) { playGrowl(); sweep(90, 50, 0.9, 0.16, 0.1, "triangle"); banner(`👹 ${FOES[k.elite.split("*")[0]].name}`, "Elite boss!"); }
+    if (k.eliteIn === 2.2) { playGrowl(); sweep(90, 50, 0.9, 0.16, 0.1, "triangle"); banner(`👹 ${FOES[k.elite.split("*")[0]].name}`, bossTeaser(k.elite.split("*")[0])); }
     if ((k.eliteIn -= dt) <= 0) { k.eliteOut = newFoe(k.elite); renderScore(); }
   }
   if ((k.flowIn -= dt) <= 0) { k.flowIn = 0.15; k.flow = flood(Math.floor(me.x), Math.floor(me.y)).steps; k.swim = flood(Math.floor(me.x), Math.floor(me.y), 1).steps; }
   for (const f of [...k.foes]) {
-    const def = FOES[f.kind], gap = gapTo(f);
-    let go = null;
+    const def = FOES[f.kind], gap = gapTo(f), hard = hardOf(f);
+    let go = null, move = "";
+    if (def.stealth) stealthTick(f, dt);
+    if (hard && f.exact && onGlass()) { f.word = nextWord(f); drawTag(f); } // the keys on the screen have no signs
     f.stun = Math.max(0, f.stun - dt);
     if (f.rush) { // in the middle of a jump or a charge
       const r = f.rush;
@@ -7525,8 +7635,9 @@ function foeTick(dt) {
       if (!f.launched && f.wait <= def.fly) launch(f);
       if (attackOf(f) === "charge" ? f.launched && !f.hit && hits(f) && passed(f) : f.wait <= 0 && hits(f)) { f.hit = true; hurtMe(f); }
       if (arena !== k || k.state !== "play") return;
-      if (f.state === "wind" && f.wait <= 0) { f.state = "rest"; f.wait = 1.6; endAttack(f); if (!f.hit && behindCover(f)) { showFloatUp("🪨 Safe behind cover!", me.el); k.xp += 2; } else if (!f.hit && attackOf(f) !== "spit" && !reaches(f)) { showFloatUp("💦 Safe in the water!", me.el); k.xp += 2; } }
+      if (f.state === "wind" && f.wait <= 0) { const again = hard && !f.hit && f.mode === "rush" && !f.twice; f.state = "rest"; f.wait = hard ? 0.4 : 1.6; endAttack(f); if (again) { f.twice = true; k.attackIn = 0; f.next = "rush"; } else f.twice = false; if (!f.hit && f.mode !== "blink" && behindCover(f)) { showFloatUp("🪨 Safe behind cover!", me.el); k.xp += 2; } else if (!f.hit && attackOf(f) !== "spit" && !reaches(f)) { showFloatUp("💦 Safe in the water!", me.el); k.xp += 2; } }
     } else if (f.state === "rest") { if ((f.wait -= dt) <= 0) f.state = "walk"; }
+    else if ((move = bossMove(f, gap, busy))) { startAttack(f, move === "base" ? null : move); busy = true; }
     else if (def.bite && gap < def.bite && f.biteIn <= 0 && !busy && !k.dash && !k.job && k.safe <= 0 && canAttack(f, "bite")) { startAttack(f, "bite"); busy = true; } // too close to a snake
     else if (def.bite && f.moveOn) go = slitherOn(f, dt);
     else if (!f.tame && !busy && !k.dash && !k.job && k.safe <= 0 && k.attackIn <= 0 && gap < def.reach && (gap < def.near || f.calm <= 0) && canAttack(f)) { startAttack(f); busy = true; }
@@ -7549,7 +7660,7 @@ function foeTick(dt) {
       else if (def.bite && (f.idle = Math.min(0.8, f.idle || 0) - dt) <= 0) { f.idle = 0.8; f.moveOn = {}; }
     }
     if (go && !f.push && !f.rush) {
-      const dx = go[0] - f.x, dy = go[1] - f.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, def.speed * (f.mod ? 1.35 : f.mad ? 1.25 : 1) * (f.state === "enter" ? Math.max(pace, 0.7) : pace) * (f.calm > 0 && f.state === "walk" ? 0.6 : 1) * (k.buffs.slow > 0 && f.state !== "enter" ? 0.45 : 1) * (f.wet ? 0.5 : 1) * (f.word && typing.typedIndex && typing.target === f.word ? 0.3 : 1) * dt);
+      const dx = go[0] - f.x, dy = go[1] - f.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, def.speed * (hard ? HARD_SPEED : 1) * (f.hidden ? 1.7 : 1) * (f.mod ? 1.35 : f.mad ? 1.25 : 1) * (f.state === "enter" ? Math.max(pace, 0.7) : hard ? Math.max(pace, 1.2) : pace) * (f.calm > 0 && f.state === "walk" ? 0.6 : 1) * (k.buffs.slow > 0 && f.state !== "enter" && !(hard && hard.immune.includes("slow")) ? 0.45 : 1) * (f.wet ? 0.5 : 1) * (f.word && !hard && typing.typedIndex && typing.target === f.word ? 0.3 : 1) * dt, hard ? 6 * dt : 99);
       f.x += dx / d * v; f.y += dy / d * v;
       if (Math.abs(dx) > 0.1) f.el.classList.toggle("flip", def.faces * dx < 0);
     }
@@ -7638,6 +7749,8 @@ function newFoe(special) {
   }
   if (!shell) f.word = nextWord(f);
   drawTag(f);
+  if (hardOf(f)) meetBoss(f);
+  if (def.stealth && (gameState.stalkers = (gameState.stalkers || 0) + 1) < 3) kSay("👻 <b>A stalker!</b> It is gone every other second, and its word too. Remember the word!");
   k.spawnIn = k.level.gap * (isAdvanced() ? 0.6 : 1.3);
   if (shell || kind === "carno" || def.elite) sweep(140, 80, 0.4, 0.1, 0, "triangle"); else sweep(200, 260, 0.13, 0.05, 0, "triangle");
   return f;
@@ -7680,12 +7793,14 @@ function edgeTag(f) { const { cam, view: v, tile } = arena, x = cam.x + f.x * ti
 function drawTag(f) {
   const tag = f.el.lastElementChild, typed = typedOf(f);
   tag.innerHTML = (FOES[f.kind].elite ? `<span class="k-name">${FOES[f.kind].name}</span>` : "") + (f.shell ? `<span class="k-sign">${forTouch(SHELLS[f.shell].sign)}</span>` : "") + (f.max > 1 ? `<span class="k-hp">${Array.from({ length: f.max }, (_, i) => `<i class="${i < f.hp ? "on" : ""}"></i>`).join("")}</span>` : "")
-    + (f.word ? `<span class="k-target ${typing.target === f.word ? "on" : ""} ${f.mod || ""}">${f.mod ? `<kbd>${COMBOS[f.mod].label}</kbd>+ ` : ""}<u>${f.word.slice(0, typed)}</u>${f.word.slice(typed)}</span>` : "");
+    + (f.word ? `<span class="k-target ${typing.target === f.word ? "on" : ""} ${f.mod || ""} ${f.exact ? "exact" : ""}">${f.mod ? `<kbd>${COMBOS[f.mod].label}</kbd>+ ` : ""}<u>${showLetters(f.word.slice(0, typed), f.exact)}</u>${showLetters(f.word.slice(typed), f.exact)}</span>` : "");
   f.tagW = tag.offsetWidth / arena.tile; f.tagH = tag.offsetHeight / arena.tile;
 }
 function hurtFoe(f, damage, how) {
   const k = arena;
   if (!k || !k.foes.includes(f)) return false;
+  if (how === "double" && !f.shell) return false; // double-clicks only crack shells
+  const hard = hardOf(f);
   if (f.shell && how !== f.shell) {
     tone(1250, 0.12, "sine", 0.06); tone(1680, 0.1, "sine", 0.03);
     showFloatUp("🛡️ Clang!", seen(f));
@@ -7697,7 +7812,7 @@ function hurtFoe(f, damage, how) {
     f.shell = null; f.tame = false;
     f.el.classList.remove("shell");
     f.word = nextWord(f);
-    daze(f, 1.8);
+    daze(f, 1.8, "crack");
     thump(0.18); tone(1500, 0.06, "triangle", 0.05, 0.03);
     showFloatUp("💥 CRACK!", seen(f));
     k.xp += 4;
@@ -7707,11 +7822,13 @@ function hurtFoe(f, damage, how) {
   f.hp -= damage;
   f.tame = false;
   const dx = f.x - k.me.x, dy = f.y - k.me.y, d = Math.hypot(dx, dy) || 1;
-  if (f.state !== "enter") for (let i = 0; i < 5; i++) nudge(f, dx / d * 0.13, dy / d * 0.13);
-  daze(f, 0.6);
+  if (f.state !== "enter" && !hard) for (let i = 0; i < 5; i++) nudge(f, dx / d * 0.13, dy / d * 0.13);
+  daze(f, 0.6, "word");
   thump(); sweep(520, 780, 0.09, 0.05, 0.03); // a soft bop
   if (f.hp > 0) { if (FOES[f.kind].elite) { if (!f.mad && f.hp <= f.max / 2) getMad(f); renderScore(); } drawTag(f); return true; }
   k.foes.splice(k.foes.indexOf(f), 1);
+  if (f.state === "wind") { f.state = "walk"; f.air = f.rush = null; if (f.glob) f.glob.remove(); endAttack(f); }
+  f.el.classList.remove("gone", "hiding");
   if (k.then && k.then.foe === f) k.then = null;
   const wasElite = FOES[f.kind].elite;
   if (!wasElite && !f.helper) k.beaten++;
@@ -7738,17 +7855,20 @@ function hurtFoe(f, damage, how) {
 }
 const seen = (f) => f.off ? f.el.lastElementChild : f.el; // where to show something about a critter
 const dropHeart = (x, y, left = 12) => arena.drops.push({ x, y, left, el: kThing("k-drop", x, y, "<span>❤️</span>") });
-function hurtMe(by) {
+function hurtMe(by, say = "") {
   const k = arena;
   if (k.safe > 0 || k.dash) return;
-  if (k.bubble) { k.bubble = false; k.safe = 1.2; k.me.el.classList.remove("bubble"); tone(900, 0.2, "sine", 0.12); showFloatUp("🫧 POP! Safe!", k.me.el); if (by) daze(by, 1); return; }
-  k.hearts--; k.hits++; k.safe = 1.6;
+  if (k.bubble) { k.bubble = false; k.safe = 1.2; k.me.el.classList.remove("bubble"); tone(900, 0.2, "sine", 0.12); showFloatUp("🫧 POP! Safe!", k.me.el); if (by) daze(by, 1, "bubble"); return; }
+  const hard = by ? hardOf(by) : k.level.boss && isAdvanced();
+  if (by && by.mode === "howl") return scramble(by);
+  k.hearts -= hard ? 2 : 1; k.hits++; k.safe = 1.6; // bosses hit harder in Advanced
   sweep(330, 150, 0.24, 0.09, 0, "triangle"); thump(0.09);
   const def = by && FOES[by.kind], how = by && attackOf(by);
-  showFloatUp(how === "bite" ? "🐍 Bitten!" : def ? def.ouch : "💥 Ouch!", k.me.el);
+  showFloatUp(how === "bite" ? "🐍 Bitten!" : by && MOVES[by.mode] ? MOVES[by.mode].ouch : def ? def.ouch : say || "💥 Ouch!", k.me.el);
   renderScore();
   if (how === "spit") { k.slime = 2.5; } // sticky feet
-  if (how === "charge") { // thrown to the side, and it runs on
+  if (hard && by && k.hearts > 0 && (how === "charge" || hard.toss)) toss(k.me.x - by.x, k.me.y - by.y);
+  else if (how === "charge") { // thrown to the side, and it runs on
     const { ux, uy } = by.lane, side = (k.me.x - by.x) * uy - (k.me.y - by.y) * ux >= 0 ? 1 : -1, a = slide(uy * side, -ux * side, 1.1), b = slide(-uy * side, ux * side, 1.1), to = a[2] >= 0.6 || a[2] >= b[2] ? a : b;
     k.path = []; k.then = null;
     k.dash = { x0: k.me.x, y0: k.me.y, x: to[0], y: to[1], t: 0, done: new Set() };
@@ -7770,7 +7890,9 @@ function lunge(dx, dy) {
   setTimeout(() => s.remove(), 200);
 }
 // Knocked silly for a moment. An attack it was about to make is off
-function daze(f, secs) {
+function daze(f, secs, by = "") {
+  const hard = hardOf(f);
+  if (hard) { secs = shrugOff(f, hard, secs, by); if (!secs) { if (by === "word") { f.el.classList.remove("hit"); void f.el.offsetWidth; f.el.classList.add("hit"); } return; } }
   if (f.state === "wind") { f.state = "walk"; if (f.air && f.glob) { puff("k-dust", f.x, f.y); f.glob.remove(); } f.rush = f.air = null; endAttack(f); } // stopped: its poison is gone too
   f.stun = Math.max(f.stun, secs);
   f.el.classList.remove("hit"); void f.el.offsetWidth; f.el.classList.add("hit");
@@ -7804,25 +7926,29 @@ function clearTo(ax, ay, bx, by) {
 }
 const behindCover = (f) => clearTo(f.x, f.y, arena.me.x, arena.me.y) < gapTo(f) - 0.01;
 // Nobody attacks through cover: a critter has to come around it first
-const attackOf = (f) => f.mode || FOES[f.kind].attack; // a snake that is close bites
+const attackOf = (f) => f.mode === "rush" ? "charge" : f.mode || FOES[f.kind].attack; // a snake that is close bites
 const canAttack = (f, how = FOES[f.kind].attack) => { if (f.off || behindCover(f) || (how !== "spit" && !reaches(f))) return false; if (how !== "charge") return true; const way = wayTo(f, arena.me.x, arena.me.y, 0); return way.len >= way.d - 0.5; };
 function startAttack(f, mode = null) {
   f.mode = mode;
-  const { me } = arena, def = FOES[f.kind], how = attackOf(f), number = avoidNumber();
-  Object.assign(f, { state: "wind", wait: defendTime(), spot: { x: me.x, y: me.y }, launched: false, hit: false, calm: 0 });
+  const { me } = arena, def = FOES[f.kind], how = attackOf(f), number = avoidNumber(), hard = hardOf(f);
+  Object.assign(f, { state: "wind", wait: defendTime() * (hard ? HARD_WARN[f.mode] || 0.8 : 1), spot: { x: me.x, y: me.y }, launched: false, hit: false, calm: 0 });
   if (Math.abs(me.x - f.x) > 0.1) f.el.classList.toggle("flip", def.faces * (me.x - f.x) < 0);
   f.el.classList.add("angry");
   f.el.classList.toggle("biting", how === "bite");
+  f.el.classList.toggle("special", !!MOVES[f.mode]);
+  if (def.stealth) showUp(f);
   // the red ground: a circle where it lands, or a lane for a charge. A spin uses the ring around the critter
   if (how === "charge") {
-    const lane = f.lane = wayTo(f, me.x, me.y, 1.5);
+    const lane = f.lane = wayTo(f, me.x, me.y, f.mode === "rush" ? 5 : 1.5);
     f.mark = kThing("k-danger charge", f.x, f.y, "<i></i><u></u>", -f.y * 10 - 3);
     Object.assign(f.mark.style, { width: lane.len + def.zone + "em", height: def.zone * 2 + "em", marginTop: -def.zone + "em", rotate: Math.atan2(lane.uy, lane.ux) + "rad" });
   } else if (how !== "spin" && how !== "bite") {
-    f.mark = kThing("k-danger " + how, me.x, me.y, "<i></i>", -me.y * 10 - 3);
-    Object.assign(f.mark.style, { width: def.zone * 2 + "em", height: def.zone * 2 + "em", margin: -def.zone + "em" });
+    const at = how === "howl" ? f : me, zone = how === "howl" ? HOWL : how === "blink" ? BLINK : def.zone;
+    f.mark = kThing("k-danger " + how, at.x, at.y, "<i></i>", -at.y * 10 - 3);
+    Object.assign(f.mark.style, { width: zone * 2 + "em", height: zone * 2 + "em", margin: -zone + "em" });
   }
   (f.mark || f.zone).style.setProperty("--wind", f.wait + "s");
+  if (how === "blink") vanish(f);
   openDefend({ number, foe: f, time: f.wait });
   ATTACK_SOUND[how]();
 }
@@ -7834,10 +7960,12 @@ const ATTACK_SOUND = {
   charge: () => { sweep(150, 85, 0.35, 0.14, 0, "triangle"); sweep(130, 75, 0.35, 0.12, 0.3, "triangle"); }
 };
 // Is the player on the red ground?
-function hits(f) {
+function hits(f, open = false) { // open: the whole red area, cover or not
   const { me } = arena, def = FOES[f.kind];
   const how = attackOf(f);
-  if (behindCover(f) || (how !== "spit" && !reaches(f))) return false;
+  if (how === "blink") return reaches(f) && Math.hypot(me.x - f.spot.x, me.y - f.spot.y) < BLINK;
+  if (how === "howl") return !behindCover(f) && gapTo(f) < HOWL;
+  if ((!open && behindCover(f)) || (how !== "spit" && !reaches(f))) return false;
   if (how === "bite") return gapTo(f) < def.bite;
   if (how === "spin") return gapTo(f) < def.zone;
   if (how !== "charge") return Math.hypot(me.x - f.spot.x, me.y - f.spot.y) < def.zone;
@@ -7871,7 +7999,9 @@ function launch(f) {
     f.glob = glob; setTimeout(() => glob.remove(), ms);
     tone(900, 0.12, "sine", 0.1); tone(300, 0.18, "sine", 0.1, 0.06);
     done(() => { puff("k-splat", land.x, land.y, SPLAT, 1100, flies < 0.99 ? 250 : -land.y * 10 - 2); if (flies > 0.99) pool(land.x, land.y);  tone(160, 0.12, "sine", 0.14); tone(110, 0.14, "triangle", 0.1, 0.05); });
-  } else if (kind === "spin") {
+  } else if (kind === "blink") dropIn(f, beast, ms, done);
+  else if (kind === "howl") howl(f, ms);
+  else if (kind === "spin") {
     beast.animate([{ transform: "rotate(0)" }, { transform: "scale(1.15) rotate(720deg)" }], { duration: ms + 160, easing: "ease-in-out" });
     puff("k-spin", f.x, f.y - 0.2, SPIN, ms + 200);
     for (let i = 0; i < 4; i++) sweep(420 + i * 90, 300 + i * 90, 0.09, 0.07, i * 0.07);
@@ -7897,10 +8027,10 @@ function poolTick(dt) {
 }
 function puff(cls, x, y, html = "", ms = 450, z = 250) { const el = kThing(cls, x, y, html, z); setTimeout(() => el.remove(), ms); }
 function endAttack(f) {
-  f.el.classList.remove("angry", "biting");
+  f.el.classList.remove("angry", "biting", "special", "gone");
   if (f.mode === "bite") f.biteIn = 2.5; else if (FOES[f.kind].bite) f.moveOn = {}; // on to another place
   if (f.mark) { f.mark.remove(); f.mark = null; }
-  arena.attackIn = attackGap();
+  arena.attackIn = attackGap() * (hardOf(f) ? 0.55 : 1);
   if (arena.defend && arena.defend.foe === f) closeDefend();
 }
 function openDefend(d) {
@@ -7916,7 +8046,8 @@ function openDefend(d) {
   arena.me.el.classList.add("defending");
   // beside the player, on the side with the most room and never on top of the attacker
   const { me, foes, tile } = arena, from = d.foe || { x: arena.w / 2, y: 2 };
-  d.el.innerHTML = `<small>AVOID</small><b>${d.number}</b><i></i>`;
+  d.el.innerHTML = `<small>${d.label || "AVOID"}</small><b>${d.number}</b><i></i>`;
+  if (d.act) d.el.classList.add(d.act);
   const big = +arena.me.el.style.getPropertyValue("--big") || 1, wide = d.el.offsetWidth / 2 / tile + big * 0.5 + 0.25, high = d.el.offsetHeight / 2 / tile; // never over the dino
   const { cam, view: v } = arena, outside = (o) => { const x = cam.x + o.x * tile, y = cam.y + o.y * tile, a = d.el.offsetWidth / 2, b = d.el.offsetHeight / 2; return x - a < v.l + 4 || x + a > v.r - 4 || y - b < v.t || y + b > v.b; };
   const spot = [[0, -(big + high + 0.05)], [-wide, -0.45], [wide, -0.45], [0, high + 0.45]].map(([a, b]) => ({ a, b, x: me.x + a, y: me.y + b }))
@@ -7941,7 +8072,7 @@ function answerDefend(n) {
   k.actions++;
   if (n !== d.number) { // the wrong one does no harm
     playWrong();
-    kSay(`Press <kbd>${d.number}</kbd> to AVOID it!`);
+    kSay(`Press <kbd>${d.number}</kbd> to ${d.act ? d.act.toUpperCase() : "AVOID it"}!`);
     d.el.classList.remove("no"); void d.el.offsetWidth; d.el.classList.add("no");
     return;
   }
@@ -7956,7 +8087,7 @@ function defendTick() {
   const { defend, me } = arena;
   if (!defend) return;
   // running out of the red area is a way out too
-  defend.el.classList.toggle("safe", defend.foe ? !hits(defend.foe) : !arena.wave || !arena.wave.where(Math.floor(me.x), Math.floor(me.y)));
+  defend.el.classList.toggle("safe", !inDanger());
 }
 function slide(dx, dy, far) {
   const { me } = arena, d = Math.hypot(dx, dy) || 1;
@@ -7967,12 +8098,7 @@ function slide(dx, dy, far) {
 function avoid() {
   const k = arena, { me } = k, d = k.defend, f = d.foe;
   const [dx, dy] = f ? [f.x - me.x || 0.01, f.y - me.y] : [0, -1]; // where the attack comes from
-  let to;
-  if (f) { const side = Math.random() < 0.5 ? 1 : -1, a = slide(-dy * side, dx * side, 1.3), b = slide(dy * side, -dx * side, 1.3); to = a[2] >= 0.7 || a[2] >= b[2] ? a : b; if (to[2] < 0.5) to = slide(-dx, -dy, 1.4); }
-  else { // off the thorns, to the left or the right
-    const free = [...Array(k.w - 2).keys()].map(i => i + 1.5).filter(x => !k.wave.where(Math.floor(x), Math.floor(me.y)) && fits(x, me.y)).sort((a, b) => Math.abs(a - me.x) - Math.abs(b - me.x));
-    to = free.length ? [free[0], me.y] : slide(Math.random() < 0.5 ? 1 : -1, 0, 1.3);
-  }
+  const to = wayOut(dx, dy), act = !f && k.wave.act;
   closeDefend();
   k.path = []; k.then = null;
   k.saves = (k.saves || 0) + 1;
@@ -7980,13 +8106,15 @@ function avoid() {
   k.xp += 3;
   if (f) { // the blow comes right now, and misses
     if (!f.launched) launch(f);
-    f.state = "rest"; f.wait = 1.6;
+    f.state = "rest"; f.wait = 1.6; f.twice = false;
     endAttack(f);
-    daze(f, 1.8);
-  } else k.safe = Math.max(k.safe, k.wave.left + 0.5);
+    daze(f, 1.8, "avoid");
+  }
+  k.safe = Math.max(k.safe, 0.7);
   k.dash = { x0: me.x, y0: me.y, x: to[0], y: to[1], t: 0, done: new Set() };
   face(dx, dy);
-  showFloatUp("💨 AVOIDED!", me.el, true);
+  if (!f) waveAvoided(act);
+  showFloatUp(act === "jump" ? "⬆️ JUMPED!" : act === "duck" ? "⬇️ DUCKED!" : "💨 AVOIDED!", me.el, true);
   tone(300, 0.12, "sine", 0.12); tone(700, 0.1, "sine", 0.1, 0.05);
 }
 
@@ -8012,7 +8140,7 @@ function steer() {
 // After a click on a critter: run after it and bite until it is beaten
 function chase(dt) {
   const k = arena, { foe, how } = k.then, gap = gapTo(foe);
-  if (!k.foes.includes(foe)) { k.then = null; return; }
+  if (!k.foes.includes(foe) || (how === "double" && foe.shell !== "double")) { k.then = null; return; }
   if (how === "double" && gap < POUNCE) { k.path = []; k.then = null; pounce(foe); return; }
   if (how === "once" && gap < 2.4) { k.path = []; k.then = null; face(foe.x - k.me.x, foe.y - k.me.y); if (foe.shell && performance.now() - k.lastClick.at > 600) kSay(SHELLS[foe.shell].tip); return; }
   k.then.lookIn = (k.then.lookIn || 0) - dt;
@@ -8031,7 +8159,7 @@ function modWord(mod) {
   const free = list.filter(c => !used.includes(c.toLowerCase())), a = pick(free.length ? free : list);
   return mod === "shift" && gameState.level >= 25 ? a + pick(list.filter(c => c !== a)) : a;
 }
-const nextWord = (f) => f.mod ? modWord(f.mod) : foeWord();
+const nextWord = (f) => { f.exact = false; return f.mod ? modWord(f.mod) : hardOf(f) ? bossWord(f) : foeWord(); };
 function plainFoes() { // a key was switched off in the settings
   if (!arena) return;
   for (const f of arena.foes) if (f.mod && !gameState.combos[f.mod]) { if (typing.target === f.word) typing.setTarget(""); f.mod = null; f.el.classList.remove("quick"); if (f.word) f.word = foeWord(); drawTag(f); }
@@ -8042,7 +8170,7 @@ const TWO_HANDS = [["he", "go", "it", "me", "if", "an", "so", "do", "am", "of"],
 const mouseTime = () => arena.foes.some(f => f.shell === "double");
 function wakeRightHand(but) { // the others get new words, except one that is being typed
   const k = arena;
-  for (const f of k.foes) if (f !== but && f.word && !f.mod && !bothHands(f.word) && !typedOf(f)) { f.word = foeWord(); drawTag(f); }
+  for (const f of k.foes) if (f !== but && f.word && !f.mod && !f.exact && !bothHands(f.word) && !typedOf(f)) { f.word = nextWord(f); drawTag(f); }
 }
 function foeWord() {
   const { level, beaten, total } = arena, used = inUse(), steps = level.words, last = steps.length - 1;
@@ -8058,6 +8186,7 @@ function foeWord() {
 // A single letter that nothing else starts with
 function shrinkWord(f) {
   if (!f.word || f.word.length < 2) return;
+  if (hardOf(f)) return; // a boss keeps its whole word in Advanced
   const used = inUse(f), free = [..."fgbvctzhnumjklpxy"].filter(c => !used.includes(c) && typable(c));
   if (typing.target === f.word) typing.setTarget("");
   f.word = pick(free);
@@ -8078,7 +8207,7 @@ function startFighting() {
   const k = arena;
   typing.setTarget("");
   typing.onCorrect = () => { k.actions++; aimWords(); };
-  typing.onWrong = () => { if (typing.mod) kSay(`Hold <kbd>${COMBOS[typing.mod].label}</kbd> and press <kbd>${typing.target[typing.typedIndex] || typing.target[0]}</kbd>.`); const f = k.foes.find(x => x.word === typing.target); if (f) { f.el.classList.remove("no"); void f.el.offsetWidth; f.el.classList.add("no"); } };
+  typing.onWrong = (key) => { if (typing.exact) sayExact(key); if (typing.mod) kSay(`Hold <kbd>${COMBOS[typing.mod].label}</kbd> and press <kbd>${typing.target[typing.typedIndex] || typing.target[0]}</kbd>.`); const f = k.foes.find(x => x.word === typing.target); if (f) { f.el.classList.remove("no"); void f.el.offsetWidth; f.el.classList.add("no"); } };
   typing.onComplete = (ms, chars, errors) => {
     const word = typing.target;
     scoreWord(ms, chars, errors, null);
@@ -8162,10 +8291,11 @@ function snapTrap(o, f) {
   const k = arena, t = k.traps;
   t.set.splice(t.set.indexOf(o), 1);
   o.el.classList.add("shut"); setTimeout(() => o.el.remove(), 5000);
+  if (hardOf(f) && hardOf(f).immune.includes("trap")) { immune(f); thump(0.12); return; } // it walks right through
   f.push = f.rush = f.moveOn = null; f.calm = 0;
   f.el.querySelector(".k-beast").getAnimations().forEach(a => { if (!a.animationName) a.cancel(); }); // no more running on the spot
   f.px = f.x = o.x; f.py = f.y = o.y - 0.02;
-  daze(f, 5);
+  daze(f, 5, "trap");
   shrinkWord(f); // held still, one letter is enough
   k.xp += 5;
   showFloatUp("💥 SNAP!", f.el, true);
@@ -8258,8 +8388,10 @@ function shockwave(but) { // but: the one that was hit, it is knocked back alrea
   const { me, foes } = arena, how = arena.buffs.push > 0 ? MEGA_PUSH : PUSH, ring = kThing("k-push" + (how === PUSH ? "" : " mega"), me.x, me.y - 0.2, "", -50);
   setTimeout(() => ring.remove(), 480);
   for (const f of foes) if ((f !== but || how === MEGA_PUSH) && f.state !== "enter" && gapTo(f) < how.reach) {
+    const hard = hardOf(f);
+    if (hard && (how === PUSH || hard.immune.includes("push"))) { if (how === MEGA_PUSH) immune(f); continue; }
     const dx = f.x - me.x, dy = f.y - me.y, d = Math.hypot(dx, dy) || 1;
-    if (how === MEGA_PUSH) daze(f, 0.3); // too strong to go on with an attack
+    if (how === MEGA_PUSH) daze(f, 0.3, "push"); // too strong to go on with an attack
     f.push = { x: (dx || 0.01) / d, y: dy / d, left: how.time, v: how.far / how.time };
   }
 }
@@ -8293,14 +8425,14 @@ window.addEventListener("pointerup", (e) => {
   const rock = kThing("k-rock fall", at.x, at.y, kDrawing("rock"), 200);
   setTimeout(() => rock.remove(), 380);
   thump(0.22); sweep(120, 55, 0.25, 0.14, 0.05);
-  if (foe) { practiceSkill("drag"); questDo("drag"); if (foe.shell) hurtFoe(foe, 1, "rock"); else { daze(foe, 1.5); shrinkWord(foe); showFloatUp("🪨 BONK!", foe.el); } } else kSay("Missed! Let go right on top of the critter.");
+  if (foe) { practiceSkill("drag"); questDo("drag"); if (foe.shell) hurtFoe(foe, 1, "rock"); else { daze(foe, 1.5, "rock"); shrinkWord(foe); showFloatUp("🪨 BONK!", foe.el); } } else kSay("Missed! Let go right on top of the critter.");
 });
 
 /* ───────── Machines ───────── */
 function useStation(st) {
   const k = arena;
   if (st.kind === "laser") return k.foes.some(f => f.shell === "laser") ? openLaser(st) : kSay("The laser is for armored critters. None are here right now.");
-  if (st.kind === "launcher") return k.dizzy ? openTyping(st, "Type to fire", 1, () => fireRock(st)) : kSay("Wait until Bramblejaw is dizzy. Stay away from the red ground!");
+  if (st.kind === "launcher") return st.gone ? null : openTyping(st, "Type to fire", 1, () => fireRock(st));
 }
 // What the arrow that helps beginners points at
 function nextStep() {
@@ -8317,7 +8449,7 @@ function pointHelp(dt) {
   k.idle = k.me.walking || k.job || typing.typedIndex ? 0 : (k.idle || 0) + dt;
   const goal = !k.job && !k.rock && !k.defend && (learning || k.idle > 6) ? nextStep() : null, to = goal && goal.word ? null : goal, el = kEl("k-arrow");
   // the first critter is a lesson
-  const first = k.level.letters && k.foes.find(f => f.tame), tip = k.defend && k.hits + (k.saves || 0) < 2 ? `An attack is coming! Press <kbd>${k.defend.number}</kbd> to avoid it!` : first && typing.target ? `Type <kbd>${typing.target.toUpperCase()}</kbd> to attack!` : "";
+  const first = k.level.letters && k.foes.find(f => f.tame), tip = k.defend && k.hits + (k.saves || 0) < 2 ? k.defend.act ? `The branch is coming! Press <kbd>${k.defend.number}</kbd> to ${k.defend.act}!` : `An attack is coming! Press <kbd>${k.defend.number}</kbd> to avoid it!` : first && typing.target ? `Type <kbd>${typing.target.toUpperCase()}</kbd> to attack!` : "";
   if (tip && (tip !== k.tip || k.sayLeft < 0.5)) kSay(tip);
   k.tip = tip;
   el.classList.toggle("hidden", !to);
@@ -8361,11 +8493,13 @@ function jobWord() {
 function openTyping(st, label, count, done) {
   openJob(st, `<p>${label}</p><div class="k-word" id="k-word"></div><div class="keyboard" id="kb-arena"></div>`, "typing");
   let left = count;
-  const draw = () => { const n = typing.typedIndex, w = typing.target; kEl("k-word").innerHTML = `<span class="typed">${w.slice(0, n)}</span><span class="next">${w.slice(n, n + 1)}</span>${w.slice(n + 1)}`; };
+  const draw = () => { const n = typing.typedIndex, w = typing.target; const x = typing.exact; kEl("k-word").innerHTML = `<span class="typed">${showLetters(w.slice(0, n), x)}</span><span class="next">${showLetters(w.slice(n, n + 1), x)}</span>${showLetters(w.slice(n + 1), x)}`; };
   buildKeyboard("kb-arena");
-  const next = () => { typing.setTarget(jobWord()); draw(); };
+  const next = () => { // Bramblejaw wants signs and big letters in Advanced
+    const twist = isAdvanced() && !onGlass() && arena.level.boss ? pick(["caps", "signs"]) : "", w = jobWord();
+    typing.setTarget(twist ? twistWord(w, twist) : w); typing.exact = !!twist; draw(); };
   typing.onCorrect = () => { draw(); arena.actions++; };
-  typing.onWrong = () => playClass("k-word", "wrong-flash", 200);
+  typing.onWrong = (key) => { playClass("k-word", "wrong-flash", 200); if (typing.exact) sayExact(key); };
   typing.onComplete = (ms, chars, errors) => {
     scoreWord(ms, chars, errors, null);
     practiceSkill("type");
@@ -8416,86 +8550,6 @@ function fireLaser(st) {
   for (const f of k.foes.filter(x => x.shell === "laser")) { beam(st.x + 0.5, st.y + 0.3, f); if (arena === k && k.state === "play") hurtFoe(f, 1, "laser"); }
 }
 
-/* ───────── The boss ───────── */
-function startBoss() {
-  const k = arena;
-  Object.assign(k, { waves: 0, wave: null, waveIn: 2.2, dizzy: 0 });
-  k.boss = kThing("k-boss", k.w / 2, 2.35, `<div class="boss" id="k-boss">${ownIds(BOSS_ART[k.level.boss]())}</div>`, -8);
-}
-const WAVES = [
-  () => { const y = clamp(Math.floor(arena.me.y), 3, arena.h - 3); return (c, r) => Math.abs(r - y) <= 1; },
-  () => { const x = clamp(Math.floor(arena.me.x), 1, arena.w - 2); return (c) => Math.abs(c - x) <= 2; },
-  () => { const x = Math.floor(arena.me.x), y = Math.floor(arena.me.y); return (c, r) => Math.abs(c - x) <= 2 && Math.abs(r - y) <= 2; },
-  () => { const left = arena.me.x < arena.w / 2, x = Math.floor(arena.me.x) + (left ? 2 : -2); return (c) => left ? c <= x : c >= x; },
-  () => { const odd = Math.floor(arena.me.x / 2) % 2; return (c) => Math.floor(c / 2) % 2 === odd; }
-];
-function bossTick(dt) {
-  const k = arena, slow = isAdvanced() ? 1 : 1.35;
-  if (k.dizzy > 0) {
-    k.dizzy -= dt;
-    const st = k.job ? null : stationNear();
-    if (!st) k.leftJob = null;
-    else if (st !== k.leftJob && k.dizzy > 0.5) { useStation(st); return; }
-    if (k.dizzy <= 0 && !k.job) wakeBoss();
-    else if (k.dizzy <= 0) k.dizzy = 0.01; // a word that has been started may be finished
-    return;
-  }
-  if (k.wave) {
-    k.wave.left -= dt;
-    if (k.wave.left > 0) return;
-    if (!k.wave.hit) {
-      k.wave.hit = true; k.wave.left = 0.45;
-      closeDefend();
-      k.wave.els.forEach(el => el.classList.add("strike"));
-      tone(120, 0.2, "sawtooth", 0.12);
-      kEl("k-boss").classList.remove("rearing");
-      if (k.wave.where(Math.floor(k.me.x), Math.floor(k.me.y))) hurtMe();
-      return;
-    }
-    k.wave.els.forEach(el => el.remove());
-    k.wave = null;
-    if (++k.waves % 3 === 0) return dizzyBoss();
-    k.waveIn = 0.55 * slow;
-    return;
-  }
-  k.waveIn -= dt;
-  if (k.waveIn > 0) return;
-  const where = WAVES[k.waves < WAVES.length ? k.waves : Math.floor(Math.random() * WAVES.length)](), els = [];
-  for (let y = 2; y < k.h - 1; y++) for (let x = 1; x < k.w - 1; x++) if (where(x, y)) els.push(kThing("k-warn", x, y, `<svg viewBox="0 0 100 100"><g fill="#4f8a3a" stroke="#1b3312" stroke-width="5" stroke-linejoin="round"><path d="M12 96Q20 50 14 20Q36 50 38 96Z"/><path d="M38 98Q50 40 50 2Q62 46 66 98Z"/><path d="M64 96Q72 56 88 26Q82 60 90 96Z"/></g></svg>`, -y * 10 - 3));
-  k.wave = { where, els, left: Math.max(1.05, 1.75 - k.beaten * 0.08) * slow, hit: false };
-  if (where(Math.floor(k.me.x), Math.floor(k.me.y))) { k.wave.left = Math.max(k.wave.left, defendTime()); openDefend({ number: avoidNumber(), foe: null, time: k.wave.left }); }
-  kEl("k-boss").classList.add("rearing");
-  playGrowl();
-}
-function dizzyBoss() {
-  arena.dizzy = isAdvanced() ? 9 : 14;
-  arena.hitNow = 0;
-  kEl("k-boss").classList.add("dizzy");
-  arena.stations.forEach(s => s.el.classList.add("glow"));
-  kSay("Bramblejaw is dizzy! Run to a glowing rock launcher!");
-}
-function wakeBoss() {
-  Object.assign(arena, { dizzy: 0, waveIn: 1 });
-  kEl("k-boss").classList.remove("dizzy");
-  arena.stations.forEach(s => s.el.classList.remove("glow"));
-}
-function fireRock(st) {
-  const k = arena, rock = kThing("k-throw", st.x + 0.5, st.y, kDrawing("rock"), 200);
-  st.el.classList.add("fire"); setTimeout(() => st.el.classList.remove("fire"), 300);
-  rock.animate([{ transform: "translate(-50%,-50%) scale(1)" }, { transform: `translate(calc(-50% + ${(k.w / 2 - 0.5 - st.x) / 2}em), calc(-50% + ${Math.min(-2.4, (0.6 - st.y) / 2 - 1.6)}em)) scale(1.6) rotate(200deg)`, offset: 0.5 }, { transform: `translate(calc(-50% + ${k.w / 2 - 0.5 - st.x}em), calc(-50% + ${0.9 - st.y}em)) scale(0.8) rotate(400deg)` }], { duration: 620, easing: "ease-in-out" });
-  setTimeout(() => rock.remove(), 610);
-  k.beaten++; k.hitNow++; k.xp += 16;
-  setTimeout(() => { if (arena === k) k.leftJob = null; }, 900);
-  setTimeout(() => {
-    if (arena !== k) return;
-    tone(80, 0.25, "square", 0.15); tone(60, 0.3, "sawtooth", 0.12);
-    playClass("k-boss", "struck", 450);
-    renderScore();
-    showFloatUp("💥 SMASH!", kEl("k-boss"));
-    if (k.beaten >= k.total) { k.dizzy = 0; endLevel(); } else if (k.hitNow >= 2 && k.dizzy > 0 && !k.job) wakeBoss();
-  }, 620);
-}
-
 /* ───────── Keys and mouse ───────── */
 const padOn = (name, on) => document.querySelectorAll(`#k-pads [data-pad="${name}"]`).forEach(b => b.classList.toggle("on", on));
 const arenaBusy = () => activeScreen !== "screen-arena" || !arena || frozenAt;
@@ -8504,17 +8558,25 @@ function arenaKey(e) {
   if (!arena || arena.state !== "play" || arena.job) return false;
   const k = arena, held = e.metaKey || (e.ctrlKey && e.altKey) ? null : e.ctrlKey ? "ctrl" : e.altKey ? "alt" : e.shiftKey ? "shift" : null, special = e.ctrlKey || e.altKey || e.metaKey;
   const key = /^Key/.test(e.code) && special ? e.code.slice(3).toLowerCase() : e.key.toLowerCase(), digit = /^\d$/.test(e.key) ? e.key : /^Digit\d$/.test(e.code) ? e.code.slice(-1) : "";
+  if (k.air > 0 || k.mute > 0) { // thrown up in the air, or silenced by a boss: no typing
+    if (key.length === 1 && !(MOVE_KEYS[e.code] && k.level.move !== "click") && (!special || (COMBOS[held] && COMBOS[held].letters.includes(key.toUpperCase())))) e.preventDefault();
+    return true;
+  }
+  if (!special && e.key.length === 1 && /[^\p{L}\d\s]/u.test(e.key) && k.foes.some(f => f.exact)) { // a sign in the word of a boss
+    if (routeKey(foesByGap(), key, held, e.key)) return false;
+    if (typing.exact && /[^a-z]/i.test(typing.target[typing.typedIndex] || "a")) return false; // a wrong one
+  }
   if (digit) { // a way out of an attack, or an item from the belt
     if (special || !(k.defend || k.clock < k.handsOff || onGlass())) return true;
     e.preventDefault();
     if (k.defend && !e.repeat) answerDefend(digit);
     return true;
   }
-  if (special) { if (held && !e.repeat) routeKey(foesByGap(), key, held); return false; }
+  if (special) { if (held && !e.repeat) routeKey(foesByGap(), key, held, e.key); return false; }
   if (e.repeat || key === " " || taken().includes(key)) return true;
   if (key.length !== 1) return false;
   if (!/\p{L}/u.test(key)) { e.preventDefault(); return true; } // no word has one of these: no mistake
-  if (routeKey(foesByGap(), key, held) || typing.typedIndex || !MOVE_KEYS[e.code] || k.level.powers) return false;
+  if (routeKey(foesByGap(), key, held, e.key) || typing.typedIndex || !MOVE_KEYS[e.code] || k.level.powers) return false;
   e.preventDefault();
   kSay("In this level you <b>click the ground</b> to run there. The arrow keys work too.");
   return true;
@@ -8581,10 +8643,14 @@ kView.addEventListener("pointerdown", (e) => {
   const ring = kThing("k-ring-mark" + (foe || st ? " on-thing" : ""), at.x, at.y, "", 300);
   setTimeout(() => ring.remove(), 450);
   if (foe) {
-    const twice = foe === same || (!!tap && foe.shell === "double"), running = steering.length > 0 || k.path.length > 0;
+    const twice = (foe === same || !!tap) && foe.shell === "double", running = steering.length > 0 || k.path.length > 0;
     k.lastClick = { foe, at: now };
     if (foe.shell === "double" && running && !(k.then && k.then.foe)) { // never stops a run
       if (twice) k.pounce = { foe, left: 2.5 }; else practiceSkill("click");
+      return;
+    }
+    if (foe === same && !twice) { // a double-click cracks shells and does nothing else: words do the fighting
+      kSay(foe.shell ? SHELLS[foe.shell].tip : "No shell here. <b>Type the word</b> above it to attack!");
       return;
     }
     k.then = { foe, how: twice ? "double" : "once" };
@@ -8621,14 +8687,14 @@ function usePower(p) {
     const ring = kThing("k-roar", me.x, me.y - 0.3, "", 300);
     setTimeout(() => ring.remove(), 500);
     playGrowl();
-    for (const f of [...k.foes]) if (gapTo(f) < 3.4) { daze(f, 2.8); const a = f.x - me.x, b = f.y - me.y, c = Math.hypot(a, b) || 1; for (let i = 0; i < 6; i++) nudge(f, a / c * 0.13, b / c * 0.13); }
+    for (const f of [...k.foes]) if (gapTo(f) < 3.4) { daze(f, 2.8, "roar"); if (hardOf(f)) continue; const a = f.x - me.x, b = f.y - me.y, c = Math.hypot(a, b) || 1; for (let i = 0; i < 6; i++) nudge(f, a / c * 0.13, b / c * 0.13); }
   } else if (p === "E") {
     face(dx, dy);
     // the first critter on the line, up to 6 tiles away
     const hit = k.foes.map(f => { const a = f.x - me.x, b = f.y - 0.3 - me.y, along = (a * dx + b * dy) / d; return { f, along, off: Math.abs(a * dy - b * dx) / d }; }).filter(o => o.along > 0 && o.along < 6.5 && o.off < 0.75).sort((a, b) => a.along - b.along)[0];
     beam(me.x, me.y - 0.3, hit ? hit.f : { x: me.x + dx / d * 6, y: me.y + dy / d * 6 }, "spike");
     tone(900, 0.08, "sawtooth", 0.1); tone(500, 0.1, "sawtooth", 0.08, 0.05);
-    if (hit) { daze(hit.f, 1.2); shrinkWord(hit.f); }
+    if (hit) { daze(hit.f, 1.2, "spike"); shrinkWord(hit.f); }
   } else { k.fast = 6; tone(440, 0.1, "square", 0.06); tone(880, 0.14, "square", 0.06, 0.08); }
   practiceSkill("power");
   questDo("power");
@@ -8702,6 +8768,476 @@ function leaveArena(then) {
 }
 for (const [id, fn] of [["st-gear", toggleEquip], ["st-stats", toggleStats], ["st-home", showMyHome], ["st-players", showHome], ["k-home", () => leaveArena(() => showStages(stageSave().at))],
   ["st-practice", () => gameState.milestones.hatched ? startFeeding() : startIncubation()]]) kEl(id).addEventListener("click", fn);
+/* ────────────────────────────────────────────────────────────────────────────
+   BOSSES IN ADVANCED
+   In Beginner the elites are big critters. In Advanced they are bosses: much faster, two hearts for a
+   hit, words with big letters or signs in them, and moves of their own:
+   blink  gone, and a moment later it drops down on the player
+   rush   a long bull rush, twice in a row when it misses. A hit throws the player up in the air
+   howl   blows typed letters away and leaves the player silent for a moment
+   immune: what does nothing to it
+   ────────────────────────────────────────────────────────────────────────── */
+const HARD = {
+  razorclaw:  { twist: "caps",  moves: ["blink"], immune: ["slow"] },
+  queenhiss:  { twist: "signs", moves: ["howl"], immune: ["push"] },
+  stormtail:  { twist: "caps",  moves: ["blink", "howl"], immune: ["slow", "push"], toss: true },
+  stonehide:  { twist: "signs", moves: ["rush"], immune: ["rock", "push"] },
+  ironjaw:    { twist: "caps",  moves: ["rush", "howl"], immune: ["trap", "slow"] },
+  shadowfang: { twist: "both",  moves: ["blink", "rush", "howl"], immune: ["slow", "trap", "roar"] }
+};
+const hardOf = (f) => isAdvanced() && HARD[f.kind] || null;
+const HARD_SPEED = 1.45, BLINK = 1.5, HOWL = 6.5;
+const HARD_WARN = { blink: 0.85, howl: 1 }; // the time to get away, next to the usual time
+const MOVES = {
+  blink: { ouch: "🌀 Ambushed!", tease: "teleports" },
+  rush:  { ouch: "🐂 Bull rush!", tease: "bull rushes" },
+  howl:  { ouch: "", tease: "blows your letters away" }
+};
+const bossTeaser = (kind) => isAdvanced() ? "It " + HARD[kind].moves.map(m => MOVES[m].tease).join(", ") : "Elite boss!";
+function meetBoss(f) {
+  if (!f.exact) return;
+  kSay(HARD[f.kind].twist === "signs" ? "Type its word <b>exactly</b>, with the signs!" : "Type its word <b>exactly</b>: hold <kbd>Shift</kbd> for the big letters!");
+}
+// What it does next, or "" when it can do nothing yet. "base" is the attack of its kind
+function bossMove(f, gap, busy) {
+  const k = arena, h = hardOf(f);
+  if (!h || busy || k.dash || k.job || k.air > 0 || k.safe > 0 || k.attackIn > 0 || f.calm > 0) return "";
+  const can = h.moves.filter(m => m === "blink" ? reaches(f) && gap > 1.2 : m === "rush" ? gap < 9 && canAttack(f, "charge") : gap < HOWL && !behindCover(f));
+  if (gap < FOES[f.kind].reach && canAttack(f)) can.push("base");
+  const next = can.includes(f.next) ? f.next : pick(can.length > 1 ? can.filter(m => m !== f.lastMove) : can) || "";
+  if (next) { f.lastMove = next; f.next = null; }
+  return next;
+}
+/* ───────── What does not work on a boss ───────── */
+function immune(f) {
+  const now = performance.now();
+  if (f.saidAt && now - f.saidAt < 900) return;
+  f.saidAt = now;
+  showFloatUp("🛡️ IMMUNE!", seen(f));
+  tone(1250, 0.1, "sine", 0.05);
+}
+// How long it really stays dizzy. A word hurts it but never stops it
+function shrugOff(f, hard, secs, by) {
+  if (by === "word") return 0;
+  if (hard.immune.includes(by)) { immune(f); return 0; }
+  return Math.min(secs, { avoid: 1.1, crack: 1, trap: 1.6, freeze: 2, roar: 1.2, rock: 0.8 }[by] || 0.5);
+}
+/* ───────── Words: RaNdOm big letters, or two signs ───────── */
+const SIGNS_1 = [..."\\|[]{};:'\"?/><"], SIGNS_2 = [..."!@#$%^&*()_-+="];
+function twistWord(w, twist) {
+  const a = [...w];
+  if (twist === "signs") {
+    const at = 1 + some(Math.max(1, a.length - 1));
+    a.splice(at, 0, pick(SIGNS_1));
+    const spots = [...Array(a.length).keys()].map(i => i + 1).filter(i => i !== at && i !== at + 1); // not side by side
+    a.splice(pick(spots.length ? spots : [a.length]), 0, pick(SIGNS_2));
+    return a.join("");
+  }
+  // a big I and a small l look the same, so those two never show up
+  const free = a.map((c, i) => i).filter(i => a[i] !== "i" && a[i] !== "l");
+  const most = Math.max(1, Math.min(free.length, a.length - 1)), n = clamp(1 + some(Math.ceil(a.length * 0.6)), 1, most);
+  const big = new Set();
+  while (free.length && big.size < n) big.add(pick(free));
+  if (a.length > 2 && big.size === 1 && big.has(0)) { big.clear(); big.add(pick(free.filter(i => i)) ?? 0); } // not just a name
+  return a.map((c, i) => c === "l" || big.has(i) ? c.toUpperCase() : c).join("");
+}
+function bossWord(f) {
+  let w = foeWord();
+  for (let i = 0; i < 8 && w.length > 7; i++) w = foeWord();
+  if (onGlass()) return w;
+  const { twist } = HARD[f.kind];
+  f.exact = true;
+  f.turn = !f.turn;
+  return twistWord(w, twist === "both" ? (f.turn ? "caps" : "signs") : twist);
+}
+// Big letters and signs stand out
+const showLetters = (s, exact) => exact ? [...s].map(c => /[a-z]/.test(c) ? c : `<em>${escapeHTML(c)}</em>`).join("") : escapeHTML(s);
+function sayExact() {
+  const c = typing.target[typing.typedIndex] || "";
+  if (/[A-Z]/.test(c)) kSay(`A big one: <kbd>Shift</kbd> + <kbd>${c}</kbd>`);
+  else if (/[a-z]/.test(c)) kSay(`A small <kbd>${c}</kbd>: let go of Shift, and Caps Lock off.`);
+  else if (SIGN_KEY[c]) kSay(`<kbd>${escapeHTML(c)}</kbd> is <kbd>Shift</kbd> + <kbd>${escapeHTML(SIGN_KEY[c])}</kbd>`);
+}
+/* ───────── The moves ───────── */
+function vanish(f) {
+  puff("k-warp", f.x, f.y - 0.3, "", 420);
+  f.el.classList.add("gone");
+}
+function dropIn(f, beast, ms, done) {
+  f.px = f.x = f.spot.x; f.py = f.y = f.spot.y - 0.02;
+  f.el.classList.remove("gone");
+  puff("k-warp", f.x, f.y - 0.3, "", 420);
+  beast.animate([{ transform: "translateY(-3em) scale(0.8, 1.25)", opacity: 0.2 }, { transform: "translateY(0) scale(1.3, 0.65)", opacity: 1, offset: 0.8 }, { transform: "none" }], { duration: ms + 120, easing: "ease-in" });
+  sweep(900, 200, 0.25, 0.1, 0, "triangle");
+  done(() => { puff("k-claws", f.spot.x, f.spot.y - 0.3, CLAWS); puff("k-dust", f.spot.x, f.spot.y); thump(0.18); shake(); });
+}
+function howl(f, ms) {
+  playGrowl();
+  for (let i = 0; i < 3; i++) setTimeout(() => { if (arena && arena.foes.includes(f)) puff("k-howl", f.x, f.y - 0.4, "", 700); }, i * ms / 3);
+}
+function shake(hard = 1) {
+  const a = 0.07 * hard;
+  kEl("k-things").animate([{ translate: "0 0" }, { translate: `${a}em ${-a}em` }, { translate: `${-a}em ${a * 0.8}em` }, { translate: `${a * 0.5}em 0` }, { translate: "0 0" }], 160 + hard * 60);
+}
+Object.assign(ATTACK_SOUND, {
+  blink: () => { sweep(1200, 300, 0.3, 0.09); sweep(300, 900, 0.3, 0.06, 0.35); },
+  howl: () => { sweep(140, 320, 0.6, 0.12, 0, "triangle"); }
+});
+// Typed letters fly off all the words, and no key works for a moment
+function scramble(by) {
+  const k = arena, half = k.foes.filter(f => typedOf(f) > 0), n = half.reduce((s, f) => s + typedOf(f), 0);
+  k.mute = 0.9; k.safe = 1.2; k.combo = 0;
+  for (const f of half) { f.part = null; puff("k-letters", f.x, f.y - FOES[f.kind].size, [...f.word.slice(0, typedOf(f))].map((c, i) => `<b style="--a:${i * 47 - 60}deg">${escapeHTML(c)}</b>`).join(""), 700); }
+  Object.assign(typing, { typedIndex: 0, scoredIndex: -1, startTime: null });
+  alsoMeant = [];
+  k.drawn = "";
+  k.me.el.classList.add("mute"); setTimeout(() => k.me.el.classList.remove("mute"), 900);
+  showFloatUp(n ? `🌪️ ${n} letter${n > 1 ? "s" : ""} gone!` : "🤐 Silenced!", k.me.el, true);
+  sweep(700, 160, 0.4, 0.1, 0, "triangle");
+  updateFingerGuide();
+}
+// Up in the air, over and over, and down somewhere else
+const FLY = 1.5;
+function toss(dx, dy) {
+  const k = arena, { me } = k, d = Math.hypot(dx, dy) || 1, to = slide(dx / d, dy / d, 2.4), back = to[2] > 0.6 ? to : slide(-dx / d, -dy / d, 2.4);
+  k.path = []; k.then = null; k.pounce = null;
+  k.air = FLY; k.safe = FLY + 1;
+  k.fly = { x0: me.x, y0: me.y, x: back[0], y: back[1] };
+  me.el.classList.add("tossed");
+  kEl("k-hero").parentElement.querySelector(".k-hero").animate([{ translate: "0 0", rotate: "0deg" }, { translate: "0 -2.6em", rotate: "380deg", offset: 0.45, easing: "ease-in" }, { translate: "0 0", rotate: "720deg", offset: 0.92 }, { translate: "0 -0.2em", rotate: "720deg", offset: 0.96 }, { translate: "0 0", rotate: "720deg" }], { duration: FLY * 1000, easing: "ease-out" });
+  showFloatUp("🌪️ Up in the air! No typing!", me.el, true);
+  sweep(250, 900, 0.5, 0.1); sweep(900, 200, 0.7, 0.08, 0.6);
+}
+function flyTick(dt) {
+  const k = arena, { me, fly } = k, t = clamp(1 - (k.air - dt) / FLY, 0, 1);
+  k.air -= dt;
+  me.x = fly.x0 + (fly.x - fly.x0) * t; me.y = fly.y0 + (fly.y - fly.y0) * t;
+  if (k.air > 0) return;
+  k.air = 0;
+  me.el.classList.remove("tossed");
+  puff("k-dust", me.x, me.y); thump(0.16); shake();
+}
+/* ───────── AVOID: the closest free ground outside of everything that is red ───────── */
+function inDanger(x = arena.me.x, y = arena.me.y, open = false) {
+  const { me, defend, wave } = arena, a = me.x, b = me.y;
+  me.x = x; me.y = y;
+  const red = defend && defend.foe ? hits(defend.foe, open) : !!wave && wave.danger();
+  me.x = a; me.y = b;
+  return red;
+}
+function wayOut(dx, dy) {
+  const k = arena, { me } = k, d = Math.hypot(dx, dy) || 1, turn = Math.random() < 0.5 ? 1 : -1, spots = [];
+  const wet = inWater(me);
+  for (let r = 1.2; r < 12; r += 0.3) {
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2, x = me.x + Math.cos(a) * r, y = me.y + Math.sin(a) * r;
+      if (!fits(x, y) || (!wet && inWater({ x, y })) || inDanger(x, y, true) || k.portals.some(p => Math.hypot(p.x - x, p.y - y) < 0.7)) continue;
+      const edge = [[0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].filter(([p, q]) => inDanger(x + p, y + q, true)).length; // well clear of it
+      const crowd = k.foes.filter(f => f !== (k.defend || {}).foe && Math.hypot(f.x - x, f.y - y) < 1).length;
+      const side = Math.abs(Math.cos(a) * dy / d - Math.sin(a) * dx / d); // 1: to the side, 0: toward it or away from it
+      spots.push([x, y, r + edge * 0.5 + crowd - side * 0.4 + (Math.sign(Math.cos(a) * dy - Math.sin(a) * dx) === turn ? 0 : 0.2)]);
+    }
+    if (spots.length && r > spots[0][2] + 1.5) break;
+  }
+  return spots.sort((a, b) => a[2] - b[2])[0] || slide(-dx, -dy, 1.4);
+}
+/* ───────── Stalkers: here one second, gone the next ───────── */
+function stealthTick(f, dt) {
+  const still = f.state === "enter" || f.state === "wind" || f.stun > 0;
+  if (still) { if (f.hidden) showUp(f); f.hideIn = Math.max(f.hideIn || 0, 0.5); return; }
+  if ((f.hideIn = (f.hideIn ?? 1) - dt) > 0) return;
+  f.hideIn = 1;
+  if (f.hidden) return showUp(f);
+  f.hidden = true;
+  f.el.classList.add("hiding");
+  if (!f.off) puff("k-smoke", f.x, f.y - 0.4, "<i></i><i></i><i></i>", 500);
+}
+function showUp(f) {
+  if (!f.hidden) return;
+  f.hidden = false; f.hideIn = 1;
+  f.el.classList.remove("hiding");
+  if (!f.off) puff("k-smoke", f.x, f.y - 0.4, "<i></i><i></i><i></i>", 500);
+}
+/* ────────────────────────────────────────────────────────────────────────────
+   BRAMBLEJAW
+   Three attacks, then it is dizzy for a while. The attacks:
+   thorns  red ground: off it
+   branch  a huge branch sweeps over the arena. Low: jump. High: duck. Or be far away
+   stomp   it jumps, and the whole arena shakes. Only behind a boulder it is safe
+   rocks   it throws rocks to where the player stands: keep running
+   While it is dizzy rock throwers drive around or pop up. The player has to catch one. Each fires once
+   ────────────────────────────────────────────────────────────────────────── */
+const ROUNDS = [["thorns", "rocks", "branch"], ["stomp", "rocks", "branch"], ["branch", "stomp", "rocks"], ["rocks", "branch", "stomp"], ["stomp", "thorns", "branch"]];
+const HIDE = `<svg viewBox="0 0 100 100"><path d="M50 14V62M28 44L50 68L72 44" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const THORNS = `<svg viewBox="0 0 100 100"><g fill="#4f8a3a" stroke="#1b3312" stroke-width="5" stroke-linejoin="round"><path d="M12 96Q20 50 14 20Q36 50 38 96Z"/><path d="M38 98Q50 40 50 2Q62 46 66 98Z"/><path d="M64 96Q72 56 88 26Q82 60 90 96Z"/></g></svg>`;
+// A branch that points to the right, from its thick end at 0,60. 1000 long
+const BRANCH = (() => {
+  const thorn = (x, y, up, s) => `<path d="M${x - 14 * s} ${y}L${x + 8 * s} ${y - up * 52 * s}L${x + 16 * s} ${y}Z" fill="#fff0cf" stroke="#2b1608" stroke-width="7" stroke-linejoin="round"/>`;
+  const leaf = (x, y, a, s, c) => `<path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 0C10 -34 52 -46 84 -30C70 0 34 14 0 0ZM8 -4L62 -24" fill="${c}" stroke="#16341a" stroke-width="6" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 -70 1000 260" preserveAspectRatio="none">
+    ${leaf(330, 20, -70, 1.3, "#3f8f45")}${leaf(560, 92, 60, 1.2, "#3f8f45")}${leaf(760, 26, -60, 1.1, "#5cb04e")}
+    ${[150, 290, 430, 580, 720, 850].map((x, i) => thorn(x, 18 + i * 5, 1, 1.25 - i * 0.1)).join("")}${[210, 360, 500, 650, 790].map((x, i) => thorn(x, 104 - i * 6, -1, 1.2 - i * 0.1)).join("")}
+    <path d="M0 6C160 -6 300 30 470 22S820 30 992 58C840 92 640 84 470 96S160 124 0 114Z" fill="#7d4c28" stroke="#2b1608" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M10 24C170 14 300 46 470 38S800 40 930 56" fill="none" stroke="#b9824c" stroke-width="13" stroke-linecap="round"/><path d="M40 86C190 96 300 66 460 76M560 72C640 62 720 72 800 68" fill="none" stroke="#4a2a14" stroke-width="8" stroke-linecap="round"/>
+    ${leaf(900, 62, 10, 1.5, "#5cb04e")}${leaf(880, 50, -50, 1.2, "#7ccb5a")}${leaf(450, 24, -50, 1, "#7ccb5a")}${leaf(660, 90, 40, 1, "#5cb04e")}</svg>`;
+})();
+const BOSS_AT = 2.35;
+const bossPace = () => (isAdvanced() ? 0.72 : 1.3) * (1 + fails() * 0.2);
+function startBoss() {
+  const k = arena;
+  Object.assign(k, { step: 0, round: 0, wave: null, waveIn: 2.2, dizzy: 0, plan: ROUNDS[0], guns: [] });
+  k.boss = kThing("k-boss", k.w / 2, BOSS_AT, `<div class="boss" id="k-boss">${ownIds(BOSS_ART[k.level.boss]())}</div>`, -8);
+}
+// Which tiles the thorns grow on
+const WAVES = [
+  () => { const y = clamp(Math.floor(arena.me.y), 3, arena.h - 3); return (c, r) => Math.abs(r - y) <= 1; },
+  () => { const x = clamp(Math.floor(arena.me.x), 1, arena.w - 2); return (c) => Math.abs(c - x) <= 2; },
+  () => { const x = Math.floor(arena.me.x), y = Math.floor(arena.me.y); return (c, r) => Math.abs(c - x) <= 2 && Math.abs(r - y) <= 2; },
+  () => { const left = arena.me.x < arena.w / 2, x = Math.floor(arena.me.x) + (left ? 2 : -2); return (c) => left ? c <= x : c >= x; },
+  () => { const odd = Math.floor(arena.me.x / 2) % 2; return (c) => Math.floor(c / 2) % 2 === odd; }
+];
+const bossSay = (id, text) => { const seen = gameState.bossSeen || (gameState.bossSeen = {}); if ((seen[id] = (seen[id] || 0) + 1) < 4) kSay(text); };
+function cue(text, cls = "") { // a short word over the dino
+  const { me } = arena;
+  dropCue();
+  const el = document.createElement("div");
+  el.className = "k-cue " + cls; el.innerHTML = text;
+  me.el.appendChild(el);
+}
+const dropCue = () => { if (arena) arena.me.el.querySelectorAll(".k-cue").forEach(el => el.remove()); };
+function redTiles(where, html, cls = "") {
+  const k = arena, els = [];
+  for (let y = 2; y < k.h - 1; y++) for (let x = 1; x < k.w - 1; x++) if (!solidAt(x, y) && where(x, y)) els.push(kThing("k-warn " + cls, x, y, html, -y * 10 - 3));
+  return els;
+}
+const onTile = (where) => () => where(Math.floor(arena.me.x), Math.floor(arena.me.y));
+// A wave: { kind, left: seconds until it hits, danger(): is the player in it, els: gone when it is over, act, hit(), over(), tick(dt), rest: seconds after the hit }
+const ATTACKS = {
+  thorns() {
+    const k = arena, where = WAVES[k.round ? some(WAVES.length) : some(3)]();
+    kEl("k-boss").classList.add("rearing");
+    return { left: Math.max(1.05, 1.75 - k.beaten * 0.08) * bossPace(), danger: onTile(where), els: redTiles(where, THORNS), ouch: "🌵 Thorns!", rest: 0.45,
+      hit() { this.els.forEach(el => el.classList.add("strike")); tone(120, 0.2, "sawtooth", 0.12); } };
+  },
+  branch() {
+    const k = arena, cx = k.w / 2, cy = 1.6, R = 6.6, flat = 0.5, high = k.lastBranch === undefined ? false : !k.lastBranch, act = high ? "duck" : "jump";
+    k.lastBranch = high;
+    const where = (x, y) => Math.hypot((x + 0.5 - cx) * flat, y + 0.5 - cy) < R - 0.35;
+    const long = (a) => R / Math.hypot(Math.cos(a) * flat, Math.sin(a)); // as far as the red ground goes
+    const el = kThing("k-branch " + act, cx, cy, `<i></i><div>${BRANCH}</div>`, 160), arm = el.lastElementChild, shade = el.firstElementChild;
+    const from = Math.PI * 0.97, to = Math.PI * 0.03, pose = (a, s = 1) => `rotate(${a}rad) scaleX(${(Math.min(long(a), 9.4) * s / 10).toFixed(3)})`;
+    arm.style.transform = shade.style.transform = pose(from);
+    arm.animate([{ transform: pose(from, 0.2) }, { transform: pose(from) }], { duration: 350, easing: "ease-out" });
+    kEl("k-boss").classList.add("rearing");
+    bossSay(act, high ? "⬇️ A <b>high</b> branch: <b>duck</b> under it!" : "⬆️ A <b>low</b> branch: <b>jump</b> over it!");
+    return { left: 1.7 * bossPace(), danger: () => where(k.me.x - 0.5, k.me.y - 0.5), els: [el, ...redTiles(where, "", "plain")], act, ouch: "🌿 Swept away!", rest: 0.75,
+      hit() {
+        const steps = Array.from({ length: 11 }, (_, i) => ({ transform: pose(from + (to - from) * i / 10) }));
+        for (const part of [arm, shade]) part.animate(steps, { duration: 620, easing: "ease-in-out", fill: "forwards" });
+        el.classList.add("swing");
+        whoosh(0.12); sweep(200, 700, 0.35, 0.1, 0.05, "triangle"); sweep(700, 150, 0.35, 0.1, 0.35, "triangle");
+      } };
+  },
+  stomp() {
+    const k = arena, land = { x: k.w / 2 + pick([-1.5, 0, 1.5]), y: 5.9 }, boss = k.boss;
+    const free = (x, y) => { const d = Math.hypot(x - land.x, y - land.y); return clearTo(land.x, land.y, x, y) < d - 0.02; }; // a boulder in between
+    const where = (x, y) => !free(x + 0.5, y + 0.5), steps = flood(Math.floor(k.me.x), Math.floor(k.me.y)).steps;
+    const els = redTiles(where, "", "plain"), green = redTiles((x, y) => !where(x, y), HIDE, "hide");
+    let near = 9;
+    for (let y = 2; y < k.h - 1; y++) for (let x = 1; x < k.w - 1; x++) if (!solidAt(x, y) && !where(x, y)) near = Math.min(near, steps[y * k.w + x]);
+    const time = Math.max(isAdvanced() ? 1.9 : 3.4, near / mySpeed() * 1.35 + (isAdvanced() ? 0.95 : 2.2)) * (1 + fails() * 0.2);
+    const shade = kThing("k-shade", land.x, land.y, "", -land.y * 10 - 2);
+    shade.animate([{ transform: "scale(0.15)", opacity: 0.2 }, { transform: "scale(1)", opacity: 1 }], { duration: time * 1000, fill: "both", easing: "ease-in" });
+    boss.animate([{ translate: "0 0", scale: "1 1" }, { translate: "0 0.25em", scale: "1.15 0.7", offset: 0.55 }, { translate: "0 -14em", scale: "0.85 1.25" }], { duration: 800, fill: "forwards", easing: "ease-in" });
+    sweep(120, 700, 0.5, 0.12, 0.45);
+    cue("HIDE!", "hide");
+    bossSay("stomp", "🪨 <b>Giant stomp!</b> Hide behind a boulder, on the green ground!");
+    let falling = false;
+    return { left: time, danger: () => !free(k.me.x, k.me.y) && where(Math.floor(k.me.x), Math.floor(k.me.y)), els: [...els, ...green, shade], ouch: "🦶 Stomped!", rest: 1.25, toss: true,
+      tick() {
+        if (falling || this.left > 0.28) return;
+        falling = true;
+        boss.style.zIndex = 220;
+        const x = land.x - k.w / 2, y = land.y - BOSS_AT;
+        boss.animate([{ translate: `${x}em -10em`, scale: "0.9 1.3" }, { translate: `${x}em ${y}em`, scale: "1 1" }], { duration: Math.max(60, this.left * 1000), fill: "forwards", easing: "ease-in" });
+      },
+      hit() {
+        const x = land.x - k.w / 2, y = land.y - BOSS_AT;
+        thump(0.35); thump(0.3, 0.08); sweep(120, 35, 0.7, 0.2, 0, "triangle"); shake(3);
+        puff("k-crash", land.x, land.y, "<i></i><i></i>", 900, 100);
+        for (let i = 0; i < 10; i++) puff("k-dust", land.x + Math.cos(i * 0.63) * 1.9, land.y + Math.sin(i * 0.63) * 0.9);
+        boss.animate([{ translate: `${x}em ${y}em`, scale: "1.35 0.6" }, { translate: `${x}em ${y}em`, scale: "1 1", offset: 0.3 }, { translate: `${x}em ${y}em`, scale: "1.1 0.8", offset: 0.55 }, { translate: `${x / 2}em ${y / 2 - 3}em`, scale: "0.95 1.1", offset: 0.8 }, { translate: "0 0", scale: "1 1" }], { duration: 1150, fill: "forwards", easing: "ease-out" });
+      },
+      over() { settleBoss(); } };
+  },
+  rocks() {
+    const k = arena, n = (isAdvanced() ? 6 : 4) + (k.beaten > 3 ? 1 : 0), every = 0.72 * bossPace(), fly = Math.max(0.75, 1.1 * bossPace());
+    let next = 0.35, thrown = 0;
+    const els = [];
+    cue("RUN!", "run");
+    bossSay("rocks", "🪨 <b>Falling rocks!</b> Keep running, they land where you are!");
+    return { left: 0.35 + every * (n - 1) + fly + 0.5, over_hit: true, danger: () => false, els, rest: 0,
+      tick(dt) {
+        if (thrown >= n || (next -= dt) > 0) return;
+        next = every; thrown++;
+        const lead = isAdvanced() && thrown % 2 ? steer() : [0, 0]; // every other one lands ahead of a runner
+        const x = clamp(k.me.x + lead[0] * 1.6, 1.3, k.w - 1.3), y = clamp(k.me.y + lead[1] * 1.6, 2.3, k.h - 1.3), r = 1.2;
+        const mark = kThing("k-danger pounce", x, y, "<i></i>", -y * 10 - 3);
+        Object.assign(mark.style, { width: r * 2 + "em", height: r * 2 + "em", margin: -r + "em" }); mark.style.setProperty("--wind", fly + "s");
+        const x0 = k.w / 2 + (thrown % 2 ? 1.6 : -1.6), rock = kThing("k-throw big", x0, 1.2, kDrawing("rock"), 260), dx = x - x0, dy = y - 0.3 - 1.2;
+        rock.animate([{ transform: "translate(-50%,-50%) scale(0.7)" }, { transform: `translate(calc(-50% + ${dx / 2}em), calc(-50% + ${dy / 2 - 2.6}em)) scale(1.5) rotate(260deg)`, offset: 0.5, easing: "ease-in" }, { transform: `translate(calc(-50% + ${dx}em), calc(-50% + ${dy}em)) scale(1.15) rotate(520deg)` }], { duration: fly * 1000, fill: "forwards", easing: "ease-out" });
+        els.push(mark, rock);
+        playClass("k-boss", "slam-l", 260);
+        whoosh(0.08);
+        const wave = k.wave;
+        k.falling.push({ left: fly, land: () => {
+          mark.remove(); rock.remove();
+          puff("k-dust", x, y); puff("k-dust", x - 0.4, y); puff("k-dust", x + 0.4, y); puff("k-chips", x, y - 0.2, "<i></i><i></i><i></i><i></i>", 450);
+          thump(0.2); shake(0.7);
+          if (Math.hypot(k.me.x - x, k.me.y - y) < r) hurtMe(null, "🪨 Bonk!");
+        } });
+      } };
+  }
+};
+const settleBoss = () => { if (!arena || !arena.boss) return; arena.boss.getAnimations().forEach(a => a.cancel()); arena.boss.style.zIndex = Math.round(BOSS_AT * 10) - 8; };
+function dropWave() {
+  const k = arena;
+  dropCue();
+  k.falling = [];
+  if (!k.wave) return;
+  k.wave.els.forEach(el => el.remove());
+  k.wave = null;
+  settleBoss();
+  kEl("k-boss").classList.remove("rearing");
+}
+function bossTick(dt) {
+  const k = arena;
+  if (k.dizzy > 0) return dizzyTick(dt);
+  const w = k.wave;
+  if (!w) {
+    if ((k.waveIn -= dt) > 0 || k.air > 0) return;
+    k.falling = [];
+    k.wave = ATTACKS[k.plan[k.step]]();
+    k.wave.kind = k.plan[k.step];
+    playGrowl();
+    if (!["thorns", "branch"].includes(k.wave.kind)) return; // no number for these: hide, or run
+    if (k.wave.danger()) {
+      k.wave.left = Math.max(k.wave.left, defendTime());
+      const { act } = k.wave;
+      openDefend({ number: avoidNumber(), foe: null, time: k.wave.left, act, label: act === "jump" ? "⬆️ JUMP" : act === "duck" ? "⬇️ DUCK" : "" });
+    }
+    return;
+  }
+  w.left -= dt;
+  if (w.tick) w.tick(dt);
+  for (const r of [...k.falling]) if ((r.left -= dt) <= 0) { k.falling.splice(k.falling.indexOf(r), 1); r.land(); if (arena !== k || k.state !== "play") return; }
+  if (w.left > 0) return;
+  if (w.hit && !w.struck) {
+    w.struck = true;
+    const hurt = w.danger();
+    closeDefend(); dropCue();
+    kEl("k-boss").classList.remove("rearing");
+    w.hit();
+    w.left = w.rest;
+    if (hurt) {
+      const before = k.hits;
+      hurtMe(null, w.ouch);
+      if (arena === k && k.state === "play" && w.toss && k.hits > before) toss(k.me.x - k.w / 2 || 1, k.me.y - 5.9);
+    }
+    return;
+  }
+  if (w.over) w.over();
+  dropCue();
+  w.els.forEach(el => el.remove());
+  k.wave = null;
+  if (++k.step >= k.plan.length) return dizzyBoss();
+  k.waveIn = 0.6 * bossPace();
+}
+// The right number: the branch comes right away and misses
+function waveAvoided(act) {
+  const k = arena, w = k.wave;
+  if (!w || !act) return;
+  w.left = 0;
+  k.safe = Math.max(k.safe, 1);
+  k.me.el.querySelector(".k-hero").animate(act === "jump"
+    ? [{ translate: "0 0", scale: "1.1 0.8" }, { translate: "0 -1.5em", scale: "0.95 1.1", offset: 0.4 }, { translate: "0 -1.5em", scale: "1 1", offset: 0.6 }, { translate: "0 0", scale: "1.1 0.85", offset: 0.92 }, { translate: "0 0", scale: "1 1" }]
+    : [{ scale: "1 1" }, { scale: "1.35 0.4", offset: 0.18 }, { scale: "1.35 0.4", offset: 0.8 }, { scale: "1 1" }], { duration: 700, easing: "ease-in-out" });
+}
+/* ───────── Dizzy: catch a rock thrower ───────── */
+function dizzyBoss() {
+  const k = arena;
+  k.dizzy = isAdvanced() ? 11 : 20;
+  kEl("k-boss").classList.add("dizzy");
+  const n = Math.min(3, k.total - k.beaten), way = k.round % 3; // 0: they circle, 1: they pop up, 2: both
+  for (let i = 0; i < n; i++) {
+    const st = { kind: "launcher", x: 0, y: 0, full: true, pops: way === 1 || (way === 2 && i === 0), at: i / n * Math.PI * 2 + 0.5, turn: way === 2 && i === 2 ? -1 : k.round % 2 ? -1 : 1, left: 0 };
+    st.el = kThing("k-station k-launcher glow", 0, 0, ownIds(STATION_ART.launcher()), 8);
+    k.stations.push(st);
+    if (st.pops) popGun(st); else rollGun(st, 0);
+  }
+  kSay("Bramblejaw is dizzy! <b>Catch a rock thrower!</b> Each one fires only once.");
+}
+function putGun(st, x, y) { st.x = x - 0.5; st.y = y - 0.6; Object.assign(st.el.style, { left: st.x + "em", top: st.y + 1 + "em", zIndex: Math.round(y * 10) + 2 }); }
+function rollGun(st, dt) { // all the way around the arena
+  const k = arena, rx = k.w / 2 - 2, ry = 3.05, v = isAdvanced() ? 3.4 : 1.9;
+  st.at += st.turn * v * dt / Math.hypot(Math.sin(st.at) * rx, Math.cos(st.at) * ry);
+  putGun(st, k.w / 2 + Math.cos(st.at) * rx, 5.95 + Math.sin(st.at) * ry);
+}
+function popGun(st) { // somewhere else, not too close
+  const k = arena, spots = [];
+  for (let y = 2; y < k.h - 1; y++) for (let x = 1; x < k.w - 1; x++) if (!solidAt(x, y) && Math.hypot(x + 0.5 - k.me.x, y + 0.5 - k.me.y) > 5 && k.stations.every(o => o === st || Math.hypot(o.x - x, o.y - y) > 3)) spots.push([x + 0.5, y + 0.6]);
+  if (st.left !== 0) puff("k-smoke", st.x + 0.5, st.y + 0.3, "<i></i><i></i><i></i>", 500);
+  putGun(st, ...(pick(spots) || [k.w / 2, 6]));
+  puff("k-smoke", st.x + 0.5, st.y + 0.3, "<i></i><i></i><i></i>", 500);
+  st.left = isAdvanced() ? 2.4 : 4.2;
+  st.el.classList.remove("going");
+  tone(700, 0.07, "triangle", 0.08); tone(950, 0.07, "triangle", 0.08, 0.07);
+}
+function dizzyTick(dt) {
+  const k = arena;
+  k.dizzy -= dt * (k.job ? 0.5 : 1);
+  for (const st of k.stations) if (!(k.job && k.job.st === st)) {
+    if (!st.pops) rollGun(st, dt);
+    else if (!k.job) { if ((st.left -= dt) <= 0) popGun(st); st.el.classList.toggle("going", st.left < 0.8); }
+  }
+  const st = k.job ? null : stationNear();
+  if (!st) k.leftJob = null;
+  else if (st !== k.leftJob && k.dizzy > 0.4 && k.clock - (k.walkedAt ?? -9) < 0.4) /* it has to be chased, it does not just drive into the player */ { useStation(st); return; }
+  if (k.dizzy <= 0) { if (k.job) k.dizzy = 0.01; else if (!k.flying) wakeBoss(); else k.dizzy = 0.01; } // a word that has been started may be finished
+}
+function dropGun(st) {
+  const k = arena;
+  st.gone = true;
+  k.stations = k.stations.filter(s => s !== st);
+  if (k.near === st) k.near = null;
+  setTimeout(() => { if (arena === k) puff("k-smoke", st.x + 0.5, st.y + 0.3, "<i></i><i></i><i></i>", 500); st.el.remove(); }, 320);
+}
+function wakeBoss() {
+  const k = arena;
+  kEl("k-boss").classList.remove("dizzy");
+  k.stations.forEach(dropGun);
+  k.round++; k.step = 0;
+  k.plan = ROUNDS[k.round] || pick(ROUNDS.slice(1));
+  Object.assign(k, { dizzy: 0, waveIn: 1 * bossPace() });
+}
+function fireRock(st) {
+  const k = arena, rock = kThing("k-throw", st.x + 0.5, st.y, kDrawing("rock"), 200), x = k.w / 2 - 0.5 - st.x, y = 0.9 - st.y;
+  st.el.classList.add("fire");
+  dropGun(st); // each one has only one rock
+  k.flying = (k.flying || 0) + 1;
+  rock.animate([{ transform: "translate(-50%,-50%) scale(1)" }, { transform: `translate(calc(-50% + ${x / 2}em), calc(-50% + ${Math.min(-2.4, (y - 0.3) / 2 - 1.6)}em)) scale(1.6) rotate(200deg)`, offset: 0.5 }, { transform: `translate(calc(-50% + ${x}em), calc(-50% + ${y}em)) scale(0.8) rotate(400deg)` }], { duration: 620, easing: "ease-in-out" });
+  setTimeout(() => rock.remove(), 610);
+  k.beaten++; k.xp += 16;
+  setTimeout(() => {
+    if (arena !== k) return;
+    k.flying--;
+    tone(80, 0.25, "square", 0.15); tone(60, 0.3, "sawtooth", 0.12);
+    playClass("k-boss", "struck", 450);
+    renderScore();
+    showFloatUp("💥 SMASH!", kEl("k-boss"));
+    if (k.beaten >= k.total) { k.dizzy = 0; endLevel(); } else if (!k.stations.length && k.dizzy > 0 && !k.job) wakeBoss();
+  }, 620);
+}
 
 paintOldCritters();
 /* ────────────────────────────────────────────────────────────────────────────
@@ -8853,8 +9389,8 @@ function useItem(i) {
   if (id === "potion") { k.hearts = Math.min(k.maxHearts, k.hearts + 2); renderScore(); playNom(); }
   if (id === "bubble") { k.bubble = true; k.me.el.classList.add("bubble"); tone(500, 0.2, "sine", 0.12); }
   if (id === "freeze") {
-    for (const f of k.foes) { daze(f, 6); f.el.classList.add("frozen"); setTimeout(() => f.el.classList.remove("frozen"), 6000); }
-    if (k.level.boss) { closeDefend(); if (k.wave) { k.wave.els.forEach(el => el.remove()); k.wave = null; } k.waveIn = 6; }
+    for (const f of k.foes) { daze(f, 6, "freeze"); f.el.classList.add("frozen"); setTimeout(() => f.el.classList.remove("frozen"), hardOf(f) ? 2000 : 6000); }
+    if (k.level.boss) { closeDefend(); dropWave(); k.waveIn = 6; }
     tone(1400, 0.4, "triangle", 0.1); tone(2000, 0.3, "sine", 0.06, 0.1);
   }
   if (id === "storm") {
@@ -10595,7 +11131,7 @@ function renderSettings(boxId, settings, onChange = () => {}) {
     <span><b>${title}</b><small>${text}</small></span></label>`;
   box.innerHTML = `<div class="set-row">
       ${option("radio", "beginner", settings.mode !== "advanced", "🐣 Beginner", "Starts with single letters")}
-      ${option("radio", "advanced", settings.mode === "advanced", "🦖 Advanced", "Whole words, faster critters, Shift Ctrl Alt")}
+      ${option("radio", "advanced", settings.mode === "advanced", "🦖 Advanced", "Whole words, fast critters, hard bosses, Shift Ctrl Alt")}
     </div>
     <div class="set-title">Extra keys for bonus XP</div>
     <div class="set-row">
