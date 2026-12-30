@@ -111,7 +111,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 [data-touch-keys], #btn-full, #touch { display: none; } body.touch #btn-full { display: inline-block; } body.no-keys [data-touch-keys] { display: block; } body.no-keys .k-group [data-touch-keys] { display: inline-block; }
 body.touch { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 body.touch .btn kbd, body.touch .k-belt em { display: none !important; }
-body.tk .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: var(--tkh, 0px); left: var(--tkw, 0px); right: var(--tkw, 0px); }
+body.tk .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family, #screen-guide) { bottom: var(--tkh, 0px); left: var(--tkw, 0px); right: var(--tkw, 0px); }
 body.tk .keyboard:not(#touch), body.tk .k-pads { display: none !important; }
 body.tk #touch { display: block; position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; margin: 0; padding: 4px 4px 6px; width: auto; max-width: none; border-radius: 0; background: #22140b; touch-action: none; user-select: none; }
 body.side #touch { inset: 0; padding: 0; background: none; pointer-events: none; }
@@ -192,15 +192,59 @@ body.has-xp #xpbar { display: block; }
 #xpbar b { left: 14px; color: var(--color-xp); font: 600 16px/22px 'Fredoka', sans-serif; } #xpbar span { left: 0; right: 0; text-align: center; } #xpbar em { right: 14px; color: #cfe2ff; }
 #xpbar.full { animation: xp-flash 0.3s ease-out; } @keyframes xp-flash { from { filter: brightness(2.2); } }
 /* the bar has its own strip: nothing lies under it */
-body.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: 26px; }
+body.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family, #screen-guide) { bottom: 26px; }
 body.tk.has-xp { --tkb: var(--tkh, 0px); --tkl: var(--tkw, 0px); }
-body.tk.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: calc(var(--tkh, 0px) + 26px); }
+body.tk.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family, #screen-guide) { bottom: calc(var(--tkh, 0px) + 26px); }
 body.has-xp .k-typing { bottom: 32px; }
 /* the small bars it replaces */
 body.has-xp .hud .bar.xp, body.has-xp :is(#inc-xp-text, #feed-xp-text), body.has-xp .hud-block:has(.bar.xp):not(:has(.boost:not(.hidden))) { display: none; }
 body.small #xpbar { height: 20px; font-size: 12px; line-height: 16px; } body.small #xpbar b { left: 8px; font-size: 13px; line-height: 16px; } body.small #xpbar em { right: 8px; }
-body.small.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: 20px; }
-body.small.tk.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: calc(var(--tkh, 0px) + 20px); }
+body.small.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family, #screen-guide) { bottom: 20px; }
+body.small.tk.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family, #screen-guide) { bottom: calc(var(--tkh, 0px) + 20px); }
+/* ───────── Special moves ───────── */
+.k-moves { display: flex; gap: 4px; padding: 3px; margin: -5px 4px -5px 0; border-radius: 10px; border: 2px solid #b98a3a; background: linear-gradient(#3b2a1c, #150c06); }
+.k-belt .mv { width: 44px; height: 44px; border-radius: 6px; border: 2px solid #d8b25a; background: #17100a; box-shadow: inset 0 0 0 1px #000; } .k-belt .mv:hover { background: #17100a; border-color: #fff2b0; }
+.k-belt .mv > span { position: absolute; inset: 0; border-radius: 4px; overflow: hidden; } .k-belt .mv > span svg { width: 100%; height: 100%; margin: 0; }
+.k-belt .mv > b { z-index: 2; } .k-belt .mv > i { position: absolute; inset: 0; border-radius: 4px; background: conic-gradient(transparent calc(360deg - var(--wait, 0) * 360deg), rgba(0,0,0,0.74) 0); }
+.k-belt .mv > small { z-index: 2; inset: 0; display: grid; place-items: center; font: 600 21px 'Fredoka', cursive; } .k-belt .mv.locked { border-color: #6b5a45; } .k-belt .mv.locked > span { padding: 9px 9px 5px 13px; } .k-belt .mv.locked > b { color: #a5937c; }
+.k-belt .mv.ready { animation: mv-ready 0.7s ease-out; } @keyframes mv-ready { from { box-shadow: 0 0 0 0 #ffe23a, 0 0 18px 6px #ffe23a; filter: brightness(2); } to { box-shadow: 0 0 0 10px rgba(255,226,58,0); } }
+.k-hit.k-mine { font-size: 1em; scale: 1.6; bottom: auto; } .k-hit.k-mine.claw svg { filter: hue-rotate(35deg) brightness(1.3); }
+.k-spin, .k-blast, .k-tide, .k-aim { border-radius: 50%; pointer-events: none; }
+.k-spin { background: conic-gradient(rgba(255,230,170,0) 20%, rgba(255,214,120,0.95)); -webkit-mask: radial-gradient(closest-side, transparent 45%, #000 60%); mask: radial-gradient(closest-side, transparent 45%, #000 60%); animation: mv-spin 0.46s ease-out both; } @keyframes mv-spin { from { transform: rotate(-90deg) scale(0.5); } 75% { opacity: 1; } to { transform: rotate(560deg) scale(1); opacity: 0; } }
+.k-blast { border: 0.24em solid #ffe08a; background: radial-gradient(rgba(255,240,190,0.75), rgba(255,170,60,0.25) 70%); animation: mv-blast 0.5s ease-out both; } @keyframes mv-blast { from { transform: scale(0.2); } 60% { opacity: 1; } to { transform: scale(1); opacity: 0; } }
+.k-aim { border: 0.1em dashed #ffd24d; background: rgba(255,210,77,0.2); animation: mv-aim 0.75s linear both; } @keyframes mv-aim { from { transform: scale(1.3) rotate(0); } to { transform: scale(1) rotate(60deg); } }
+.k-tide { background: radial-gradient(closest-side, transparent 58%, rgba(47,159,224,0.75) 72%, rgba(190,240,255,0.95) 90%, #fff 96%, transparent); animation: mv-blast 0.75s ease-out both; }
+.k-me.charging .k-hero { filter: drop-shadow(0 0 0.14em #fff27a) brightness(1.25); }
+body.has-xp .k-powers { bottom: 34px; }
+@media (max-width: 1240px) { .k-belt { gap: 4px; } .k-life { min-width: 150px; } .k-bar:not(.vs-boss) #k-title { display: none; } }
+@media (max-width: 1130px) { body:not(.small) .k-bar { gap: 9px; padding: 7px 10px; } body:not(.small) .k-life { min-width: 130px; } body:not(.small) .k-belt > button { width: 40px; } body:not(.small) .k-belt .mv { width: 40px; } body:not(.small) .k-bar .k-group { gap: 5px; } }
+body.small .k-moves { padding: 0; margin: 0; border: 0; background: none; } body.small:not(.side) .k-belt { gap: 2px; } body.small:not(.side) .k-belt button { width: 34px; } body.small .k-belt .mv { height: 36px; } body.small .k-belt .mv.later { display: none; } body.side .k-belt button, body.small.side .k-belt .mv { width: calc((var(--tkw) - 27px) / 6); max-width: 42px; }
+/* ───────── Progress and the guide ───────── */
+.g-bar { height: 14px; flex: 1; min-width: 40px; border-radius: 8px; background: rgba(0,0,0,0.45); overflow: hidden; } .g-bar i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(#ffe67a, #f0a821); }
+.fam .g-bar { height: 10px; margin-top: 6px; } .fam-dots i.on { background: var(--color-xp); } .fam-pic { cursor: pointer; border: 0; background: none; padding: 0; color: inherit; } .fam-pct { color: var(--color-xp); }
+.fam-all { display: flex; align-items: center; gap: 12px; margin: 2px 4px 8px; font: 600 18px 'Fredoka', cursive; } .fam-all b { color: var(--color-xp); }
+#screen-guide { display: none; position: fixed; top: 0; right: 0; left: auto; height: 100vh; width: min(1040px, 96vw); background: linear-gradient(180deg, var(--color-panel), var(--color-panel-light)); z-index: 60; padding: 16px 20px; flex-direction: column; box-shadow: -8px 0 24px rgba(0,0,0,0.5); overflow-y: auto; align-items: stretch; justify-content: flex-start; box-sizing: border-box; }
+#screen-guide.active { display: flex; } #screen-guide .panel-header { flex: none; }
+.g-tabs { display: flex; gap: 8px; flex: none; margin: 4px 0 12px; } .g-tabs button { font: 600 20px 'Fredoka', cursive; padding: 9px 22px; border-radius: 12px; border: 3px solid transparent; background: rgba(0,0,0,0.3); color: var(--color-text); cursor: pointer; } .g-tabs .on { border-color: var(--color-xp); color: var(--color-xp); }
+#screen-guide button, .mh-fam button { font-family: 'Nunito', sans-serif; } #screen-guide :is(.btn, .g-tabs button) { font-family: 'Fredoka', cursive; }
+.g-body { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 16px; align-items: start; }
+.g-list { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; } .g-list button { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 5px 10px; border-radius: 12px; border: 3px solid transparent; background: rgba(0,0,0,0.28); color: var(--color-text); text-align: left; cursor: pointer; }
+.g-list button:hover, .g-best button:hover, .g-levels button:hover, .mh-fam button:hover { background: rgba(0,0,0,0.5); } .g-list .on { border-color: var(--color-xp); } .g-list b { display: block; font: 600 17px/1.15 'Fredoka', cursive; } .g-list small { color: var(--color-text-dim); font-size: 14px; } .g-list i { width: 34px; flex: none; text-align: center; font: 600 24px 'Fredoka', cursive; color: var(--color-xp); } .g-list .stars { font-size: 15px; }
+.g-small { width: 48px; height: 44px; flex: none; display: grid; place-items: center; font-size: 40px; line-height: 1; }
+.g-page { font-size: 17px; line-height: 1.35; } .g-page h2 { font-size: 34px; line-height: 1.1; color: var(--color-xp); margin: 0 0 2px; } .g-page h3 { font-size: 20px; color: var(--color-xp); margin: 0 0 6px; } .g-page p { margin: 4px 0; } .g-page ul, .g-page ol { margin: 0; padding: 0; list-style: none; } .g-page li { padding: 3px 0; } .g-page section { margin-top: 10px; padding: 12px 16px; border-radius: 16px; background: rgba(0,0,0,0.26); } .g-page .btn { font-size: 19px; padding: 10px 20px; margin-top: 8px; }
+.g-top { display: flex; align-items: center; gap: 20px; } .g-pic { width: 190px; height: 165px; flex: none; display: grid; place-items: center; font-size: 150px; line-height: 1; border-radius: 20px; background: radial-gradient(circle at 50% 40%, rgba(255,210,77,0.35), rgba(0,0,0,0.25) 70%); } .g-kind { font-weight: 700; color: var(--color-text-dim); } .g-now { color: #8fe08f; }
+.g-levels, .g-chips, .g-best { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .g-levels button { flex: 1 1 60px; padding: 5px 4px; border-radius: 10px; border: 0; background: rgba(0,0,0,0.3); color: var(--color-text); cursor: pointer; font-size: 14px; } .g-levels b { display: block; font: 600 19px 'Fredoka', cursive; }
+.g-move { display: flex; align-items: center; gap: 16px; } .g-page .g-move { background: linear-gradient(90deg, rgba(255,180,60,0.24), rgba(0,0,0,0.26)); } .g-icon { position: relative; flex: none; width: 76px; height: 76px; border-radius: 10px; border: 3px solid #d8b25a; overflow: hidden; } .g-icon svg { display: block; width: 100%; height: 100%; } .g-icon kbd { position: absolute; left: 0; top: 0; font-size: 14px; padding: 0 6px; } .g-page small { color: var(--color-text-dim); font-size: 14px; }
+.g-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .g-stat { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-weight: 700; } .g-stat span { width: 70px; } .g-stat b { width: 34px; text-align: right; }
+.g-chips span { flex: 1 1 170px; padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,0.26); } .g-chips small { display: block; }
+.g-how li { display: flex; align-items: center; gap: 12px; } .g-how > li > kbd { flex: none; min-width: 92px; text-align: center; box-sizing: border-box; }
+.g-foes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .g-foes > div, .g-elite { display: flex; align-items: center; gap: 12px; } .g-foes .critter { width: 74px; font-size: 74px; line-height: 1; flex: none; } .g-foes em { font-style: normal; font-size: 14px; padding: 1px 8px; border-radius: 8px; background: #fff8e8; color: #2d1b10; white-space: nowrap; font-weight: 700; } .g-elite .critter { width: 150px; font-size: 150px; line-height: 1; flex: none; } .g-foes p { font-size: 16px; }
+.g-page .g-boss { background: linear-gradient(90deg, rgba(232,72,85,0.28), rgba(0,0,0,0.26)); } .g-tree { width: min(100%, 420px); margin: 0 auto; } .g-tree svg { display: block; width: 100%; height: auto; }
+.g-best button { flex: 1 1 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; border: 3px solid transparent; background: rgba(0,0,0,0.26); color: var(--color-text); cursor: pointer; } .g-best .here { border-color: var(--color-xp); } .g-tip { font-size: 15px; color: var(--color-text-dim); }
+.mh-fam { background: rgba(45,27,16,0.88); border-radius: 20px; padding: 10px 22px 12px; } .mh-fam h2 { font-size: 23px; margin: 0 0 6px; } .mh-fam h2 small { font: 700 16px 'Nunito', sans-serif; color: var(--color-xp); margin-left: 8px; } .mh-fam > div { display: flex; gap: 10px; } .mh-fam button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 12px; border: 3px solid transparent; background: rgba(0,0,0,0.26); color: var(--color-text); cursor: pointer; } .mh-fam .here { border-color: var(--color-xp); } .mh-fam .g-bar { flex: none; width: 100%; min-width: 0; height: 10px; } .mh-fam button small { font-size: 14px; font-weight: 700; }
+.st-more { display: block; margin: 8px auto 0; background: none; border: 0; color: #ffe9b8; font: 700 16px 'Nunito', sans-serif; text-decoration: underline; cursor: pointer; }
+body.small #screen-guide { width: 100vw; height: 100%; padding: 10px 12px; } body.small .g-body { display: block; } body.small .g-list { position: static; flex-direction: row; overflow-x: auto; margin-bottom: 10px; padding-bottom: 4px; } body.small .g-list button { flex: none; flex-direction: column; gap: 2px; min-width: 84px; text-align: center; padding: 4px 8px; } body.small .g-list b { font-size: 13px; }
+body.small .g-two, body.small .g-foes { grid-template-columns: 1fr; } body.small .g-pic { width: 110px; height: 104px; font-size: 92px; } body.small .g-top { gap: 12px; } body.small .g-page h2 { font-size: 26px; } body.small .g-tabs button { flex: 1; font-size: 17px; padding: 8px 6px; } body.small .g-elite .critter { width: 96px; font-size: 96px; } body.small .g-page { font-size: 16px; } body.small .mh-fam > div { flex-wrap: wrap; } body.small .mh-fam button { flex: 1 1 28%; }
 </style>
 <style>
 /*
@@ -1961,10 +2005,10 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .k-foe.off .k-tag { bottom: auto !important; left: 0; top: 0; transform: translate(-50%, -50%); transition: none; align-items: center; }
 .k-foe.off .k-tag::after { content: ""; position: absolute; border: 9px solid transparent; } .k-foe.off[data-side="left"] .k-tag::after { right: 100%; bottom: 6px; border-right-color: #ffd24d; } .k-foe.off[data-side="right"] .k-tag::after { left: 100%; bottom: 6px; border-left-color: #ffd24d; } .k-foe.off[data-side="up"] .k-tag::after { bottom: 100%; border-bottom-color: #ffd24d; } .k-foe.off[data-side="down"] .k-tag::after { top: 100%; border-top-color: #ffd24d; }
 .k-foe.low .k-tag { bottom: auto !important; top: 0.15em; } /* near the top edge the word hangs below, clear of the messages */
-.k-sign { display: flex; align-items: center; gap: 0.3em; font: 700 max(13px, 0.221em)/1.2 'Nunito', sans-serif; color: #2d1b10; padding: 0.12em 0.55em; border-radius: 1em; background: #fff8e8; border: 0.08em solid #2d1b10; }
+.k-sign { display: flex; align-items: center; gap: 0.3em; font: 700 max(13px, calc(var(--near, 1em) * 0.221))/1.2 'Nunito', sans-serif; color: #2d1b10; padding: 0.12em 0.55em; border-radius: 1em; background: #fff8e8; border: 0.08em solid #2d1b10; }
 .k-sign svg { width: 0.95em; height: 1.35em; } .k-sign .tap { fill: #ff3b3b; animation: k-tap 1.3s linear infinite; } @keyframes k-tap { 0%, 9%, 26%, 100% { opacity: 0; } 10%, 17%, 27%, 34% { opacity: 1; } 18%, 25%, 35% { opacity: 0; } }
-.k-hp { display: flex; gap: 0.05em; } .k-hp i { width: 0.2em; height: 0.1em; border-radius: 0.04em; background: #3a1a14; border: 0.02em solid #fff; } .k-hp i.on { background: #ff4b4b; }
-.k-target { font: 700 max(20.4px, 0.374em)/1.15 'Nunito', sans-serif; letter-spacing: 1px; padding: 0 0.4em; border-radius: 0.35em; background: #fff8e8; color: #2d1b10; border: 3px solid #6b4226; } .k-target.on { border-color: var(--color-xp); box-shadow: 0 0 0 3px rgba(255,215,0,0.45); } .k-target u { color: #2f9a3a; text-decoration: none; }
+.k-hp { font-size: var(--near, 1em); display: flex; gap: 0.05em; } .k-hp i { width: 0.2em; height: 0.1em; border-radius: 0.04em; background: #3a1a14; border: 0.02em solid #fff; } .k-hp i.on { background: #ff4b4b; }
+.k-target { font: 700 max(20.4px, calc(var(--near, 1em) * 0.374))/1.15 'Nunito', sans-serif; letter-spacing: 1px; padding: 0 0.4em; border-radius: 0.35em; background: #fff8e8; color: #2d1b10; border: 3px solid #6b4226; } .k-target.on { border-color: var(--color-xp); box-shadow: 0 0 0 3px rgba(255,215,0,0.45); } .k-target u { color: #2f9a3a; text-decoration: none; }
 /* the size is set on the inside: on the outside it would also shrink left and top, and draw the thing in the wrong place */
 .k-drop { pointer-events: none; } .k-drop span { position: absolute; font-size: 0.68em; line-height: 1; transform: translate(-50%, -80%); animation: k-point 0.7s ease-in-out infinite; }
 .k-swipe { width: 0.9em; height: 0.9em; margin: -0.45em; pointer-events: none; animation: k-swipe 0.18s ease-out both; } .k-swipe svg { display: block; width: 100%; }
@@ -2017,7 +2061,7 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .k-health { height: 28px; } .k-health b { line-height: 28px; font-size: 17px; }
 .k-banner { position: absolute; z-index: 8; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; padding: 10px 0 14px; background: linear-gradient(90deg, transparent, rgba(60,8,16,0.88) 25% 75%, transparent); animation: k-banner 2.1s ease-out both; } .k-banner small { display: block; font: 600 20px 'Fredoka', cursive; color: #ffd24d; } .k-banner b { font: 600 clamp(34px, 7vw, 64px)/1.1 'Fredoka', cursive; color: #fff; text-shadow: 0 4px 0 #7a0f1c; }
 @keyframes k-banner { 0% { opacity: 0; transform: scaleX(1.6); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-.k-name { font: 600 max(14px, 0.3em)/1.2 'Fredoka', cursive; color: #ffd24d; text-shadow: 0 0 3px #000, 0 2px 2px #000, 0 0 6px #000; }
+.k-name { font: 600 max(14px, calc(var(--near, 1em) * 0.3))/1.2 'Fredoka', cursive; color: #ffd24d; text-shadow: 0 0 3px #000, 0 2px 2px #000, 0 0 6px #000; }
 .k-foe.elite::after { font-size: 1.1em; } .k-foe.elite .critter svg { filter: drop-shadow(0 0 0.03em #ffb01f) drop-shadow(0 0 0.07em #ff3b1f); } .k-foe.elite.mad .critter svg { animation: k-mad 0.5s ease-in-out infinite alternate; } @keyframes k-mad { to { filter: drop-shadow(0 0 0.06em #fff06b) drop-shadow(0 0 0.13em #ff1f1f); } }
 .k-foe.elite .k-hp i { width: 0.24em; height: 0.13em; background: #3a1a14; } .k-foe.elite .k-hp i.on { background: #ffb01f; }
 
@@ -2047,6 +2091,9 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .k-foe.gone .k-beast, .k-foe.gone::before, .k-foe.gone::after, .k-foe.special .k-zone { visibility: hidden; } .k-foe.gone .k-tag { opacity: 0.55; }
 .k-danger.blink { border-radius: 50%; border: 0.1em solid #b44bff; background: rgba(150,40,255,0.25); } .k-danger.blink i { border-radius: 50%; background: rgba(255,30,60,0.6); animation: k-fill var(--wind, 1s) linear both; }
 .k-danger.howl { border-radius: 50%; border: 0.09em dashed #ff9d2e; background: radial-gradient(circle, rgba(255,140,30,0.05) 30%, rgba(255,140,30,0.28)); } .k-danger.howl i { border-radius: 50%; background: rgba(255,120,30,0.22); animation: k-fill var(--wind, 1s) linear both; }
+.k-danger.smash { border-radius: 50%; border: 0.12em solid #ff5a1f; background: rgba(255,70,20,0.24); } .k-danger.smash i { border-radius: 50%; background: rgba(255,50,20,0.5); animation: k-fill var(--wind, 1s) linear both; }
+.k-shade.smash { width: 3em; height: 1.5em; margin: -0.75em -1.5em; }
+.k-quake { width: 0; height: 0; pointer-events: none; } .k-quake i { position: absolute; width: 5.4em; height: 5.4em; margin: -2.7em; border-radius: 50%; border: 0.26em solid #ffb06a; background: radial-gradient(circle, rgba(60,30,10,0.45), transparent 65%); animation: k-quake 0.6s ease-out both; } .k-quake i:nth-child(2) { animation-delay: 0.1s; border-color: #ff6a2a; } @keyframes k-quake { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.05); opacity: 0; } }
 .k-howl { width: 13em; height: 13em; margin: -6.5em; border-radius: 50%; border: 0.22em solid #ffb347; box-shadow: inset 0 0 1em rgba(255,140,30,0.6); pointer-events: none; animation: k-roar 0.7s ease-out both; }
 .k-foe.special.angry .k-beast { filter: drop-shadow(0 0 0.08em #b44bff) drop-shadow(0 0 0.16em #ff2a6a); }
 .k-letters { width: 0; height: 0; pointer-events: none; } .k-letters b { position: absolute; font: 800 0.55em 'Nunito', sans-serif; color: #fff; -webkit-text-stroke: 0.05em #7a3fd0; animation: k-letter 0.7s ease-out both; } @keyframes k-letter { to { transform: rotate(var(--a)) translateY(-2.6em) rotate(300deg); opacity: 0; } }
@@ -2108,6 +2155,19 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .k-me.hit-poison .k-hero { filter: sepia(1) hue-rotate(48deg) saturate(4.5) brightness(0.95) drop-shadow(0 0 0.08em #6fc42c); } .k-me.hit-sting .k-hero { filter: sepia(1) hue-rotate(215deg) saturate(4) drop-shadow(0 0 0.08em #b44bff); }
 .k-me.hit-zap .k-hero { animation: h-shock 0.14s steps(1) infinite; } @keyframes h-shock { 0% { filter: brightness(2.6) saturate(0.3) drop-shadow(0 0 0.1em #ffe23a); } 50% { filter: brightness(0.35) drop-shadow(0 0 0.12em #22b8dc); } }
 .k-ouch { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(230,20,40,0.6)); animation: h-ouch 0.5s ease-out both; } .k-ouch.poison { background: radial-gradient(ellipse at center, transparent 45%, rgba(90,190,20,0.6)); } .k-ouch.sting { background: radial-gradient(ellipse at center, transparent 45%, rgba(150,50,230,0.55)); } .k-ouch.zap { background: radial-gradient(ellipse at center, transparent 45%, rgba(255,226,58,0.6)); } @keyframes h-ouch { to { opacity: 0; } }
+/* ───────── Final Challenge ───────── */
+.fin-rule { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 4px; font-weight: 700; font-size: 15px; } .fin-rule span { padding: 3px 12px; border-radius: 99px; background: rgba(0,0,0,0.35); } .fin-rule b { color: var(--color-xp); }
+.fin-rule span.on { background: var(--color-xp); color: #2d1b10; } .fin-rule span.on b { color: inherit; }
+.milestone-card.over :is(.milestone-typing-area, .milestone-stats, .keyboard, .fin-rule) { display: none; } .milestone-card.over { max-height: 96vh; padding: 20px 32px; }
+.fin-sum { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0; font: 600 19px 'Fredoka', cursive; } .fin-sum span { padding: 8px 16px; border-radius: 14px; background: rgba(0,0,0,0.35); } .fin-sum small { display: block; font: 700 14px 'Nunito', sans-serif; color: var(--color-text-dim); } .fin-sum b { font-size: 30px; } .fin-sum i { font-style: normal; font-size: 28px; }
+.fin-sum .got { background: rgba(255,215,0,0.16); border: 2px solid var(--color-xp); display: flex; gap: 16px; } .fin-sum .got b { color: var(--color-xp); }
+#milestone-result h3 { color: var(--color-xp); font-size: 21px; margin: 12px 0 6px; } .fin-got { font-weight: 700; margin: 4px 0; }
+#milestone-result ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } #milestone-result li { display: grid; grid-template-columns: 1fr 90px 80px; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 12px; background: rgba(0,0,0,0.28); font-size: 18px; text-align: left; } #milestone-result li small { color: var(--color-text-dim); font-size: 14px; margin-left: 6px; } #milestone-result li > b { text-align: right; white-space: nowrap; } #milestone-result li.more > b { color: #8df08f; } #milestone-result li.less > b { color: #ffab91; }
+.fin-try { display: grid; grid-template-columns: 1fr 1fr 180px; align-items: center; gap: 18px; margin: 10px 0 16px; padding: 10px 14px; border-radius: 12px; border: 2px dashed rgba(255,215,0,0.5); font-weight: 700; text-align: left; } .fin-try input { display: block; width: 100%; height: 26px; accent-color: var(--color-xp); } .fin-try output { float: right; color: var(--color-xp); } #fin-pay { display: flex; justify-content: flex-end; gap: 14px; font-size: 18px; white-space: nowrap; color: var(--color-xp); }
+#milestone-result .button-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+body.small:not(.side) .milestone-card { padding: 12px 14px; width: 97vw; box-sizing: border-box; } body.small .milestone-card h1 { font-size: 24px; } body.small .milestone-stats { gap: 6px; } body.small .milestone-stat { padding: 6px 4px; } body.small .milestone-stat .value { font-size: 18px; } body.small .fin-rule { font-size: 12px; gap: 5px; } body.small .fin-rule span { padding: 2px 8px; }
+body.small .fin-sum { gap: 6px; font-size: 14px; margin: 6px 0; } body.small .fin-sum span { padding: 5px 9px; } body.small .fin-sum b { font-size: 20px; } body.small .fin-sum small { font-size: 12px; } body.small .fin-sum i { font-size: 18px; } body.small #milestone-result li { font-size: 14px; padding: 6px 9px; grid-template-columns: 1fr 62px 54px; gap: 6px; } body.small #milestone-result li small { display: block; margin: 0; font-size: 12px; }
+body.small .fin-try { grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 14px; } body.small #fin-pay { grid-column: 1 / 3; justify-content: center; } body.small #milestone-result .btn { font-size: 16px; padding: 10px 16px; }
 /* ───────── Coins, quests, shop, finds and the character page ───────── */
 .coin { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #ffe46b 0 38%, #e8a81c 40% 52%, #ffd23a 54%); box-shadow: inset 0 0 0 0.07em #a86a08, inset 0.1em 0.12em 0 0.07em rgba(255,255,255,0.55); }
 button.hud-block { border: 2px solid var(--color-xp); color: var(--color-text); cursor: pointer; font: 600 18px 'Fredoka', cursive; background: var(--color-panel-light); border-radius: 12px; padding: 6px 14px; white-space: nowrap; }
@@ -2533,6 +2593,7 @@ body.small #w-score { order: 4; margin-left: auto; }
     <button class="btn success" id="mh-play">🗺️ Level Map <kbd>ENTER</kbd></button>
   </div>
   <div class="mh-path" id="mh-path"></div>
+  <div class="mh-fam" id="mh-fam"></div>
   <div class="mh-cards">
     <section class="mh-card"><h2>✅ What I've done</h2><ul id="mh-did"></ul></section>
     <section class="mh-card"><h2>➡️ What's next</h2><ul id="mh-next"></ul></section>
@@ -2679,13 +2740,16 @@ body.small #w-score { order: 4; margin-left: auto; }
   <div class="milestone-card">
     <h1>👑 Final Challenge!</h1>
     <div class="reward-teaser" id="milestone-reward-teaser"></div>
+    <div class="fin-rule" id="milestone-rule"></div>
     <div class="milestone-typing-area" id="milestone-typing-area"></div>
     <div class="milestone-stats">
       <div class="milestone-stat"><div class="label">GWAM</div><div class="value" id="milestone-gwam">0</div></div>
       <div class="milestone-stat"><div class="label">Accuracy</div><div class="value" id="milestone-acc">100%</div></div>
       <div class="milestone-stat"><div class="label">Time</div><div class="value" id="milestone-time">0s</div></div>
+      <div class="milestone-stat"><div class="label">Reward</div><div class="value" id="milestone-pay">–</div></div>
     </div>
     <div class="keyboard" id="kb-milestone"></div>
+    <div class="hidden" id="milestone-result"></div>
   </div>
 </div>
 
@@ -2740,6 +2804,7 @@ body.small #w-score { order: 4; margin-left: auto; }
     <div class="k-group">
       <button class="icon-btn" id="st-gear" title="My dino and its gear (C)" disabled>🗡️</button>
       <button class="icon-btn" id="st-stats" title="Stats">📊</button>
+      <button class="icon-btn" id="st-guide" title="Guide: a page for each dinosaur and each level">📚</button>
     </div>
     <button class="icon-btn" data-music title="Music on or off">🎵</button>
     <div class="k-group"><button class="icon-btn" id="st-home" title="My progress">📖</button><button class="icon-btn" id="st-players" title="All players">👥</button></div>
@@ -2748,7 +2813,7 @@ body.small #w-score { order: 4; margin-left: auto; }
   <div class="st-bottom">
     <div class="st-side" id="st-quests"></div>
     <div class="st-side" id="st-runs"></div>
-    <div class="st-side"><small>Coming up for your dino</small><ul id="st-next"></ul><button class="btn secondary" id="st-practice">🔤 Typing practice</button></div>
+    <div class="st-side"><small>Coming up for your dino</small><ul id="st-next"></ul><button class="btn secondary" id="st-practice">🔤 Typing practice</button><button class="btn secondary hidden" id="st-final">👑 Final Challenge</button></div>
   </div>
 </div>
 
@@ -2762,6 +2827,7 @@ body.small #w-score { order: 4; margin-left: auto; }
       <div class="k-group">
         <button class="icon-btn" data-touch-keys title="Keys on the screen">⌨️</button>
         <button class="icon-btn" data-music title="Music on or off">🎵</button>
+        <button class="icon-btn" id="k-zoom" title="See the whole map (or turn the mouse wheel)">🔍</button>
         <button class="icon-btn" data-pause title="Pause (Esc)">⏸️</button>
         <button class="icon-btn" id="k-home" title="Level map">🗺️</button>
       </div>
@@ -2806,6 +2872,13 @@ body.small #w-score { order: 4; margin-left: auto; }
 <div id="screen-family" class="screen">
   <div class="panel-header"><h2>🦖 My Dinosaurs</h2><button class="close-btn" id="family-close">✕</button></div>
   <div id="family-body"></div>
+</div>
+
+<!-- ─────────── Panel: The guide ─────────── -->
+<div id="screen-guide" class="screen">
+  <div class="panel-header"><h2>📚 Guide</h2><button class="close-btn" id="guide-close">✕</button></div>
+  <div class="g-tabs" id="guide-tabs"></div>
+  <div class="g-body"><div class="g-list" id="guide-list"></div><div class="g-page" id="guide-page"></div></div>
 </div>
 
 <!-- ─────────── Screen: The Time Mage ─────────── -->
@@ -3418,7 +3491,7 @@ function drawEgg(el) { if (el.dataset.egg !== gameState.selectedDino) { el.datas
   });
   // What each dino does better than the others in a fight, from the hatch on
   const perks = {
-    trex:         ["🦷", "Mega Bite", "Every third hit is a double hit"],
+    trex:         ["🦷", "Strong Jaws", "Every third hit is a double hit"],
     triceratops:  ["❤️", "Thick Skin", "20 more health"],
     pterodactyl:  ["🪽", "Wings", "Flies right over water"],
     velociraptor: ["⚡", "Lightning Legs", "The fastest runner of all"],
@@ -3676,7 +3749,7 @@ let activeScreen = "screen-title";
 let paused = false;
 let frozenAt = 0; // when everything stopped, or 0 while the game is running
 
-const PANELS = ["screen-stats", "screen-equipment", "screen-roadmap", "screen-shop", "screen-family"];
+const PANELS = ["screen-stats", "screen-equipment", "screen-roadmap", "screen-shop", "screen-family", "screen-guide"];
 function panelOpen() {
   return PANELS.some(id => document.getElementById(id).classList.contains("active"));
 }
@@ -5701,8 +5774,11 @@ let milestone = { target: "", typedIndex: 0, errors: 0, timer: null };
 
 function startFinalChallenge() {
   const dino = getDino();
-  milestone.target = dino.facts[0];
-  document.getElementById("milestone-reward-teaser").textContent = "Type this last sentence to become the " + getCurrentEvolution(dino).name + "! 👑";
+  const again = !!gameState.finishedAt; // the first time it is always the same sentence
+  milestone.target = again ? pick(dino.facts.filter(f => f !== milestone.target)) : dino.facts[0];
+  document.getElementById("milestone-result").classList.add("hidden");
+  document.querySelector(".milestone-card").classList.remove("over");
+  document.getElementById("milestone-reward-teaser").textContent = again ? `Beat your best: ${(gameState.finalBest || { xp: 0 }).xp} XP!` : "Type this last sentence to become the " + getCurrentEvolution(dino).name + "! 👑";
   buildKeyboard("kb-milestone");
   startMilestoneTyping();
   showScreen("screen-milestone");
@@ -5711,6 +5787,7 @@ function startFinalChallenge() {
 function startMilestoneTyping() {
   milestone.typedIndex = 0;
   milestone.errors = 0;
+  document.getElementById("milestone-pay").textContent = "–";
   typing.setTarget(milestone.target); // also resets the clock
   renderMilestone();
   typing.typedIndex = 0;
@@ -5761,21 +5838,7 @@ function updateMilestoneStats() {
     ? Math.round((chars / (chars + milestone.errors)) * 100)
     : 100;
   document.getElementById("milestone-acc").textContent = acc + "%";
-}
-
-function finishGame() {
-  updateMilestoneStats(); // leave the final numbers showing
-  clearInterval(milestone.timer);
-  typing.stop();
-  gameState.finishedAt = Date.now();
-  gameState.xp = 0;
-  saveGame();
-  playLevelUp();
-  setTimeout(() => {
-    if (activeScreen !== "screen-milestone") return;
-    showMyHome();
-    celebrate();
-  }, 900);
+  drawFinalPay(gwam);
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -7025,7 +7088,7 @@ Object.assign(FOES, {
   razorclaw:  elite("raptor",   { name: "Razorclaw",  hp: 5,  size: 1.75, reach: 3.1, near: 1.5, zone: 1.3,  ouch: "🐾 Slashed!", help: ["raptor", "raptor"] }),
   queenhiss:  elite("snake",    { name: "Queen Hiss", hp: 6,  size: 1.8,  speed: 0.75, zone: 1.9, bite: 2, help: ["snake", "snake"] }),
   stormtail:  elite("scorpion", { name: "Stormtail",  hp: 6,  size: 1.8,  reach: 1.9, near: 1.7, zone: 2.3, help: ["raptor", "scorpion"] }),
-  stonehide:  elite("carno",    { name: "Stonehide",  hp: 7,  size: 2,    near: 1.7, zone: 1.15, armor: "rock" }),
+  stonehide:  elite("carno",    { name: "Stonehide",  hp: 7,  size: 2.7,  reach: 3.8, near: 2.1, zone: 1.5, armor: "rock", moves: ["smash"], eager: [0.6, 0.3] }),
   ironjaw:    elite("carno",    { name: "Ironjaw",    hp: 7,  size: 2,    near: 1.7, zone: 1.15, armor: "laser" }),
   shadowfang: elite("raptor",   { name: "Shadowfang", hp: 9,  size: 1.9,  speed: 2.1, reach: 3.3, near: 1.5, zone: 1.4, ouch: "🌑 Slashed!", help: ["snake", "scorpion"] }),
   deepmaw:    elite("shark",    { name: "Deepmaw",    base: "deepmaw", hp: 8, size: 2.2, speed: 1.5, reach: 3.6, near: 1.6, zone: 1.45, ouch: "🌊 Swallowed!", help: ["shark", "eel"] })
@@ -7092,8 +7155,8 @@ const STAGE = { name: "Wild Jungle", levels: [
   { id: "1-5", name: "Laser Copy", skill: "type", also: ["copy"], calm: 3, max: 4, gap: 3.2, pace: 0.8, elite: "ironjaw*laser", foes: ["raptor", "snake", "raptor", "carno*laser", "snake", "scorpion", "stalker", "raptor", "snake", "carno*laser", "scorpion", "stalker", "snake", "raptor", "carno*laser", "snake", "scorpion", "stalker"],
     goal: "Type the words to attack! Melt heavy armor with a copied code.",
     words: [["bit", "file", "key", "zip", "link", "menu", "type", "hit"], ["robot", "pixel", "click", "print", "phone", "input"], ["button", "number", "energy", "rocket", "online", "mobile"], ["computer", "internet", "printer", "monitor", "printing", "helicopter"]],
-    how: [["Laser", "Armored critters: run to the laser computer and press Space."], ["Ctrl + C, V", "Copy the secret code, paste it in the empty box, press Enter. ZAP!"], ["Traps", "Press <b>5</b> to set a trap where you stand. Walk with <b>W A S D</b>, also while you type."]],
-    tips: [["Laser", "Armored critter? Run to the computer, press Space."], ["Ctrl + C, V", "Copy the code, paste it in the box, press Enter."], ["Traps", "Press 5. It holds the first critter that steps in."]],
+    how: [["Laser", "Armored critters: run to the laser computer and press Space."], ["Ctrl + C, V", "Copy the secret code, paste it in the empty box, press Enter. ZAP!"], ["Traps", "Press <b>8</b> to set a trap where you stand. Walk with <b>W A S D</b>, also while you type."]],
+    tips: [["Laser", "Armored critter? Run to the computer, press Space."], ["Ctrl + C, V", "Copy the code, paste it in the box, press Enter."], ["Traps", "Press 8. It holds the first critter that steps in."]],
     map: ["##E#######E##",
           "#...........#",
           "#..^.....^..#",
@@ -7219,9 +7282,11 @@ function renderStages() {
   kEl("st-card").innerHTML = `<small>Stage 1 · ${STAGE.name} · Level ${i + 1} of ${STAGE.levels.length}</small><h2>${l.boss ? "👹 " : i + 1 + ". "}${l.name} ${starRow(save.stars[l.id] || 0, "big")}</h2>
     <p class="st-goal">${forTouch(l.goal)}</p>
     <p class="st-skills">${[l.skill, ...(l.also || [])].map(s => `<span>${SKILLS[s].icon} ${SKILLS[s].name}</span>`).join("")}</p>
-    <button class="btn success st-play" id="st-play" ${open ? "" : "disabled"}>${open ? forTouch("Press <kbd>ENTER</kbd> to play") : "🔒 Beat level " + i + " first"}</button>`;
+    <button class="btn success st-play" id="st-play" ${open ? "" : "disabled"}>${open ? forTouch("Press <kbd>ENTER</kbd> to play") : "🔒 Beat level " + i + " first"}</button><button class="st-more" id="st-more">📚 About this level</button>`;
   kEl("st-play").addEventListener("click", () => { ensureAudio(); startArena(chosenLevel); });
+  kEl("st-more").addEventListener("click", () => openGuide("levels", chosenLevel));
   placeCard();
+  kEl("st-final").classList.toggle("hidden", !gameState.finishedAt);
   kEl("st-next").innerHTML = comingUp(journey()).filter(n => !n.level && !n.battle).slice(0, 2).map(n => `<li><span>${n.text}</span><b>${n.when}</b></li>`).join("");
 }
 // The card hangs over the dino, and its tail points down at it
@@ -7428,7 +7493,9 @@ function beginLevel() {
   if (cam) { arena.cam = cam; follow(0); } // glides over from the card
   arena.last = performance.now();
   startFighting();
-  if (arena.traps && (gameState.trapsSet || 0) < 2) kSay("New: <b>traps!</b> Press <kbd>5</kbd> to set one where you stand.");
+  if (arena.traps && (gameState.trapsSet || 0) < 2) kSay("New: <b>traps!</b> Press <kbd>8</kbd> to set one where you stand.");
+  else if (gameState.milestones.hatched && !arena.level.boss && (gameState.movesUsed || 0) < 2 && (gameState.moveTold = (gameState.moveTold || 0) + 1) < 5) kSay(`New: your special move, <b>${myMove().name}!</b> Press <kbd>1</kbd> to use it.`);
+  else if (canZoom() && arena.level.id !== "1-1" && !gameState.zoomed && !touch.on && (gameState.zoomTold = (gameState.zoomTold || 0) + 1) < 3) kSay("New: turn the <b>mouse wheel</b> or press 🔍 to see the whole map!");
   else if (arena.portals.length && (gameState.portalsUsed || 0) < 2) kSay("New: <b>portals!</b> Walk into one and come out of the other.");
   if (document.hidden) setTimeout(pauseGame, 0);
 }
@@ -7455,10 +7522,45 @@ function sizeArena() {
   arena.tile = Math.max(20, Math.min(w / (wide + 0.6), (h - top - under) / (high + 0.6)));
   if (small) arena.tile = level.boss ? Math.max(15, Math.min(w / (wide + 0.1), (h - top) / high)) : clamp(Math.sqrt(w * (h - top - under)) / 12.5, 24, 40); // a smaller part of the map, so that nothing gets tiny
   arena.view = { l: 0, r: w, t: top, b: h - under };
-  Object.assign(kEl("k-world").style, { width: arena.w + "em", height: arena.h + "em", fontSize: arena.tile + "px" });
+  arena.closeTile = arena.tile;
+  arena.farTile = small ? arena.tile : Math.min(arena.tile, Math.max(16, Math.min(w / (arena.w + 0.2), (h - top - under) / (arena.h + 0.2)))); // small enough for the whole map
+  arena.zoom = zoomGoal();
+  kEl("k-world").style.setProperty("--near", arena.closeTile + "px"); // the words are this big at every zoom
+  kEl("k-zoom").classList.toggle("hidden", !canZoom());
+  setTile();
   arena.cam = null;
   follow(0);
 }
+/* ───────── Zoom: 0 is close to the dino, 1 is the whole map. Every player has their own ───────── */
+const canZoom = () => !!arena && arena.closeTile - arena.farTile > 1;
+const zoomGoal = () => canZoom() ? clamp(+gameState.zoom || 0, 0, 1) : 0;
+function setTile() {
+  const k = arena;
+  k.tile = k.closeTile * (k.farTile / k.closeTile) ** k.zoom;
+  Object.assign(kEl("k-world").style, { width: k.w + "em", height: k.h + "em", fontSize: k.tile + "px" });
+  for (const f of k.foes || []) { const tag = f.el.lastElementChild; f.tagW = tag.offsetWidth / k.tile; f.tagH = tag.offsetHeight / k.tile; }
+}
+function zoomTick(dt) {
+  const k = arena, goal = zoomGoal(), gap = goal - k.zoom;
+  if (!gap) return;
+  const lag = k.cam && [k.cam.x, k.cam.y], from = camGoal();
+  k.zoom = Math.abs(gap) < 0.01 ? goal : k.zoom + gap * (1 - Math.exp(-14 * dt));
+  setTile();
+  if (lag) { const to = camGoal(); k.cam = { x: to.x + lag[0] - from.x, y: to.y + lag[1] - from.y }; }
+}
+let zoomSave = 0;
+function setZoom(to) {
+  gameState.zoom = Math.round(clamp(to, 0, 1) * 100) / 100;
+  gameState.zoomed = true; // no need to tell about it any more
+  clearTimeout(zoomSave);
+  zoomSave = setTimeout(saveGame, 500);
+}
+kView.addEventListener("wheel", (e) => {
+  if (e.ctrlKey || arenaBusy() || arena.state !== "play" || !canZoom() || e.target.closest(".k-job")) return;
+  e.preventDefault();
+  setZoom((+gameState.zoom || 0) + clamp(e.deltaY * (e.deltaMode ? 33 : 1), -100, 100) / 400);
+}, { passive: false });
+kEl("k-zoom").addEventListener("click", () => { kEl("k-zoom").blur(); if (canZoom()) setZoom(gameState.zoom > 0.5 ? 0 : 1); });
 // Where the top left corner of the map goes on the screen
 function camGoal() {
   const { me, tile, view: v, w, h, level, state } = arena, W = w * tile, H = h * tile, edge = tile * 0.3;
@@ -7627,19 +7729,22 @@ function arenaTick(now) {
       const [ux, uy] = steer(), v = mySpeed() * dt, at = d.back ? ["x", "y"] : ["x0", "y0"], x = d[at[0]] + ux * v, y = d[at[1]] + uy * v;
       if (fits(x, y)) { d[at[0]] = x; d[at[1]] = y; }
     }
-    d.t = Math.min(1, d.t + dt / (0.18 + Math.max(0, Math.hypot(d.x - d.x0, d.y - d.y0) - 4) * 0.02));
+    d.t = Math.min(1, d.t + dt / (d.secs || 0.18 + Math.max(0, Math.hypot(d.x - d.x0, d.y - d.y0) - 4) * 0.02));
     me.x = d.x0 + (d.x - d.x0) * d.t; me.y = d.y0 + (d.y - d.y0) * d.t;
-    if (d.hit) for (const f of [...k.foes]) if (!d.done.has(f) && gapTo(f) < 1) { d.done.add(f); if (d.hit === "push") daze(f, 1.6, "push"); else hurtFoe(f, 1, d.hit); }
+    if (d.hit) for (const f of [...k.foes]) if (!d.done.has(f) && gapTo(f) < (d.wide || 1)) { d.done.add(f); if (d.hit === "push") daze(f, 1.6, "push"); else hurtFoe(f, 1, d.hit); }
     if (d.t >= 1 && d.foe && !d.done.has(d.foe) && k.foes.includes(d.foe)) { d.done.add(d.foe); hurtFoe(d.foe, 1, d.hit); } // a rock in the way does not make a double-click miss
     if (d.t >= 1) { // a pounce ends with a jump back to where it began
       k.dash = d.foe ? { x0: me.x, y0: me.y, x: d.x0, y: d.y0, t: 0, back: true, done: new Set() } : null;
       if (d.foe) sweep(320, 520, 0.14, 0.06);
+      if (d.land) d.land();
+      if (d.goal && !k.path.length && !k.then) k.path = kPath(Math.floor(d.goal[0]), Math.floor(d.goal[1])).path; // and the run goes on
     }
     moved = 1;
     if (arena !== k || k.state !== "play") return;
   }
   if (inWater(me) !== me.wet) getWet(me, !me.wet);
   follow(dt);
+  zoomTick(dt);
   if (moved > 0) k.walkedAt = k.clock;
   if (me.walking !== moved > 0) me.el.classList.toggle("walking", me.walking = moved > 0);
   me.el.style.transform = `translate(${me.x.toFixed(3)}em, ${me.y.toFixed(3)}em)`;
@@ -7648,6 +7753,7 @@ function arenaTick(now) {
   if (near !== k.near) { if (k.near) k.near.el.classList.remove("near"); if (near) near.el.classList.add("near"); k.near = near; }
   // clocks
   for (const p in k.cool) k.cool[p] = Math.max(0, k.cool[p] - dt);
+  moveTick(dt);
   k.fast = Math.max(0, k.fast - dt);
   k.safe = Math.max(0, k.safe - dt);
   k.slime = Math.max(0, (k.slime || 0) - dt);
@@ -7700,7 +7806,7 @@ function foeTick(dt) {
     f.stun = Math.max(0, f.stun - dt);
     if (f.rush) { // in the middle of a jump or a charge
       const r = f.rush;
-      r.t = Math.min(1, r.t + dt / def.fly);
+      r.t = Math.min(1, r.t + dt / flyOf(f));
       f.x = r.x0 + (r.x - r.x0) * r.t; f.y = r.y0 + (r.y - r.y0) * r.t;
       if (r.t >= 1) f.rush = null;
     } else if (f.push) { // sliding back from a shockwave
@@ -7710,7 +7816,7 @@ function foeTick(dt) {
     }
     trapped(f);
     f.biteIn = Math.max(0, (f.biteIn || 0) - dt);
-    if (inWater(f) !== !!f.wet) getWet(f, !f.wet);
+    if (!inAir(f) && inWater(f) !== !!f.wet) getWet(f, !f.wet);
     if ((f.mindIn = (f.mindIn || 0) - dt) <= 0) { f.mindIn = 4 + Math.random() * 4; f.swims = !!def.swim || Math.random() < 0.5; } // through the water, or around it
     if (f.state === "enter") {
       const [x, y] = f.inside, d = Math.hypot(x - f.x, y - f.y);
@@ -7718,10 +7824,10 @@ function foeTick(dt) {
     } else if (f.stun > 0) { /* dizzy */ }
     else if (f.state === "wind") {
       f.wait -= dt;
-      if (!f.launched && f.wait <= def.fly) launch(f);
+      if (!f.launched && f.wait <= flyOf(f)) launch(f);
       if (attackOf(f) === "charge" ? f.launched && !f.hit && hits(f) && passed(f) : f.wait <= 0 && hits(f)) { f.hit = true; hurtMe(f); }
       if (arena !== k || k.state !== "play") return;
-      if (f.state === "wind" && f.wait <= 0) { const again = hard && !f.hit && f.mode === "rush" && !f.twice; f.state = "rest"; f.wait = hard ? 0.4 : 1.6; endAttack(f); if (again) { f.twice = true; k.attackIn = 0; f.next = "rush"; } else f.twice = false; if (!f.hit && f.mode !== "blink" && behindCover(f)) { showFloatUp("🪨 Safe behind cover!", me.el); k.xp += 2; } else if (!f.hit && attackOf(f) !== "spit" && !reaches(f)) { showFloatUp("💦 Safe in the water!", me.el); k.xp += 2; } }
+      if (f.state === "wind" && f.wait <= 0) { const again = hard && !f.hit && (f.mode === "rush" || (f.mode === "smash" && f.mad)) && !f.twice; f.state = "rest"; f.wait = hard ? 0.4 : 1.6; endAttack(f); if (again) { f.twice = true; k.attackIn = 0; f.next = f.mode; } else f.twice = false; if (!f.hit && f.mode !== "blink" && f.mode !== "smash" && behindCover(f)) { showFloatUp("🪨 Safe behind cover!", me.el); k.xp += 2; } else if (!f.hit && attackOf(f) !== "spit" && !reaches(f)) { showFloatUp("💦 Safe in the water!", me.el); k.xp += 2; } }
     } else if (f.state === "rest") { if ((f.wait -= dt) <= 0) f.state = "walk"; }
     else if ((move = bossMove(f, gap, busy))) { startAttack(f, move === "base" ? null : move); busy = true; }
     else if (def.bite && gap < def.bite && f.biteIn <= 0 && !busy && !k.dash && !k.job && k.safe <= 0 && canAttack(f, "bite")) { startAttack(f, "bite"); busy = true; } // too close to a snake
@@ -7963,6 +8069,10 @@ function hurtMe(by, say = "") {
     const { ux, uy } = by.lane, side = (k.me.x - by.x) * uy - (k.me.y - by.y) * ux >= 0 ? 1 : -1, a = slide(uy * side, -ux * side, 1.1), b = slide(-uy * side, ux * side, 1.1), to = a[2] >= 0.6 || a[2] >= b[2] ? a : b;
     k.path = []; k.then = null;
     k.dash = { x0: k.me.x, y0: k.me.y, x: to[0], y: to[1], t: 0, done: new Set() };
+  } else if (how === "smash") { // the ground throws the player out from under it
+    const a = Math.atan2(k.me.y - by.y, k.me.x - by.x || 0.01), to = Array.from({ length: 8 }, (_, i) => slide(Math.cos(a + i * Math.PI / 4), Math.sin(a + i * Math.PI / 4), 2.2)).sort((p, q) => q[2] - p[2])[0];
+    k.path = []; k.then = null;
+    k.dash = { x0: k.me.x, y0: k.me.y, x: to[0], y: to[1], t: 0, done: new Set() };
   } else if (by && how !== "spit") { // it jumps back after a bite, far enough to finish a word
     const dx = by.x - k.me.x, dy = by.y - k.me.y, d = Math.hypot(dx, dy) || 1;
     for (let i = 0; i < 16; i++) nudge(by, dx / d * 0.15, dy / d * 0.15);
@@ -8034,7 +8144,7 @@ function startAttack(f, mode = null) {
     f.mark = kThing("k-danger charge", f.x, f.y, "<i></i><u></u>", -f.y * 10 - 3);
     Object.assign(f.mark.style, { width: lane.len + def.zone + "em", height: def.zone * 2 + "em", marginTop: -def.zone + "em", rotate: Math.atan2(lane.uy, lane.ux) + "rad" });
   } else if (how !== "spin" && how !== "bite") {
-    const at = how === "howl" ? f : me, zone = how === "howl" ? HOWL : how === "blink" ? BLINK : def.zone;
+    const at = how === "howl" ? f : me, zone = how === "howl" ? HOWL : how === "blink" ? BLINK : how === "smash" ? SMASH : def.zone;
     f.mark = kThing("k-danger " + how + (def.mark === "zap" ? " zap" : ""), at.x, at.y, "<i></i>", -at.y * 10 - 3);
     Object.assign(f.mark.style, { width: zone * 2 + "em", height: zone * 2 + "em", margin: -zone + "em" });
   }
@@ -8056,6 +8166,7 @@ function hits(f, open = false) { // open: the whole red area, cover or not
   const how = attackOf(f);
   if (how === "blink") return reaches(f) && Math.hypot(me.x - f.spot.x, me.y - f.spot.y) < BLINK;
   if (how === "howl") return !behindCover(f) && gapTo(f) < HOWL;
+  if (how === "smash") return reaches(f) && Math.hypot(me.x - f.spot.x, me.y - f.spot.y) < SMASH; // from above: no cover helps
   if ((!open && behindCover(f)) || (how !== "spit" && !reaches(f))) return false;
   if (how === "bite") return gapTo(f) < def.bite;
   if (how === "spin") return gapTo(f) < def.zone;
@@ -8066,7 +8177,7 @@ function hits(f, open = false) { // open: the whole red area, cover or not
 const passed = (f) => { const { me } = arena, l = f.lane; return !f.rush || (f.x - me.x) * l.ux + (f.y - me.y) * l.uy > -0.6; }; // the charge has come to the player
 // The blow itself
 function launch(f) {
-  const k = arena, { me } = k, def = FOES[f.kind], beast = f.el.querySelector(".k-beast"), ms = def.fly * 1000, air = f.air = {}, spot = f.spot, kind = attackOf(f);
+  const k = arena, { me } = k, def = FOES[f.kind], beast = f.el.querySelector(".k-beast"), ms = flyOf(f) * 1000, air = f.air = {}, spot = f.spot, kind = attackOf(f);
   f.launched = true;
   const dx = spot.x - f.x, dy = spot.y - f.y, d = Math.hypot(dx, dy) || 1, side = f.el.classList.contains("flip") ? -1 : 1;
   const done = (fn) => setTimeout(() => { if (arena === k && f.air === air) { f.air = null; fn(); } }, ms);
@@ -8094,6 +8205,7 @@ function launch(f) {
     done(() => { puff("k-splat" + zap, land.x, land.y, zap ? HIT_ART.zap : SPLAT, zap ? 500 : 1100, flies < 0.99 ? 250 : -land.y * 10 - 2); if (flies > 0.99 && !zap) pool(land.x, land.y);  tone(160, 0.12, "sine", 0.14); tone(110, 0.14, "triangle", 0.1, 0.05); });
   } else if (kind === "blink") dropIn(f, beast, ms, done);
   else if (kind === "howl") howl(f, ms);
+  else if (kind === "smash") { rushTo(d); groundSmash(f, beast, ms, done); }
   else if (kind === "spin") {
     beast.animate([{ transform: "rotate(0)" }, { transform: "scale(1.15) rotate(720deg)" }], { duration: ms + 160, easing: "ease-in-out" });
     puff("k-spin", f.x, f.y - 0.2, SPIN, ms + 200);
@@ -8123,7 +8235,8 @@ function endAttack(f) {
   f.el.classList.remove("angry", "biting", "special", "gone");
   if (f.mode === "bite") f.biteIn = 2.5; else if (FOES[f.kind].bite) f.moveOn = {}; // on to another place
   if (f.mark) { f.mark.remove(); f.mark = null; }
-  arena.attackIn = attackGap() * (hardOf(f) ? 0.55 : 1);
+  const eager = FOES[f.kind].eager || [1, 0.55]; // Beginner, Advanced
+  arena.attackIn = attackGap() * eager[hardOf(f) ? 1 : 0];
   if (arena.defend && arena.defend.foe === f) closeDefend();
 }
 function openDefend(d) {
@@ -8187,11 +8300,12 @@ function slide(dx, dy, far) {
   for (let s = far; s > 0.2; s -= 0.1) { const x = me.x + dx / d * s, y = me.y + dy / d * s; if (fits(x, y)) return [x, y, s]; }
   return [me.x, me.y, 0];
 }
-// A jump to the side, or back where there is no room. The attack misses and leaves the critter dizzy
+// A jump out of the red: forward on the run, else the closest way. The attack misses and leaves the critter dizzy
 function avoid() {
   const k = arena, { me } = k, d = k.defend, f = d.foe;
   const [dx, dy] = f ? [f.x - me.x || 0.01, f.y - me.y] : [0, -1]; // where the attack comes from
-  const to = wayOut(dx, dy), act = !f && k.wave.act;
+  const run = heading(), to = (run && wayAhead(run)) || wayOut(dx, dy), act = !f && k.wave.act;
+  const goal = f && run && !k.then && k.path[k.path.length - 1], on = goal && (goal[0] - to[0]) * run[0] + (goal[1] - to[1]) * run[1] > 0.5; // the place that was clicked is still ahead
   closeDefend();
   k.path = []; k.then = null;
   k.saves = (k.saves || 0) + 1;
@@ -8204,8 +8318,8 @@ function avoid() {
     daze(f, 1.8, "avoid");
   }
   k.safe = Math.max(k.safe, 0.7);
-  k.dash = { x0: me.x, y0: me.y, x: to[0], y: to[1], t: 0, done: new Set() };
-  face(dx, dy);
+  k.dash = { x0: me.x, y0: me.y, x: to[0], y: to[1], t: 0, done: new Set(), goal: on ? goal : null };
+  face(...(run || [dx, dy]));
   if (!f) waveAvoided(act);
   showFloatUp(act === "jump" ? "⬆️ JUMPED!" : act === "duck" ? "⬇️ DUCKED!" : "💨 AVOIDED!", me.el, true);
   tone(300, 0.12, "sine", 0.12); tone(700, 0.1, "sine", 0.1, 0.05);
@@ -8213,14 +8327,14 @@ function avoid() {
 
 // A double-click: jump onto the critter and back. It works on the run too, and the run goes on
 const POUNCE = 4.8, RUN_POUNCE = 9; // on the run it reaches everything around
-function pounce(foe) {
+function pounce(foe, how = "double") {
   const k = arena, dx = foe.x - k.me.x, dy = foe.y - k.me.y, gap = gapTo(foe);
   let to = null;
   for (let s = Math.max(0, gap - 0.7); s >= 0 && !to; s -= 0.1) { const x = k.me.x + dx / (gap || 1) * s, y = k.me.y + dy / (gap || 1) * s; if (fits(x, y)) to = [x, y]; }
   lunge(dx, dy);
   k.pounce = null;
-  k.dash = { x0: k.me.x, y0: k.me.y, x: (to || [k.me.x])[0], y: (to || [0, k.me.y])[1], t: 0, hit: "double", foe, done: new Set(k.foes.filter(f => f !== foe)) };
-  practiceSkill("dbl");
+  k.dash = { x0: k.me.x, y0: k.me.y, x: (to || [k.me.x])[0], y: (to || [0, k.me.y])[1], t: 0, hit: how, foe, done: new Set(k.foes.filter(f => f !== foe)) };
+  if (how === "double") practiceSkill("dbl");
 }
 // Where the keys that are held down lead
 function steer() {
@@ -8324,7 +8438,7 @@ function attack(f) {
   f.plain = f.exact ? f.word.toLowerCase().replace(/[^a-z]/g, "") : f.word; f.word = null;
   k.combo++;
   const bite = hasPerk("trex") && k.combo % 3 === 0, damage = k.fast > 0 || bite ? 2 : 1;
-  if (bite && f.hp > 1) showFloatUp("🦷 MEGA BITE!", seen(f));
+  if (bite && f.hp > 1) showFloatUp("🦷 DOUBLE HIT!", seen(f));
   if (hasPerk("ankylosaurus")) for (const o of k.foes) if (o !== f && Math.hypot(o.x - k.me.x, o.y - k.me.y) < 2.6) {
     const a = o.x - k.me.x, b = o.y - k.me.y, c = Math.hypot(a, b) || 1;
     daze(o, 1);
@@ -8348,7 +8462,7 @@ function portalTick() {
   gameState.portalsUsed = (gameState.portalsUsed || 0) + 1;
   sweep(300, 900, 0.22, 0.09); sweep(900, 500, 0.2, 0.06, 0.16);
 }
-/* ───────── Traps: key 5 sets one at the player's feet. It holds the first critter that steps on it ───────── */
+/* ───────── Traps: key 8 sets one at the player's feet. It holds the first critter that steps on it ───────── */
 const TRAP_WAIT = 12, TRAPS = 3;
 const TRAP = `<svg viewBox="0 0 100 60"><ellipse cx="50" cy="38" rx="44" ry="18" fill="#59616b" stroke="#23282e" stroke-width="4"/><ellipse cx="50" cy="37" rx="28" ry="10" fill="#2e343b"/><circle cx="50" cy="37" r="7" fill="#ff5a4a" stroke="#23282e" stroke-width="3"/><path class="jaw" d="M6 38L14 14L22 30L30 9L39 26L50 6L61 26L70 9L78 30L86 14L94 38Q50 12 6 38Z" fill="#cfd8e0" stroke="#23282e" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
 function setTrap() {
@@ -8371,7 +8485,7 @@ function trapTick(dt) {
 function trapped(f) {
   const { traps: t } = arena, ax = f.px ?? f.x, ay = f.py ?? f.y;
   f.px = f.x; f.py = f.y;
-  if (!t || !t.set.length || f.state === "enter") return;
+  if (!t || !t.set.length || f.state === "enter" || inAir(f)) return;
   const dx = f.x - ax, dy = f.y - ay, l = dx * dx + dy * dy, feet = 0.2 + FOES[f.kind].size * 0.4;
   for (const o of t.set) { // the way since the last look
     const s = l ? clamp(((o.x - ax) * dx + (o.y - ay) * dy) / l, 0, 1) : 0;
@@ -8679,7 +8793,7 @@ document.addEventListener("keydown", (e) => {
   const k = arena;
   if (k.state === "intro") { if (e.defaultPrevented) return; if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); if (!e.repeat) beginLevel(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || k.state !== "play") return; // prevented: it was a letter of a word
-  if (!k.job && !(e.shiftKey && !/^\d$/.test(e.key)) && /^Digit[1-5]$/.test(e.code)) { e.preventDefault(); if (!e.repeat) useItem(+e.code.slice(5) - 1); return; }
+  if (!k.job && !(e.shiftKey && !/^\d$/.test(e.key)) && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); const n = +e.code.slice(5); if (e.repeat) return; if (n < ITEM_KEY) useMove(n - 1); else useItem(n - ITEM_KEY); return; }
   if (k.job) { if (e.key.startsWith("Arrow") && !e.target.closest("input")) { e.preventDefault(); closeJob(); } return; }
   const power = k.level.powers && /^Key[QWER]$/.test(e.code) ? e.code.slice(3) : null;
   if (power) { e.preventDefault(); if (!e.repeat) usePower(power); return; }
@@ -8862,6 +8976,7 @@ function leaveArena(then) {
   nextFind();
 }
 for (const [id, fn] of [["st-gear", toggleEquip], ["st-stats", toggleStats], ["st-home", showMyHome], ["st-players", showHome], ["k-home", () => leaveArena(() => showStages(stageSave().at))],
+  ["st-final", () => startFinalChallenge()],
   ["st-practice", () => gameState.milestones.hatched ? startFeeding() : startIncubation()]]) kEl(id).addEventListener("click", fn);
 /* ────────────────────────────────────────────────────────────────────────────
    BOSSES IN ADVANCED
@@ -8869,6 +8984,7 @@ for (const [id, fn] of [["st-gear", toggleEquip], ["st-stats", toggleStats], ["s
    hit, words with big letters or signs in them, and moves of their own:
    blink  gone, and a moment later it drops down on the player
    rush   a long bull rush, twice in a row when it misses. A hit throws the player up in the air
+   smash  a huge jump that comes down on the player and shakes the ground all around. Stonehide does it in Beginner too
    howl   blows typed letters away and leaves the player silent for a moment
    immune: what does nothing to it
    ────────────────────────────────────────────────────────────────────────── */
@@ -8876,17 +8992,20 @@ const HARD = {
   razorclaw:  { twist: "caps",  moves: ["blink"], immune: ["slow"] },
   queenhiss:  { twist: "signs", moves: ["howl"], immune: ["push"] },
   stormtail:  { twist: "caps",  moves: ["blink", "howl"], immune: ["slow", "push"], toss: true },
-  stonehide:  { twist: "signs", moves: ["rush"], immune: ["rock", "push"] },
+  stonehide:  { twist: "signs", moves: ["smash", "rush"], immune: ["rock", "push"] },
   ironjaw:    { twist: "caps",  moves: ["rush", "howl"], immune: ["trap", "slow"] },
   deepmaw:    { twist: "caps",  moves: ["blink", "rush", "howl"], immune: ["slow", "push"], tease: "dives under you, bull rushes, blows your letters away" },
   shadowfang: { twist: "both",  moves: ["blink", "rush", "howl"], immune: ["slow", "trap", "roar"] }
 };
 const hardOf = (f) => isAdvanced() && HARD[f.kind] || null;
-const HARD_SPEED = 1.45, BLINK = 1.5, HOWL = 6.5;
-const HARD_WARN = { blink: 0.85, howl: 1 }; // the time to get away, next to the usual time
+const HARD_SPEED = 1.45, BLINK = 1.5, HOWL = 6.5, SMASH = 2.7, SMASH_FLY = 0.9;
+const flyOf = (f) => f.mode === "smash" ? SMASH_FLY : FOES[f.kind].fly;
+const inAir = (f) => !!f.rush && f.mode === "smash"; // over water, over traps
+const HARD_WARN = { blink: 0.85, howl: 1, smash: 1 }; // the time to get away, next to the usual time
 const MOVES = {
   blink: { ouch: "🌀 Ambushed!", tease: "teleports" },
   rush:  { ouch: "🐂 Bull rush!", tease: "bull rushes" },
+  smash: { ouch: "🪨 Smashed!", tease: "jumps up and smashes the ground" },
   howl:  { ouch: "", tease: "blows your letters away" }
 };
 const bossTeaser = (kind) => isAdvanced() ? "It " + (HARD[kind].tease || HARD[kind].moves.map(m => MOVES[m].tease).join(", ")) : "Elite boss!";
@@ -8896,9 +9015,9 @@ function meetBoss(f) {
 }
 // What it does next, or "" when it can do nothing yet. "base" is the attack of its kind
 function bossMove(f, gap, busy) {
-  const k = arena, h = hardOf(f);
+  const k = arena, def = FOES[f.kind], h = hardOf(f) || (def.moves && def);
   if (!h || busy || k.dash || k.job || k.air > 0 || k.safe > 0 || k.attackIn > 0 || f.calm > 0) return "";
-  const can = h.moves.filter(m => m === "blink" ? reaches(f) && gap > 1.2 && (!seaOnly(f) || inWater(k.me)) : m === "rush" ? gap < 9 && canAttack(f, "charge") : gap < HOWL && !behindCover(f));
+  const can = h.moves.filter(m => m === "blink" ? reaches(f) && gap > 1.2 && (!seaOnly(f) || inWater(k.me)) : m === "smash" ? !f.off && reaches(f) && gap < 8.5 : m === "rush" ? gap < 9 && canAttack(f, "charge") : gap < HOWL && !behindCover(f));
   if (gap < FOES[f.kind].reach && canAttack(f)) can.push("base");
   const next = can.includes(f.next) ? f.next : pick(can.length > 1 ? can.filter(m => m !== f.lastMove) : can) || "";
   if (next) { f.lastMove = next; f.next = null; }
@@ -8974,6 +9093,21 @@ function dropIn(f, beast, ms, done) {
   sweep(900, 200, 0.25, 0.1, 0, "triangle");
   done(() => { puff("k-claws", f.spot.x, f.spot.y - 0.3, CLAWS); puff("k-dust", f.spot.x, f.spot.y); thump(0.18); shake(); });
 }
+// High up, and down on the spot where the player was. The shadow shows where it comes down
+function groundSmash(f, beast, ms, done) {
+  const { x, y } = f.spot, up = 5 / FOES[f.kind].size, shade = kThing("k-shade smash", x, y, "", -y * 10 - 2);
+  shade.animate([{ scale: "0.2", opacity: 0.2 }, { scale: "1", opacity: 1 }], { duration: ms, fill: "both", easing: "ease-in" });
+  setTimeout(() => shade.remove(), ms);
+  puff("k-dust", f.x, f.y); thump(0.12);
+  beast.animate([{ transform: "scale(1.2, 0.7)" }, { transform: `translateY(${-up}em) scale(0.95, 1.1) rotate(-8deg)`, offset: 0.5, easing: "ease-in" }, { transform: "translateY(0) scale(1.3, 0.62)", offset: 0.88 }, { transform: "none" }], { duration: ms / 0.88, easing: "ease-out" });
+  sweep(220, 560, 0.4, 0.09, 0, "triangle"); sweep(560, 90, 0.4, 0.1, 0.45, "triangle");
+  done(() => {
+    puff("k-quake", x, y, "<i></i><i></i>", 650, -y * 10 - 1);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = SMASH * 0.75; puff("k-dust", x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8); }
+    for (const [a, b] of [[-1.2, 0.2], [1.2, 0.2], [0, 0.9]]) puff("k-chips", x + a, y + b, "<i></i><i></i><i></i><i></i>", 450);
+    thump(0.24); thump(0.16, 0.12); shake(2.2);
+  });
+}
 function howl(f, ms) {
   playGrowl();
   for (let i = 0; i < 3; i++) setTimeout(() => { if (arena && arena.foes.includes(f)) puff("k-howl", f.x, f.y - 0.4, "", 700); }, i * ms / 3);
@@ -8984,6 +9118,7 @@ function shake(hard = 1) {
 }
 Object.assign(ATTACK_SOUND, {
   blink: () => { sweep(1200, 300, 0.3, 0.09); sweep(300, 900, 0.3, 0.06, 0.35); },
+  smash: () => { sweep(110, 70, 0.4, 0.15, 0, "triangle"); sweep(120, 240, 0.35, 0.1, 0.4, "triangle"); },
   howl: () => { sweep(140, 320, 0.6, 0.12, 0, "triangle"); }
 });
 // Typed letters fly off all the words, and no key works for a moment
@@ -9020,7 +9155,30 @@ function flyTick(dt) {
   me.el.classList.remove("tossed");
   puff("k-dust", me.x, me.y); thump(0.16); shake();
 }
-/* ───────── AVOID: the closest free ground outside of everything that is red ───────── */
+/* ───────── AVOID: on the run it throws you forward, standing still it takes the closest way. Always out of everything that is red ───────── */
+// Which way the player is running, with the keys or after a click
+function heading() {
+  const k = arena, { me } = k, [x, y] = steer();
+  if (x || y) return [x, y];
+  const to = k.path.find(([a, b]) => Math.hypot(a - me.x, b - me.y) > 0.3);
+  if (!to || steering.length) return null;
+  const d = Math.hypot(to[0] - me.x, to[1] - me.y);
+  return [(to[0] - me.x) / d, (to[1] - me.y) / d];
+}
+const redEdge = (x, y) => [[0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].filter(([p, q]) => inDanger(x + p, y + q, true)).length; // 0: well clear of it
+// Forward, or as straight as there is room
+function wayAhead([ux, uy]) {
+  const k = arena, { me } = k, base = Math.atan2(uy, ux), wet = inWater(me);
+  let best = null, low = Infinity;
+  for (let i = -4; i <= 4; i++) for (let r = 2.4; r < 9; r += 0.3) {
+    const a = base + i * Math.PI / 12, x = me.x + Math.cos(a) * r, y = me.y + Math.sin(a) * r;
+    if (!fits(x, y) || inDanger(x, y, true) || k.portals.some(p => Math.hypot(p.x - x, p.y - y) < 0.7)) continue;
+    const crowd = k.foes.filter(f => f !== (k.defend || {}).foe && Math.hypot(f.x - x, f.y - y) < 1).length;
+    const cost = r + Math.abs(i) * 0.7 + redEdge(x, y) * 0.7 + crowd * 1.5 + (!wet && inWater({ x, y }) ? 2 : 0);
+    if (cost < low) { low = cost; best = [x, y]; }
+  }
+  return best;
+}
 function inDanger(x = arena.me.x, y = arena.me.y, open = false) {
   const { me, defend, wave } = arena, a = me.x, b = me.y;
   me.x = x; me.y = y;
@@ -9035,7 +9193,7 @@ function wayOut(dx, dy) {
     for (let i = 0; i < 24; i++) {
       const a = i / 24 * Math.PI * 2, x = me.x + Math.cos(a) * r, y = me.y + Math.sin(a) * r;
       if (!fits(x, y) || (!wet && inWater({ x, y })) || inDanger(x, y, true) || k.portals.some(p => Math.hypot(p.x - x, p.y - y) < 0.7)) continue;
-      const edge = [[0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].filter(([p, q]) => inDanger(x + p, y + q, true)).length; // well clear of it
+      const edge = redEdge(x, y);
       const crowd = k.foes.filter(f => f !== (k.defend || {}).foe && Math.hypot(f.x - x, f.y - y) < 1).length;
       const side = Math.abs(Math.cos(a) * dy / d - Math.sin(a) * dx / d); // 1: to the side, 0: toward it or away from it
       spots.push([x, y, r + edge * 0.5 + crowd - side * 0.4 + (Math.sign(Math.cos(a) * dy - Math.sin(a) * dx) === turn ? 0 : 0.2)]);
@@ -9541,7 +9699,7 @@ function nextFind() {
   } else if (find.item) {
     const it = ITEMS[find.item];
     box.innerHTML = `<div class="card find-card"><small>You found a power-up!</small><div class="find-art">${it.icon}</div><h1>${it.name}</h1><p>${it.text}</p>
-      <p>${forTouch(`It goes on your belt. Press <kbd>${Object.keys(ITEMS).indexOf(find.item) + 1}</kbd> in a fight to use it.`)}</p>
+      <p>${forTouch(`It goes on your belt. Press <kbd>${Object.keys(ITEMS).indexOf(find.item) + ITEM_KEY}</kbd> in a fight to use it.`)}</p>
       <div class="k-buttons"><button class="btn success" data-find="yes">Take it! <kbd>ENTER</kbd></button></div></div>`;
   } else {
     const { slot, name } = find, now = eq[slot], bonus = (n) => describeBonus(GAME_DATA.equipmentBonuses[n]);
@@ -9588,7 +9746,7 @@ window.addEventListener("keydown", (e) => {
 /* ────────────────────────────────────────────────────────────────────────────
    POWER-UPS, COINS AND THE SHOP
    ────────────────────────────────────────────────────────────────────────── */
-const ITEMS = { // on the number keys 1 to 4
+const ITEMS = { // on the number keys 4 to 7, next to the special moves
   potion: { icon: "🧪", name: "Health Potion",  price: 15, text: "Gives back 40 health" },
   bubble: { icon: "🫧", name: "Shield Bubble", price: 20, text: "Stops the next hit" },
   freeze: { icon: "❄️", name: "Freeze Horn",   price: 25, text: "Freezes every critter for 6 seconds" },
@@ -9624,7 +9782,7 @@ function renderShop() {
   const row = (id, it, own, kind) => `<div class="shop-row"><span class="shop-icon">${it.icon}</span><div><b>${it.name}</b><small>${it.text}</small>${own}</div>
     ${kind === "tool" && hasTool(id) ? `<b class="shop-own">Yours!</b>` : `<button class="btn success" data-buy="${kind}:${id}" ${coins() < it.price ? "disabled" : ""}>${it.price} ${COIN}</button>`}</div>`;
   kEl("shop-body").innerHTML = `<p class="shop-coins">You have <b>${coins()} ${COIN}</b></p>
-    <h3>Power-ups for your belt</h3>${Object.entries(ITEMS).map(([id, it], i) => row(id, it, `<small>Key <kbd>${i + 1}</kbd> · you have ${belt()[id] || 0}</small>`, "item")).join("")}
+    <h3>Power-ups for your belt</h3>${Object.entries(ITEMS).map(([id, it], i) => row(id, it, `<small>Key <kbd>${i + ITEM_KEY}</kbd> · you have ${belt()[id] || 0}</small>`, "item")).join("")}
     <h3>Tools to keep</h3>${Object.entries(TOOLS).map(([id, it]) => row(id, it, "", "tool")).join("")}
     <p class="gear-hint">Earn coins by beating critters, getting stars, daily quests and speed runs.</p>`;
   kEl("shop-body").querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => {
@@ -9645,11 +9803,12 @@ kEl("st-shop").addEventListener("click", toggleShop);
 // The belt, in a fight
 function renderBelt() {
   if (!arena) return;
-  const slot = (i, icon, name, text, have, more) => `<button data-item="${i}" tabindex="-1" class="${have ? "" : "none"}" aria-label="${i + 1}: ${name}. ${text}"><b>${i + 1}</b><span>${icon}</span><small>${have}</small><em><strong>${name}</strong>${text}<i>${have ? `Press ${i + 1} or click. You have ${have}.` : more}</i></em></button>`;
-  kEl("k-belt").innerHTML = Object.entries(ITEMS).map(([id, it], i) => slot(i, it.icon, it.name, it.text + ".", belt()[id] || 0, "You have none. Get more in the shop on the map.")).join("")
+  const slot = (i, icon, name, text, have, more) => `<button data-item="${i}" tabindex="-1" class="${have ? "" : "none"}" aria-label="${i + ITEM_KEY}: ${name}. ${text}"><b>${i + ITEM_KEY}</b><span>${icon}</span><small>${have}</small><em><strong>${name}</strong>${text}<i>${have ? `Press ${i + ITEM_KEY} or click. You have ${have}.` : more}</i></em></button>`;
+  kEl("k-belt").innerHTML = moveSlots() + Object.entries(ITEMS).map(([id, it], i) => slot(i, it.icon, it.name, it.text + ".", belt()[id] || 0, "You have none. Get more in the shop on the map.")).join("")
     + (arena.traps ? slot(4, TRAP, "Trap", "Goes where you stand and holds the first critter that steps on it.", arena.traps.have, "A new one comes in a few seconds.") : "");
+  paintMove();
 }
-kEl("k-belt").addEventListener("click", (e) => { const b = e.target.closest("[data-item]"); if (b && arena && !frozenAt && arena.state === "play") { b.blur(); useItem(+b.dataset.item); } });
+kEl("k-belt").addEventListener("click", (e) => { const b = e.target.closest("[data-item], [data-move]"); if (b && arena && !frozenAt && arena.state === "play") { b.blur(); if (b.dataset.move) useMove(+b.dataset.move); else useItem(+b.dataset.item); } });
 function useItem(i) {
   const k = arena, id = Object.keys(ITEMS)[i];
   if (i === 4) { if (k.traps) setTrap(); return; }
@@ -9749,9 +9908,9 @@ function renderEquipPanel() {
     <div class="cs-mid"><h3>${escapeHTML((getProfiles()[getActiveProfileId()] || {}).name || "Me")}</h3><small>Level ${gameState.level} · ${hatched ? evo.name : "Mystery Egg"}</small>
       <div class="gear-preview">${dinoPic(dino, gameState.level, "", eq)}</div>
       <div class="cs-stats"><span>❤️ ${hearts * HEART} health</span><span>⭐ +${Math.round((getEquippedWeaponXPBonus() + getEquippedAccessoryXPBonus()) * 100)}% XP</span><span>🛡️ -${Math.round(getDamageReduction() * 100)}% damage</span></div>
-      ${hatched ? `<p class="cs-perk">${perk.icon} <b>${perk.name}:</b> ${perk.text}</p>` : ""}</div>
+      ${hatched ? `<p class="cs-perk"><kbd>1</kbd> <b>${myMove().name}:</b> ${myMove().text}</p><p class="cs-perk">${perk.icon} <b>${perk.name}:</b> ${perk.text}</p>` : ""}</div>
     <div class="cs-side">${["weapon", "claws", "tail", "accessory"].map(slotBox).join("")}</div></div>
-    <div class="cs-belt"><small>Power-ups on your belt</small>${Object.entries(ITEMS).map(([id, it], i) => `<span class="${belt()[id] ? "" : "none"}" title="${it.text}"><kbd>${i + 1}</kbd> ${it.icon} <b>× ${belt()[id] || 0}</b></span>`).join("")}${Object.entries(TOOLS).filter(([id]) => hasTool(id)).map(([, t]) => `<span title="${t.text}">${t.icon} ${t.name}</span>`).join("")}</div>
+    <div class="cs-belt"><small>Power-ups on your belt</small>${Object.entries(ITEMS).map(([id, it], i) => `<span class="${belt()[id] ? "" : "none"}" title="${it.text}"><kbd>${i + ITEM_KEY}</kbd> ${it.icon} <b>× ${belt()[id] || 0}</b></span>`).join("")}${Object.entries(TOOLS).filter(([id]) => hasTool(id)).map(([, t]) => `<span title="${t.text}">${t.icon} ${t.name}</span>`).join("")}</div>
     <div class="cs-bag"><h3>${bagSlot ? titleOf(bagSlot) : "Your bag"}${bagSlot ? ` <button class="btn secondary" id="cs-all">Show everything</button>` : ""}</h3>
       ${cards ? `<div class="equip-cards">${cards}</div>` : `<p class="gear-hint">Nothing here yet. In each level one prize lands in the middle. Run there to get it!</p>`}
       <p class="gear-hint">${hatched ? forTouch("Click a piece to put it on. Click it again to take it off.") : "Your dino will wear its armor when it hatches!"}</p></div>`;
@@ -9768,6 +9927,233 @@ function renderEquipPanel() {
   }));
 }
 
+/* ────────────────────────────────────────────────────────────────────────────
+   SPECIAL MOVES: one bar, keys 1 2 3. Each dinosaur has its own move on key 1 from the hatch on. 2 and 3
+   are for later. A move takes one word away from a critter. Hard shells stay shut: those teach the mouse
+   ────────────────────────────────────────────────────────────────────────── */
+const MOVE_WAIT = 10; // seconds until a move can be used again
+const MOVE_SLOTS = 3, ITEM_KEY = MOVE_SLOTS + 1; // the items come right after the moves
+const moveArt = (bg, art) => `<svg viewBox="0 0 64 64"><defs><radialGradient id="mv" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></radialGradient></defs><rect width="64" height="64" fill="url(#mv)"/>${art}</svg>`;
+const TEETH = (up) => [0, 1, 2, 3, 4].map(i => `<path d="M${9 + i * 9.4} ${up ? 21 : 44}l4.6 ${(up ? 1 : -1) * (i % 4 ? 11 : 15)}l4.6 ${(up ? -1 : 1) * (i % 4 ? 11 : 15)}z"/>`).join("");
+const CLASS_MOVES = {
+  trex: { name: "Bite", text: "Jumps on the closest critter and bites. One word less, and one-word critters are gone!",
+    art: moveArt(["#ff7a3a", "#7a0d12"], `<path d="M5 22V13Q32 -4 59 13V22Z" fill="#5a0a10"/><path d="M5 43V52Q32 68 59 52V43Z" fill="#5a0a10"/><g fill="#fff" stroke="#2a0508" stroke-width="1.6" stroke-linejoin="round">${TEETH(true)}${TEETH(false)}</g>`), go: moveBite },
+  triceratops: { name: "Horn Charge", text: "Runs straight through the critters. Each one it hits loses a word.",
+    art: moveArt(["#b9e36a", "#245c1e"], `<g fill="#fff6dc" stroke="#23330f" stroke-width="2.4" stroke-linejoin="round"><path d="M20 40Q22 18 56 8Q44 24 34 44Z"/><path d="M28 50Q40 40 60 38Q46 50 32 58Z"/></g><path d="M4 20H18M2 32H14M4 44H16" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.85"/>`), go: moveCharge },
+  pterodactyl: { name: "Dive Bomb", text: "Flies up where nothing can hit you, then crashes down on a group. Everyone there loses a word.",
+    art: moveArt(["#9fe0ff", "#174a8a"], `<path d="M32 46L24 30Q12 28 3 12Q20 14 28 20L32 10L36 20Q44 14 61 12Q52 28 40 30Z" fill="#fff6dc" stroke="#0d2a4d" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 56Q32 46 52 56M20 61Q32 55 44 61" fill="none" stroke="#ffd24d" stroke-width="4" stroke-linecap="round"/>`), go: moveDive },
+  velociraptor: { name: "Rake", text: "Slashes the two closest critters with its big claws. Each loses a word.",
+    art: moveArt(["#ffe06a", "#a8450a"], `<g fill="#fff" stroke="#5a1503" stroke-width="2.2" stroke-linejoin="round"><path d="M20 4Q24 34 6 58Q34 38 20 4Z"/><path d="M38 3Q42 36 22 62Q52 38 38 3Z"/><path d="M56 6Q58 36 40 60Q68 40 56 6Z"/></g>`), go: moveRake },
+  spinosaurus: { name: "Tidal Wave", text: "Washes every critter far back and stuns them. The closest one loses a word.",
+    art: moveArt(["#7ff0e4", "#0b4a7a"], `<path d="M2 58Q4 18 34 12Q54 10 58 28Q48 20 42 28Q40 40 62 46V62H2Z" fill="#2f9fe0" stroke="#062a4a" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 54Q14 28 34 22M22 56Q24 40 34 34" fill="none" stroke="#e9fbff" stroke-width="4" stroke-linecap="round"/>`), go: moveWave },
+  ankylosaurus: { name: "Tail Smash", text: "Swings its club all the way around. Every critter close by loses a word and flies back.",
+    art: moveArt(["#e6c39a", "#5a3216"], `<path d="M6 58Q10 32 32 28" fill="none" stroke="#2b1608" stroke-width="13" stroke-linecap="round"/><path d="M6 58Q10 32 32 28" fill="none" stroke="#a3683a" stroke-width="8" stroke-linecap="round"/><g fill="#d9dde2" stroke="#2b1608" stroke-width="2.6" stroke-linejoin="round"><circle cx="42" cy="22" r="14"/><path d="M42 1l4 8h-8zM63 22l-8 4v-8zM42 43l-4-8h8z"/></g><path d="M50 50l6 8M58 42l5 5M40 52l1 8" stroke="#ffd24d" stroke-width="3.6" stroke-linecap="round"/>`), go: moveSmash }
+};
+
+const myMove = () => CLASS_MOVES[gameState.selectedDino];
+const LOCK = `<svg viewBox="0 0 64 64"><path d="M20 30V21a12 12 0 0 1 24 0V30" fill="none" stroke="#a5937c" stroke-width="6"/><rect x="13" y="29" width="38" height="27" rx="6" fill="#a5937c"/><path d="M32 38V47" stroke="#2d1b10" stroke-width="6" stroke-linecap="round"/></svg>`;
+
+function moveSlots() {
+  const m = myMove(), out = gameState.milestones.hatched, slot = (i, cls, art, name, text, more) => `<button data-move="${i}" tabindex="-1" class="mv ${cls}" aria-label="${i + 1}: ${name}. ${text}"><span>${art}</span><b>${i + 1}</b><i></i><small></small><em><strong>${name}</strong>${text}<i>${more}</i></em></button>`;
+  return `<div class="k-moves">${slot(0, out ? "" : "locked", out ? ownIds(m.art) : LOCK, m.name, m.text, out ? `Press 1 or click. Ready again after ${MOVE_WAIT} seconds.` : "🥚 You get it when your egg hatches!")}${Array.from({ length: MOVE_SLOTS - 1 }, (_, i) => slot(i + 1, "locked later", LOCK, "New move", "This place is for a move that comes later.", "")).join("")}</div>`;
+}
+function paintMove() {
+  const el = document.querySelector('#k-belt [data-move="0"]'), left = arena.moveCool || 0;
+  if (!el) return;
+  el.style.setProperty("--wait", left / MOVE_WAIT);
+  el.classList.toggle("cooling", left > 0);
+  const n = left ? String(Math.ceil(left)) : "", box = el.querySelector("small");
+  if (box.textContent !== n) box.textContent = n;
+}
+function moveTick(dt) {
+  const k = arena;
+  if (!(k.moveCool > 0)) return;
+  k.moveCool = Math.max(0, k.moveCool - dt);
+  paintMove();
+  if (k.moveCool) return;
+  const el = document.querySelector('#k-belt [data-move="0"]');
+  el.classList.add("ready"); setTimeout(() => el.classList.remove("ready"), 700);
+  tone(880, 0.09, "sine", 0.06); tone(1320, 0.12, "sine", 0.05, 0.08);
+}
+function useMove(i) {
+  const k = arena, no = (text) => { playWrong(); if (text) kSay(text); };
+  if (k.job || k.dash || k.defend || k.air > 0) return;
+  if (i > 0) return no("This move comes later. Yours is on <kbd>1</kbd>.");
+  if (!gameState.milestones.hatched) return no(`🥚 You get <b>${myMove().name}</b> when your egg hatches!`);
+  if (k.moveCool > 0) return no(`${myMove().name} is ready again in ${Math.ceil(k.moveCool)}.`);
+  const m = myMove();
+  k.moveCool = MOVE_WAIT; // before the hit: it can end the level
+  const problem = k.level.boss ? moveOnBoss() : m.go();
+  if (problem) { k.moveCool = 0; return no(problem); }
+  k.actions++;
+  gameState.movesUsed = (gameState.movesUsed || 0) + 1;
+  if (arena === k) { showFloatUp(m.name.toUpperCase() + "!", k.me.el); paintMove(); }
+}
+// Who a move can hit: the closest first. Somebody inside a hard shell can not be hurt by it
+function inReach(far) {
+  const near = arena.foes.filter(f => f.state !== "enter" && gapTo(f) <= far).sort((a, b) => gapTo(a) - gapTo(b));
+  return near.filter(f => !f.shell);
+}
+const nobody = (why) => arena.foes.length && arena.foes.every(f => f.shell) ? SHELLS[arena.foes[0].shell].tip : why;
+const moveHit = (f) => { if (arena && arena.state === "play") hurtFoe(f, 1, "word"); };
+const mark = (kind, f) => puff("k-hit k-mine " + kind, f.x, f.y - 0.1, HIT_ART[kind], 800, 260);
+const ringOf = (cls, x, y, r, ms) => { const el = kThing(cls, x, y, "", 240); Object.assign(el.style, { width: r * 2 + "em", height: r * 2 + "em", margin: -r + "em" }); setTimeout(() => el.remove(), ms); };
+const heroJump = (frames, ms) => arena.me.el.querySelector(".k-hero").animate(frames, { duration: ms, easing: "ease-in-out" });
+function flyBack(f, far, secs, stun) { // unless it is too strong for that
+  const { me } = arena, hard = hardOf(f), dx = f.x - me.x, dy = f.y - me.y, d = Math.hypot(dx, dy) || 1;
+  daze(f, stun, "push");
+  if (hard && hard.immune.includes("push")) return immune(f);
+  f.push = { x: (dx || 0.01) / d, y: dy / d, left: secs, v: far / secs };
+}
+
+function moveBite() {
+  const [f] = inReach(6.5);
+  if (!f) return nobody("Nobody is close enough to bite!");
+  playGrowl();
+  pounce(f, "word");
+  setTimeout(() => { if (arena && arena.me.el.isConnected) mark("bite", f); }, 120);
+}
+function moveCharge() {
+  const { me } = arena, list = inReach(7), along = (to, f) => { // how far a critter is from the line
+    const dx = to[0] - me.x, dy = to[1] - me.y, d2 = dx * dx + dy * dy || 1, t = clamp(((f.x - me.x) * dx + (f.y - me.y) * dy) / d2, 0, 1);
+    return Math.hypot(f.x - me.x - dx * t, f.y - me.y - dy * t);
+  };
+  const best = list.map(f => { const to = slide(f.x - me.x, f.y - me.y, Math.max(3.5, gapTo(f) + 1.2)); return { to, n: list.filter(o => along(to, o) < 1.05).length }; }).sort((a, b) => b.n - a.n)[0];
+  if (!best || !best.n) return nobody("Nobody to run into! Get closer first.");
+  Object.assign(arena, { path: [], then: null });
+  face(best.to[0] - me.x, best.to[1] - me.y);
+  arena.dash = { x0: me.x, y0: me.y, x: best.to[0], y: best.to[1], t: 0, secs: 0.12 + best.to[2] * 0.045, hit: "word", wide: 1.1, done: new Set(arena.foes.filter(f => f.shell)), land: () => { arena.safe = Math.max(arena.safe, 0.6); } };
+  me.el.classList.add("charging"); setTimeout(() => me.el.classList.remove("charging"), 420);
+  playGrowl(); sweep(120, 320, 0.3, 0.12, 0, "triangle");
+}
+function moveDive() {
+  const k = arena, { me } = k, R = 2.1, list = inReach(8), crowd = (x, y) => list.filter(f => Math.hypot(f.x - x, f.y - y) < R).length;
+  let best = null;
+  for (const f of list) for (const [a, b] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [1.3, 0], [-1.3, 0], [0, 1.3], [0, -1.3]]) {
+    const x = f.x + a, y = f.y + b, n = fits(x, y) ? crowd(x, y) : 0;
+    if (n && (!best || n > best.n)) best = { x, y, n };
+  }
+  if (!best) return nobody("Nobody to land on! Get closer first.");
+  Object.assign(k, { path: [], then: null });
+  face(best.x - me.x, best.y - me.y);
+  ringOf("k-aim", best.x, best.y, R, 760);
+  k.dash = { x0: me.x, y0: me.y, x: best.x, y: best.y, t: 0, secs: 0.75, done: new Set(), land: () => {
+    k.safe = Math.max(k.safe, 0.8);
+    ringOf("k-blast", me.x, me.y, R, 500); puff("k-dust", me.x - 0.5, me.y); puff("k-dust", me.x + 0.5, me.y);
+    thump(0.24); sweep(110, 45, 0.35, 0.14, 0.03); shake(0.7);
+    for (const f of k.foes.filter(o => !o.shell && o.state !== "enter" && Math.hypot(o.x - me.x, o.y - me.y) < R + 0.4)) moveHit(f);
+  } };
+  heroJump([{ translate: "0 0", scale: "1" }, { translate: "0 -2.6em", scale: "1.3", offset: 0.4 }, { translate: "0 -2.4em", scale: "1.3", offset: 0.62 }, { translate: "0 0", scale: "1" }], 750);
+  sweep(300, 900, 0.35, 0.09); sweep(900, 200, 0.3, 0.09, 0.42);
+}
+function moveRake() {
+  const { me } = arena, list = inReach(4.5).slice(0, 2);
+  if (!list.length) return nobody("Nobody is close enough for your claws!");
+  lunge(list[0].x - me.x, list[0].y - me.y);
+  list.forEach((f, i) => { mark("claw", f); sweep(1300, 500, 0.1, 0.08, i * 0.09); });
+  list.forEach(moveHit);
+}
+function moveWave() {
+  const { me } = arena, list = inReach(7);
+  if (!list.length) return nobody("Nobody is close enough for a wave!");
+  ringOf("k-tide", me.x, me.y - 0.1, 7, 750); setTimeout(() => arena && arena.me === me && ringOf("k-tide", me.x, me.y - 0.1, 5, 650), 110);
+  sweep(500, 90, 0.7, 0.14, 0, "triangle"); sweep(900, 300, 0.5, 0.05, 0.05);
+  for (const f of arena.foes) if (f.state !== "enter" && gapTo(f) <= 7) flyBack(f, 3.4, 0.4, 3);
+  moveHit(list[0]);
+}
+function moveSmash() {
+  const { me } = arena, list = inReach(3.4);
+  if (!list.length) return nobody("Nobody is close enough for your tail!");
+  heroJump([{ transform: "rotateY(0)" }, { transform: "rotateY(720deg)" }], 420);
+  ringOf("k-spin", me.x, me.y - 0.2, 3.2, 460);
+  thump(0.24, 0.06); sweep(240, 60, 0.3, 0.14); shake(0.6);
+  for (const f of list) flyBack(f, 1.9, 0.25, 1.4);
+  list.forEach(moveHit);
+}
+// Bramblejaw: a move hurts it as much as a rock, once each time it is dizzy
+function moveOnBoss() {
+  const k = arena;
+  if (!(k.dizzy > 0)) return `Wait until ${STAGE.levels.at(-1).name.split(": ")[1]} is dizzy, then press <kbd>1</kbd>!`;
+  if (k.movedIn === k.round) return "That works only once each time. Catch a rock thrower!";
+  k.movedIn = k.round;
+  const dx = k.w / 2 - k.me.x, dy = 1.6 - k.me.y;
+  face(dx, dy);
+  heroJump([{ translate: "0 0", scale: "1" }, { translate: `${dx * 0.75}em ${dy * 0.75 - 1}em`, scale: "1.25", offset: 0.5 }, { translate: "0 0", scale: "1" }], 620);
+  k.safe = Math.max(k.safe, 0.8);
+  playGrowl(); k.beaten++; k.xp += 16;
+  setTimeout(() => {
+    if (arena !== k || k.state !== "play") return;
+    thump(0.24); shake(0.6); playClass("k-boss", "struck", 450);
+    renderScore();
+    if (k.beaten >= k.total) { k.dizzy = 0; endLevel(); }
+  }, 310);
+}
+/* ────────────────────────────────────────────────────────────────────────────
+   FINAL CHALLENGE: XP and coins for one sentence.
+   Speed gives the points, accuracy multiplies them. So a careful typist beats a fast, messy one.
+   ────────────────────────────────────────────────────────────────────────── */
+const ACCURACY = [[1, 3], [0.97, 2], [0.93, 1.5], [0.85, 1], [0, 0.5]]; // this share of right keys: times this
+const accuracyOf = (length, misses) => length / (length + misses);
+function finalPay(wpm, misses, length = milestone.target.length) {
+  const acc = accuracyOf(length, misses), speed = Math.min(150, Math.max(0, Math.round(wpm)));
+  const times = ACCURACY.find(([least]) => acc >= least)[1];
+  return { wpm: speed, misses, acc, times, xp: Math.round((40 + speed * 2) * times), coins: Math.ceil(Math.round((5 + speed / 4) * times) * (hasTool("tooth") ? 1.5 : 1)) };
+}
+// While typing: the reward at this speed, with the mistakes so far
+function drawFinalPay(wpm) {
+  const p = finalPay(wpm, milestone.errors), rule = document.getElementById("milestone-rule");
+  if (wpm) document.getElementById("milestone-pay").innerHTML = `${p.xp} XP`;
+  if (rule.dataset.times === String(p.times)) return;
+  rule.dataset.times = p.times;
+  rule.innerHTML = ACCURACY.map(([least, times], i) => `<span class="${times === p.times ? "on" : ""}">${i ? least ? Math.round(least * 100) + "% right" : "Less" : "No mistakes"} <b>×${times}</b></span>`).join("");
+}
+const missText = (n) => n === 1 ? "1 mistake" : `${n || "no"} mistakes`;
+const payText = (p) => `<b>${p.xp} XP</b><b>${p.coins} ${COIN}</b>`;
+// The other ways it could have gone
+function finalWhatIfs(p) {
+  const list = [];
+  if (p.misses) list.push([`Same speed, <b>no mistakes</b>`, finalPay(p.wpm, 0)], [`<b>10 faster</b>, same mistakes`, finalPay(p.wpm + 10, p.misses)], [`10 faster, no mistakes`, finalPay(p.wpm + 10, 0)]);
+  else list.push([`10 faster, no mistakes`, finalPay(p.wpm + 10, 0)], [`20 faster, no mistakes`, finalPay(p.wpm + 20, 0)], [`20 faster, but <b>5 mistakes</b>`, finalPay(p.wpm + 20, 5)]);
+  return list.filter(([, o]) => o.xp !== p.xp); // at the top speed "faster" pays the same
+}
+function finishGame(elapsedMs, length = milestone.target.length, misses = milestone.errors) {
+  updateMilestoneStats(); // leave the final numbers showing
+  clearInterval(milestone.timer);
+  typing.stop();
+  const first = !gameState.finishedAt, best = gameState.finalBest || { xp: 0, coins: 0 };
+  const p = finalPay(elapsedMs ? length / 5 / (elapsedMs / 60000) : 0, misses, length);
+  const got = { xp: Math.max(0, p.xp - best.xp), coins: Math.max(0, p.coins - best.coins) }; // another try pays what is better than before
+  if (first) { gameState.finishedAt = Date.now(); gameState.xp = 0; }
+  gameState.finalBest = { xp: Math.max(p.xp, best.xp), coins: Math.max(p.coins, best.coins) };
+  gameState.coins = coins() + got.coins;
+  if (got.xp) awardXP(got.xp);
+  saveGame();
+  playLevelUp();
+  if (first || got.xp) confettiBurst(innerWidth / 2, innerHeight / 3, 60);
+  showFinalResult(p, got, first, best);
+}
+function showFinalResult(p, got, first, best) {
+  const box = document.getElementById("milestone-result"), most = Math.max(80, p.wpm + 20);
+  document.querySelector(".milestone-card").classList.add("over");
+  document.querySelector(".milestone-card").scrollTop = 0;
+  document.getElementById("milestone-reward-teaser").textContent = first ? `You are the ${getCurrentEvolution(getDino()).name}! 👑` : got.xp || got.coins ? "New best! 🎉" : `Your best is still ${best.xp} XP. So close!`;
+  box.innerHTML = `<div class="fin-sum"><span><small>Speed</small><b>${p.wpm}</b> GWAM</span><i>×</i><span><small>${missText(p.misses)}</small><b>${Math.floor(p.acc * 100)}%</b> right: ×${p.times}</span><i>=</i><span class="got">${payText(p)}</span></div>
+    ${!first && best.xp ? `<p class="fin-got">Added this time: <b>+${got.xp} XP</b> and <b>+${got.coins}</b> ${COIN}</p>` : ""}
+    <h3>What you could have won</h3>
+    <ul>${finalWhatIfs(p).map(([text, o]) => `<li class="${o.xp > p.xp ? "more" : "less"}"><span>${text} <small>${o.wpm} GWAM, ${missText(o.misses)}</small></span>${payText(o)}</li>`).join("")}</ul>
+    <div class="fin-try"><label>Speed <output id="fin-w"></output><input type="range" id="fin-wpm" min="5" max="${most}" value="${Math.max(5, p.wpm)}"></label><label>Mistakes <output id="fin-m"></output><input type="range" id="fin-miss" min="0" max="15" value="0"></label><span id="fin-pay"></span></div>
+    <div class="button-row"><button class="btn success" id="fin-go">Keep Going! <kbd>ENTER</kbd></button><button class="btn secondary" id="fin-again">🔁 Try for more</button></div>`;
+  box.classList.remove("hidden");
+  const $ = (id) => document.getElementById(id), slide = () => {
+    const o = finalPay(+$("fin-wpm").value, +$("fin-miss").value);
+    $("fin-w").textContent = o.wpm + " GWAM"; $("fin-m").textContent = o.misses; $("fin-pay").innerHTML = payText(o);
+  };
+  $("fin-wpm").addEventListener("input", slide); $("fin-miss").addEventListener("input", slide); slide();
+  $("fin-go").addEventListener("click", () => { if (first) { showMyHome(); celebrate(); } else showStages(); });
+  $("fin-again").addEventListener("click", startFinalChallenge);
+  $("fin-go").focus({ preventScroll: true });
+  syncTouch();
+}
 /* ────────────────────────────────────────────────────────────────────────────
    THE PRIZE: one piece of gear or one boost for each level. It lands in the middle
    when half of the critters are beaten, and it has to be picked up on foot
@@ -10139,7 +10525,7 @@ document.addEventListener("keydown", (e) => {
    SIX DINOSAURS IN ONE GAME. Each has its own levels, stars and gear. Coins, tools, quests and
    typing skills belong to the player. Finish all levels with all six and the dragon egg is yours
    ────────────────────────────────────────────────────────────────────────── */
-const DINO_KEYS = ["phase", "level", "xp", "hp", "maxHp", "hunger", "feedRounds", "equipment", "unlockedEquipment", "decorations", "finishedAt", "milestones", "evolutionPath", "conqueredRegions", "stages", "loots"];
+const DINO_KEYS = ["phase", "level", "xp", "hp", "maxHp", "hunger", "feedRounds", "equipment", "unlockedEquipment", "decorations", "finishedAt", "finalBest", "milestones", "evolutionPath", "conqueredRegions", "stages", "loots"];
 const DINO_IDS = Object.keys(GAME_DATA.dinos);
 const dinoSave = (id) => id === gameState.selectedDino ? gameState : (gameState.dinos || {})[id];
 const levelsDone = (id) => { const s = dinoSave(id); return s && s.stages ? STAGE.levels.filter(l => s.stages.stars[l.id] > 0 || (l.sea && s.stages.stars["1-B"] > 0)).length : 0; }; // the lagoon came later: whoever beat the boss before that is done
@@ -10183,21 +10569,23 @@ function renderFamily() {
   const card = (id) => {
     const dino = GAME_DATA.dinos[id], s = dinoSave(id), here = id === gameState.selectedDino, done = levelsDone(id), out = s && s.milestones.hatched;
     const pic = out ? dinoPic(dino, s.level, "", s.equipment) : `<span class="egg-pic">${eggArt(id, { feet: true })}</span>`;
-    return `<div class="fam ${here ? "here" : ""} ${dinoFinished(id) ? "done" : ""}"><div class="fam-pic">${pic}</div><div><b>${out ? dino.name : dino.fullName + " egg"}</b><small>${dino.typeIcon} ${dino.type}${s ? ` · Lv ${s.level}` : ""}</small>
+    return `<div class="fam ${here ? "here" : ""} ${dinoFinished(id) ? "done" : ""}"><button class="fam-pic" data-page="${id}" title="Open its page">${pic}</button><div><b>${out ? dino.name : dino.fullName + " egg"}</b><small>${dino.typeIcon} ${dino.type}${s ? ` · Lv ${s.level}` : ""} · <b class="fam-pct">${dinoPercent(id)}%</b> · ★ ${dinoStars(id)}/${allStars}</small>
       <div class="fam-dots" aria-label="${done} of ${STAGE.levels.length} levels">${STAGE.levels.map(l => `<i class="${s && s.stages && s.stages.stars[l.id] ? "on" : ""}"></i>`).join("")}</div></div>
       ${here ? `<b class="fam-now">${dinoFinished(id) ? "🏆 Done!" : "Playing"}</b>` : `<button class="btn ${s ? "secondary" : "success"}" data-dino="${id}">${s ? "Play" : "Hatch!"}</button>`}</div>`;
   };
   kEl("family-body").innerHTML = `<div class="fam-egg ${eggWon() ? "won" : ""}">${dragonHatched() ? dragonArt() : `<span class="egg-pic">${eggArt("dragon")}</span>`}<div><h3>${dragonHatched() ? "Your dragon" : "The dragon egg"}</h3>
       <p>${dragonHatched() ? "It is ready to take over the world!" : eggWon() ? "It is yours! Somebody is waiting to meet you…" : `Finish all ${STAGE.levels.length} levels with all ${all} dinosaurs to win it.`}</p>
       ${eggWon() ? `<button class="btn success" id="fam-dragon">${dragonHatched() ? "🌍 To the world map" : "🥚 Hatch the dragon!"}</button>` : `<div class="bar xp"><div class="fill" style="width:${n / all * 100}%"></div></div><small>${n} of ${all} dinosaurs finished</small>`}</div></div>
-    ${DINO_IDS.map(card).join("")}<p class="gear-hint">You can change your dinosaur at any time. Each one keeps its own stars and gear.</p>`;
+    <div class="fam-all"><span>The whole game</span>${percentBar(gamePercent())}<b>${gamePercent()}%</b></div>${DINO_IDS.map(card).join("")}<p class="gear-hint">Click a picture to read all about that dinosaur. You can change your dinosaur at any time. Each one keeps its own stars and gear.</p>`;
   fitArmorPics(kEl("family-body"));
   kEl("family-body").querySelectorAll("[data-dino]").forEach(b => b.addEventListener("click", () => switchDino(b.dataset.dino)));
+  kEl("family-body").querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => openGuide("dinos", b.dataset.page)));
   const go = kEl("fam-dragon");
   if (go) go.addEventListener("click", () => { showPanel(); goDragon(); });
 }
 function drawFamilyButtons() {
-  kEl("st-family").innerHTML = `<span class="egg-pic">${eggArt("dragon")}</span> ${finishedCount()}/${DINO_IDS.length}`;
+  kEl("st-family").innerHTML = `<span class="egg-pic">${eggArt("dragon")}</span> ${gamePercent()}%`;
+  kEl("st-family").title = `My dinosaurs: ${gamePercent()}% of the whole game done`;
   kEl("st-family").classList.toggle("won", eggWon() && !dragonHatched());
   kEl("st-world").classList.toggle("hidden", !dragonHatched());
 }
@@ -10212,6 +10600,97 @@ function stageEnd() {
   if (dragonHatched() || !next) return null;
   return { text: `🥚 <b>${n} of ${all}</b> dinosaurs finished. Finish all ${all} and you win the dragon egg!`, button: `${dinoSave(next) ? "Play" : "Hatch"} ${GAME_DATA.dinos[next].fullName} ▶`, go: () => switchDino(next) };
 }
+/* ────────────────────────────────────────────────────────────────────────────
+   PROGRESS OF EACH DINOSAUR, AND THE GUIDE: one page for every dinosaur and one for every level
+   ────────────────────────────────────────────────────────────────────────── */
+const dinoStars = (id) => starsIn(dinoSave(id) || {});
+const dinoPercent = (id) => Math.round(levelsDone(id) / STAGE.levels.length * 100);
+const gamePercent = () => Math.floor(DINO_IDS.reduce((n, id) => n + levelsDone(id), 0) / (DINO_IDS.length * STAGE.levels.length) * 100);
+const dinoLook = (id) => { const s = dinoSave(id); return s && s.milestones && s.milestones.hatched ? dinoPic(GAME_DATA.dinos[id], s.level, "", s.equipment) : `<span class="egg-pic">${eggArt(id, { feet: true })}</span>`; };
+const percentBar = (n) => `<div class="g-bar" role="img" aria-label="${n}% done"><i style="width:${n}%"></i></div>`;
+const starsOf = (id, level) => { const s = dinoSave(id); return s && s.stages && s.stages.stars[level] || 0; };
+
+const CRITTERS = {
+  raptor:   ["Raptor", "Fast. Jumps at the spot where you stand."],
+  snake:    ["Snake", "Slow. Spits poison from far away, and bites when you come close."],
+  scorpion: ["Scorpion", "Spins its stinger all around itself."],
+  carno:    ["Carnotaur", "Slow and strong. Runs straight through you."],
+  stalker:  ["Stalker", "Sneaky. Here one second, gone the next."],
+  shark:    ["Shark", "Fast. Jumps out of the water, even at the shore."],
+  croc:     ["Crocodile", "Slow and tough. Follows you onto the sand."],
+  eel:      ["Electric Eel", "Shoots lightning from far away."]
+};
+const words = (n) => n === 1 ? "1 word" : n + " words";
+const running = (s) => { const v = (LEGS[s.speed] || 1); return v < 0.8 ? "Very slow" : v < 0.95 ? "Slow" : v < 1.05 ? "Normal" : v < 1.1 ? "Fast" : "Very fast"; };
+
+let guideAt = { tab: "dinos", dino: null, level: null };
+function openGuide(tab, id) {
+  const dino = tab === "dinos" ? id : null, level = tab === "levels" ? id : null;
+  guideAt = { tab: tab || guideAt.tab, dino: dino || guideAt.dino || gameState.selectedDino, level: level || guideAt.level || chosenLevel || "1-1" };
+  renderGuide();
+  showPanel("screen-guide");
+  kEl("screen-guide").scrollTop = 0;
+}
+function toggleGuide() {
+  if (closedPanel("screen-guide")) return;
+  guideAt.dino = gameState.selectedDino; guideAt.level = chosenLevel;
+  openGuide();
+}
+function dinoPage(id) {
+  const d = GAME_DATA.dinos[id], s = dinoSave(id), m = CLASS_MOVES[id], here = id === gameState.selectedDino, out = s && s.milestones.hatched, done = levelsDone(id), swim = id === "spinosaurus" ? "Swims as fast as it runs" : id === "pterodactyl" ? "Flies over water" : "Slow swimmer";
+  return `<div class="g-top"><div class="g-pic">${dinoLook(id)}</div><div><h2>${d.fullName}</h2><p class="g-kind">${d.typeIcon} ${d.type}${s ? ` · Level ${s.level}` : " · Not hatched yet"}</p><p>${d.description}</p>
+      ${here ? `<b class="g-now">✔ You are playing this one</b>` : `<button class="btn success" data-play-dino="${id}">${s ? "Play as " + (out ? d.name : "this egg") : "Hatch this egg"} ▶</button>`}</div></div>
+    <section class="g-done"><h3>${dinoPercent(id)}% of the levels done</h3>${percentBar(dinoPercent(id))}<p>${done} of ${STAGE.levels.length} levels · ★ ${dinoStars(id)} of ${allStars}${dinoFinished(id) ? " · 🏆 Finished!" : ""}</p>
+      <div class="g-levels">${STAGE.levels.map((l, i) => `<button data-guide="levels:${l.id}" title="${l.name}"><b>${l.boss ? "👹" : i + 1}</b>${starRow(starsOf(id, l.id))}</button>`).join("")}</div></section>
+    <section class="g-move"><span class="g-icon">${ownIds(m.art)}<kbd>1</kbd></span><div><h3>Special move: ${m.name}</h3><p>${m.text}</p><small>Ready again after ${MOVE_WAIT} seconds. ${out ? "" : "You get it when the egg hatches."}</small></div></section>
+    <div class="g-two"><section><h3>Strength</h3>${[["Power", "power"], ["Speed", "speed"], ["Defense", "defense"], ["Health", "hp"]].map(([name, k]) => `<div class="g-stat"><span>${name}</span>${percentBar(d.stats[k] * 20)}<b>${d.stats[k]}/5</b></div>`).join("")}</section>
+      <section><h3>What it is good at</h3><ul><li>${d.perk.icon} <b>${d.perk.name}.</b> ${d.perk.text}.</li><li>🏃 On land: ${id === "velociraptor" ? "the fastest of all" : running(d.stats).toLowerCase()}</li><li>🌊 In water: ${swim.toLowerCase()}</li></ul></section></div>
+    <section><h3>It can grow up into</h3><div class="g-chips">${d.evolutionTree.juvenile.map(e => `<span>${e.emoji} <b>${e.name}</b><small>${e.description}</small></span>`).join("")}</div></section>
+    <section><h3>Did you know?</h3><p>${d.facts[0]} ${d.facts[2]}</p></section>`;
+}
+function levelPage(id) {
+  const i = levelIndex(id), l = STAGE.levels[i], open = levelOpen(i), kinds = [...new Set(l.foes.map(f => f.split("*")[0]))], shells = [...new Set(l.foes.map(f => f.split("*")[1]).filter(Boolean))];
+  const beast = (kind) => `<span class="critter" data-kind="${kind}">${ownIds(beastArt(kind))}</span>`, boss = l.elite && l.elite.split("*")[0], def = boss && FOES[boss], hard = boss && HARD[boss];
+  const crack = { double: "Some wear a hard shell: double-click it.", rock: "Some wear a hard shell: drag a rock onto it.", laser: "Some wear armor: melt it with the laser computer." };
+  const enemy = l.boss ? `<section class="g-boss"><h3>👹 The big boss: Bramblejaw</h3><div class="g-tree">${ownIds(BOSS_ART[l.boss]())}</div><p>Hit it with ${l.bites} rocks. It attacks three times, then it is dizzy and you can catch a rock thrower. Its attacks: thorns, a long branch, flying rocks and a giant stomp.</p></section>`
+    : `<section><h3>Who you meet</h3><div class="g-foes">${kinds.map(k => `<div>${beast(k)}<p><b>${CRITTERS[k][0]}</b> <em>${words(FOES[k].hp)}</em><br>${CRITTERS[k][1]}</p></div>`).join("")}</div>${shells.map(s => `<p class="g-shell">🛡️ ${crack[s]}</p>`).join("")}</section>
+      <section class="g-boss"><h3>👹 The boss at the end: ${def.name}</h3><div class="g-elite">${beast(boss)}<ul><li><b>${words(def.hp)}</b> to beat it</li>${def.moves ? "<li>Jumps up and smashes the ground. Get out of the big red circle!</li>" : ""}${def.armor ? `<li>${def.armor === "rock" ? "Crack its shell with a rock first" : "Melt its armor with the laser first"}. The shell grows back at half health.</li>` : ""}${def.help ? "<li>Calls for help at half health.</li>" : ""}
+        <li>In Advanced it ${def.moves ? "also " : ""}${hard.tease || hard.moves.filter(m => !(def.moves || []).includes(m)).map(m => MOVES[m].tease).join(" and ")}.</li></ul></div></section>`;
+  return `<div class="g-head"><small>Stage 1 · ${STAGE.name}</small><h2>${l.boss ? "👹 " : i + 1 + ". "}${l.name}</h2><p>${forTouch(l.goal)}</p>
+      <button class="btn success" data-play-level="${l.id}" ${open ? "" : "disabled"}>${open ? "Play this level ▶" : `🔒 Beat level ${i} first`}</button></div>
+    <section><h3>How to play</h3><ol class="g-how">${l.how.map(h => howLine(h)).map(([key, text]) => `<li><kbd>${key}</kbd><span>${text}</span></li>`).join("")}</ol></section>
+    ${enemy}
+    <section><h3>What you learn</h3><ul>${[l.skill, ...(l.also || [])].map(s => `<li>${SKILLS[s].icon} <b>${SKILLS[s].name}.</b> ${SKILLS[s].use}</li>`).join("")}</ul></section>
+    <section><h3>Your best with each dinosaur</h3><div class="g-best">${DINO_IDS.map(d => `<button data-guide="dinos:${d}" class="${d === gameState.selectedDino ? "here" : ""}"><span class="g-small">${dinoLook(d)}</span>${starRow(starsOf(d, l.id))}<small>${GAME_DATA.dinos[d].fullName}</small></button>`).join("")}</div>
+      <p class="g-tip">★★★ Get hit no more than 2 times. ★★ No more than 5 times. ★ Win.</p></section>`;
+}
+function renderGuide() {
+  const { tab, dino, level } = guideAt, dinos = tab === "dinos";
+  kEl("guide-tabs").innerHTML = [["dinos", "🦖 Dinosaurs"], ["levels", "🗺️ Levels"]].map(([t, name]) => `<button data-tab="${t}" class="${t === tab ? "on" : ""}" aria-pressed="${t === tab}">${name}</button>`).join("");
+  kEl("guide-list").innerHTML = dinos ? DINO_IDS.map(id => `<button data-guide="dinos:${id}" class="${id === dino ? "on" : ""}"><span class="g-small">${dinoLook(id)}</span><span><b>${GAME_DATA.dinos[id].fullName}</b><small>${dinoPercent(id)}% done</small></span></button>`).join("")
+    : STAGE.levels.map((l, i) => `<button data-guide="levels:${l.id}" class="${l.id === level ? "on" : ""}"><i>${l.boss ? "👹" : i + 1}</i><span><b>${l.name.replace("Boss: ", "")}</b>${starRow(starsOf(gameState.selectedDino, l.id))}</span></button>`).join("");
+  kEl("guide-page").innerHTML = dinos ? dinoPage(dino) : levelPage(level);
+  fitArmorPics(kEl("guide-page")); fitArmorPics(kEl("guide-list"));
+  kEl("guide-page").querySelectorAll(".critter:has(.sn-back)").forEach(b => drawSnake({ back: b.querySelector(".sn-back"), front: b.querySelector(".sn-front"), head: b.querySelector(".sn-head") }, 0, 0.75, BEAST_COLORS[b.dataset.kind]));
+}
+kEl("screen-guide").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  if (b.id === "guide-close") return showPanel();
+  const { tab, guide, playDino, playLevel } = b.dataset, page = kEl("screen-guide");
+  if (tab) { guideAt.tab = tab; renderGuide(); page.scrollTop = 0; kEl("guide-tabs").querySelector(".on").focus(); }
+  if (guide) { const list = kEl("guide-list").contains(b); openGuide(...guide.split(":")); (list ? kEl("guide-list").querySelector(".on") : kEl("guide-tabs").querySelector(".on")).focus({ preventScroll: !list }); }
+  if (playDino) switchDino(playDino);
+  if (playLevel) { showPanel(); ensureAudio(); startArena(playLevel); }
+});
+kEl("st-guide").addEventListener("click", toggleGuide);
+
+// On the 📖 page: all six in a row
+function drawHomeFamily() {
+  kEl("mh-fam").innerHTML = `<h2>🦖 My dinosaurs <small>${gamePercent()}% of the whole game done</small></h2><div>${DINO_IDS.map(id => `<button data-dino-page="${id}" class="${id === gameState.selectedDino ? "here" : ""}" title="${GAME_DATA.dinos[id].fullName}"><span class="g-small">${dinoLook(id)}</span>${percentBar(dinoPercent(id))}<small>${dinoPercent(id)}%</small></button>`).join("")}</div>`;
+  fitArmorPics(kEl("mh-fam"));
+}
+kEl("mh-fam").addEventListener("click", (e) => { const b = e.target.closest("[data-dino-page]"); if (b) openGuide("dinos", b.dataset.dinoPage); });
 /* ────────────────────────────────────────────────────────────────────────────
    THE WORLD: countries, capitals and words, for the dragon's journey.
    The outlines were drawn for this game, point by point (longitude, latitude), and are simplified
@@ -11342,7 +11821,7 @@ const TOUCH_HOW = {
 };
 const howLine = ([key, text], tip) => { const t = touch.on && touch.keys && TOUCH_HOW[key]; return t ? [t[0], (tip && t[2]) || t[1]] : [key, text]; };
 const TOUCH_WORDS = [[/Double-click(ing)?/g, "Double-tap$1"], [/double-click/g, "double-tap"], [/Press (<kbd>ENTER<\/kbd>) to/g, "Tap to"], [/click, click/g, "tap, tap"], [/Click it, or run there with .*\.$/, "Tap it to get it!"], [/hold the button, move, let go/, "hold it, move, let go"],
-  [/Press <kbd>5<\/kbd> to set one where you stand/, "Tap it at the top to set one where you stand"], [/Press <kbd>\d<\/kbd> in a fight/, "Tap it in a fight"], [/Keep the button <b>held down<\/b> while you move the mouse/, "Keep your finger <b>down</b> while you move it"], [/Point the mouse at free ground/, "Tap free ground first"],
+  [/Press <kbd>1<\/kbd> to use it/, "Tap it at the top"], [/Press <kbd>8<\/kbd> to set one where you stand/, "Tap it at the top to set one where you stand"], [/Press <kbd>\d<\/kbd> in a fight/, "Tap it in a fight"], [/Keep the button <b>held down<\/b> while you move the mouse/, "Keep your finger <b>down</b> while you move it"], [/Point the mouse at free ground/, "Tap free ground first"],
   [/Mouse to move/, "Tap to move"], [/\bClick a piece/, "Tap a piece"], [/\bClick\b/g, "Tap"], [/, or press <kbd>Tab<\/kbd>/, ""], [/then press <kbd>Ctrl/, "then <kbd>Ctrl"], [/Press <kbd>/g, "Tap <kbd>"], [/Hold (<kbd>(Shift|Ctrl|Alt)<\/kbd>)/, "Tap $1"], [/then press the letter/, "then the letter"], [/ and press <kbd>/, ", then <kbd>"]];
 const forTouch = (html) => touch.on && touch.keys ? TOUCH_WORDS.reduce((t, [a, b]) => t.replace(a, b), html) : html;
 
@@ -11654,6 +12133,7 @@ function showMyHome() {
     + (practice ? li("Keys to practice", `<span>${practice}</span>`) : ""));
   document.querySelectorAll("#mh-next [data-battle]").forEach(b => b.addEventListener("click", () => { ensureAudio(); startBattle(b.dataset.battle); }));
   document.getElementById("home-done").classList.add("hidden");
+  drawHomeFamily();
   showScreen("screen-my-home");
   document.getElementById("mh-play").focus({ preventScroll: true }); // Enter starts playing
 }
