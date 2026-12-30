@@ -180,6 +180,27 @@ body.small:not(.wide) .hatch-area { height: 250px; } body.small:not(.wide) .hatc
 /* JUMP and DUCK in a map battle: small enough to stay under the two attack words */
 body.small #battle-evades .thing:has(.way-jump, .way-duck) { bottom: 24%; }
 body.small .move.block:is(.way-jump, .way-duck) { padding: 5px 12px; } body.small .move.block:is(.way-jump, .way-duck) .label { font-size: 19px; } body.small .move.block:is(.way-jump, .way-duck) .word-bubble { font-size: 34px; }
+/* ───────── XP bar ───────── */
+#xpbar { display: none; position: fixed; z-index: 3; left: var(--tkl, 0px); right: var(--tkl, 0px); bottom: var(--tkb, 0px); height: 26px; box-sizing: border-box; border: 2px solid #b98a3a; border-width: 2px 0; background: linear-gradient(#0d0814, #241833); overflow: hidden; pointer-events: none; color: #fff; font: 700 15px/22px 'Nunito', sans-serif; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+body.has-xp #xpbar { display: block; }
+#xpbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; transition: width var(--fill, 0.6s) ease-out; }
+#xpbar .has { background: linear-gradient(#d79bff, #9a3fe0 45%, #6a1fb0); box-shadow: 0 0 12px #c77dff; }
+#xpbar .wait { background: linear-gradient(#a9c9ff, #4f7fd0 50%, #365fa8); opacity: 0.75; }
+#xpbar u { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgba(0,0,0,0.75) calc(5% - 2px) 5%); }
+#xpbar u::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40%; background: linear-gradient(rgba(255,255,255,0.35), transparent); }
+#xpbar :is(b, span, em) { position: absolute; top: 0; white-space: nowrap; font-style: normal; }
+#xpbar b { left: 14px; color: var(--color-xp); font: 600 16px/22px 'Fredoka', sans-serif; } #xpbar span { left: 0; right: 0; text-align: center; } #xpbar em { right: 14px; color: #cfe2ff; }
+#xpbar.full { animation: xp-flash 0.3s ease-out; } @keyframes xp-flash { from { filter: brightness(2.2); } }
+/* the bar has its own strip: nothing lies under it */
+body.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: 26px; }
+body.tk.has-xp { --tkb: var(--tkh, 0px); --tkl: var(--tkw, 0px); }
+body.tk.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: calc(var(--tkh, 0px) + 26px); }
+body.has-xp .k-typing { bottom: 32px; }
+/* the small bars it replaces */
+body.has-xp .hud .bar.xp, body.has-xp :is(#inc-xp-text, #feed-xp-text), body.has-xp .hud-block:has(.bar.xp):not(:has(.boost:not(.hidden))) { display: none; }
+body.small #xpbar { height: 20px; font-size: 12px; line-height: 16px; } body.small #xpbar b { left: 8px; font-size: 13px; line-height: 16px; } body.small #xpbar em { right: 8px; }
+body.small.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: 20px; }
+body.small.tk.has-xp .screen.active:not(#screen-stats, #screen-equipment, #screen-roadmap, #screen-shop, #screen-family) { bottom: calc(var(--tkh, 0px) + 20px); }
 </style>
 <style>
 /*
@@ -2053,6 +2074,40 @@ kbd { display: inline-block; padding: 1px 9px; border-radius: 7px; background: #
 .k-station.k-launcher { font-size: 1em; } .k-station.going > svg { animation: k-blink 0.18s linear infinite; }
 .boss.slam-l { animation: k-lean 0.26s ease-out; } @keyframes k-lean { 40% { transform: translateY(0.12em) scale(1.08, 0.92); } }
 .move .word-bubble em { font-style: normal; color: #ffb347; } .move .word-bubble .typed em { color: inherit; } .move .word-bubble:has(em) { font-family: 'Consolas', 'DejaVu Sans Mono', 'Menlo', monospace; font-weight: 700; }
+/* ───────── The lagoon ───────── */
+.k-view[data-level="1-7"] { --g1: #2f9fc4; --g2: #2b97bd; --top: #3f8f7a; --rock: #51606a; --dark: #1c2f3c; background: linear-gradient(170deg, #1b5f86, #0c2f4c); }
+.k-view[data-level="1-7"] .k-floor { background: radial-gradient(ellipse 5em 3em at 30% 30%, rgba(255,255,255,0.12), transparent), radial-gradient(ellipse 7em 4em at 75% 65%, rgba(6,40,80,0.28), transparent), linear-gradient(170deg, #45b6d8, #2481b4 55%, #1b6a9e); }
+.k-sand { width: 1.02em; height: 1.02em; background: linear-gradient(170deg, #f4dc9c, #e6c57e); }
+.k-shore { width: 1.02em; height: 1.02em; background: #d8f6ff; box-shadow: 0 0 0 0.13em #d8f6ff, 0 0 0 0.3em rgba(190,240,255,0.35), 0 0.16em 0 0.13em #b98f4e; }
+.k-glint { width: 0.6em; height: 0.07em; margin: 0.4em 0 0 0.2em; border-radius: 1em; background: #fff; opacity: 0.55; animation: k-wave 2.6s ease-in-out infinite; }
+/* most of a hunter is under water, until it attacks */
+.k-foe.sea .critter { transition: translate 0.25s ease-out; } .k-foe.sea.wet .critter { translate: 0 0.24em; } .k-foe.sea.wet.croc .critter { translate: 0 0.1em; } .k-foe.sea.wet:is(.angry, .launched, .dizzy) .critter { translate: 0 0; }
+.k-foe.sea.launched .k-beast { clip-path: none; } .k-foe.sea.rising .critter { animation: k-rise 0.6s ease-out both !important; } @keyframes k-rise { from { transform: translateY(1.1em); } }
+.k-foe.sea .k-beast { bottom: -0.2em; }
+.beast-shark .tail, .beast-deepmaw .tail { transform-box: view-box; transform-origin: 192px 160px; animation: b-swim 0.5s ease-in-out infinite alternate; } .beast-croc .tail { transform-box: view-box; transform-origin: 212px 172px; animation: b-swim 0.8s ease-in-out infinite alternate; } @keyframes b-swim { from { transform: scaleX(0.8) rotate(-6deg); } to { transform: scaleX(1.08) rotate(8deg); } }
+.beast-shark .jaw, .beast-deepmaw .jaw { transform-box: view-box; transform-origin: 100px 150px; animation: b-chomp 0.9s ease-in-out infinite; } .beast-croc .jaw { transform-box: view-box; transform-origin: 114px 154px; animation: b-chomp 1.1s ease-in-out infinite; }
+.beast-croc .leg { transform-box: fill-box; transform-origin: 50% 0; animation: b-step 0.5s ease-in-out infinite alternate; } .beast-croc .leg.far { animation-direction: alternate-reverse; }
+.critter.beast-shark, .critter.beast-croc, .critter.beast-deepmaw { animation: b-bob 0.7s ease-in-out infinite alternate; }
+/* electric spit */
+.k-glob.zap i { background: radial-gradient(circle at 40% 35%, #fff, #ffe23a 45%, #22b8dc); box-shadow: 0 0 0.25em #ffe23a, 0 0 0.5em #22b8dc; } .k-foe.eel.angry .k-beast { filter: drop-shadow(0 0 0.08em #ffe23a) drop-shadow(0 0 0.14em #22b8dc) !important; }
+.k-danger.spit.zap { border-color: #ffe23a; background: rgba(60,200,240,0.28); } .k-danger.spit.zap i { background: rgba(255,226,58,0.5); }
+.k-splat.zap { width: 2.2em; height: 1.6em; margin: -0.8em -1.1em; animation-duration: 0.5s; }
+.k-foe.sea.wet::before { top: calc(var(--s, 1) * -0.1em); } .k-foe.sea.wet .k-beast { bottom: -0.25em; } .k-foe.eel.wet .critter { translate: 0 -0.14em; } .k-foe.eel.wet .k-beast { clip-path: inset(-60% -30% 20% -30%); }
+/* ───────── Being hit ───────── */
+.k-me.hurt { animation: none; } .k-me.hurt .k-hero > * { animation: k-blink 0.2s linear infinite; }
+.k-hit { position: absolute; left: 0; bottom: 0.32em; width: 0; height: 0; z-index: 3; font-size: calc(var(--big, 1) * 1em); pointer-events: none; } .k-hit svg { position: absolute; display: block; overflow: visible; }
+.k-hit.bite svg { width: 1.3em; left: -0.65em; } .k-hit.bite .top { bottom: 0; transform-origin: 50% 100%; animation: h-top 0.8s ease-in both; } .k-hit.bite .low { top: 0; animation: h-low 0.8s ease-in both; }
+@keyframes h-top { 0% { transform: translateY(-0.75em); opacity: 0; } 10% { opacity: 1; } 24%, 34% { transform: translateY(0.14em); } 42% { transform: translateY(-0.06em); } 52%, 70% { transform: translateY(0.1em); opacity: 1; } 100% { transform: translateY(-0.6em); opacity: 0; } }
+@keyframes h-low { 0% { transform: translateY(0.75em); opacity: 0; } 10% { opacity: 1; } 24%, 34% { transform: translateY(-0.14em); } 42% { transform: translateY(0.06em); } 52%, 70% { transform: translateY(-0.1em); opacity: 1; } 100% { transform: translateY(0.6em); opacity: 0; } }
+.k-hit.claw svg { width: 1.35em; left: -0.67em; top: -0.67em; animation: h-claw 0.8s ease-out both; } @keyframes h-claw { from { clip-path: inset(0 0 100% 0); } 22% { clip-path: inset(-10%); transform: scale(1.12); } 70% { opacity: 1; transform: none; clip-path: inset(-10%); } to { opacity: 0; clip-path: inset(-10%); } }
+.k-hit.sting svg, .k-hit.zap svg, .k-hit.bonk svg { width: 1.3em; left: -0.65em; top: -0.7em; animation: h-pop 0.7s ease-out both; } @keyframes h-pop { from { transform: scale(0.2) rotate(-40deg); } 25% { transform: scale(1.25); } 65% { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.3); } }
+.k-hit.zap svg { animation: h-zap 0.8s steps(1) both; } @keyframes h-zap { 0%, 30%, 60% { opacity: 1; transform: none; } 15%, 45%, 75% { opacity: 0.25; transform: scaleX(-1); } 90% { opacity: 1; } 100% { opacity: 0; } }
+.k-hit.poison i { position: absolute; width: 0.2em; height: 0.2em; border-radius: 50%; border: 0.03em solid #2f6b0c; background: radial-gradient(circle at 35% 30%, #f0ffc4, #7ed32f 60%); left: calc(var(--n) * 0.24em - 0.6em); top: 0.2em; animation: h-bubble 0.8s ease-out both; animation-delay: calc(var(--n) * 0.05s); }
+.k-hit.poison i:nth-child(1) { --n: 1; } .k-hit.poison i:nth-child(2) { --n: 2; scale: 1.5; } .k-hit.poison i:nth-child(3) { --n: 3; } .k-hit.poison i:nth-child(4) { --n: 4; scale: 1.7; } .k-hit.poison i:nth-child(5) { --n: 0; scale: 1.2; } @keyframes h-bubble { from { transform: scale(0.2); } 70% { opacity: 1; } to { transform: translateY(-0.9em) scale(1.2); opacity: 0; } }
+.k-me:is(.hit-bite, .hit-claw, .hit-bonk) .k-hero { filter: brightness(1.1) sepia(1) hue-rotate(-50deg) saturate(6); }
+.k-me.hit-poison .k-hero { filter: sepia(1) hue-rotate(48deg) saturate(4.5) brightness(0.95) drop-shadow(0 0 0.08em #6fc42c); } .k-me.hit-sting .k-hero { filter: sepia(1) hue-rotate(215deg) saturate(4) drop-shadow(0 0 0.08em #b44bff); }
+.k-me.hit-zap .k-hero { animation: h-shock 0.14s steps(1) infinite; } @keyframes h-shock { 0% { filter: brightness(2.6) saturate(0.3) drop-shadow(0 0 0.1em #ffe23a); } 50% { filter: brightness(0.35) drop-shadow(0 0 0.12em #22b8dc); } }
+.k-ouch { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(230,20,40,0.6)); animation: h-ouch 0.5s ease-out both; } .k-ouch.poison { background: radial-gradient(ellipse at center, transparent 45%, rgba(90,190,20,0.6)); } .k-ouch.sting { background: radial-gradient(ellipse at center, transparent 45%, rgba(150,50,230,0.55)); } .k-ouch.zap { background: radial-gradient(ellipse at center, transparent 45%, rgba(255,226,58,0.6)); } @keyframes h-ouch { to { opacity: 0; } }
 /* ───────── Coins, quests, shop, finds and the character page ───────── */
 .coin { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #ffe46b 0 38%, #e8a81c 40% 52%, #ffd23a 54%); box-shadow: inset 0 0 0 0.07em #a86a08, inset 0.1em 0.12em 0 0.07em rgba(255,255,255,0.55); }
 button.hud-block { border: 2px solid var(--color-xp); color: var(--color-text); cursor: pointer; font: 600 18px 'Fredoka', cursive; background: var(--color-panel-light); border-radius: 12px; padding: 6px 14px; white-space: nowrap; }
@@ -2132,6 +2187,8 @@ button.hud-block:hover { filter: brightness(1.2); }
 .k-loot { pointer-events: none; } .k-loot span { position: absolute; left: -0.75em; top: -1.55em; width: 1.5em; height: 1.5em; display: grid; place-items: center; border-radius: 50%; border: 0.08em solid #fff; background: radial-gradient(circle at 35% 30%, #fff6c8, #f0a82b 75%); box-shadow: 0 0 0.8em #ffe27a; line-height: 1; animation: k-float 1.1s ease-in-out infinite alternate; } .k-loot span > * { zoom: 1; } .k-loot .armor-pic { width: 1.2em; height: 1.2em; }
 .k-loot i { position: absolute; left: -0.9em; bottom: -0.2em; width: 1.8em; height: 5em; background: linear-gradient(transparent, rgba(255,226,122,0.75)); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); animation: k-glow 0.8s ease-in-out infinite alternate; }
 .k-lootway { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; font-size: 26px; line-height: 1; } .k-lootway span { position: absolute; transform: translate(-50%, -50%); filter: drop-shadow(0 0 6px #ffe27a); } .k-lootway i { position: absolute; width: 64px; height: 20px; margin: -10px 0 0 -32px; text-align: right; font-style: normal; font-size: 20px; line-height: 20px; color: var(--color-xp); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+
+.k-loot u { position: absolute; left: -1.6em; top: -1.6em; width: 3.2em; height: 3.2em; box-sizing: border-box; border-radius: 50%; border: 0.07em dashed #ffe27a; background: rgba(255,226,122,0.22); animation: k-turn 9s linear infinite; }
 /* ───────── My dinosaurs ───────── */
 #screen-family { display: none; position: fixed; top: 0; right: 0; left: auto; height: 100vh; width: min(480px, 94vw); background: linear-gradient(180deg, var(--color-panel), var(--color-panel-light)); z-index: 60; padding: 16px; flex-direction: column; box-shadow: -8px 0 24px rgba(0,0,0,0.5); overflow-y: auto; align-items: stretch; justify-content: flex-start; box-sizing: border-box; }
 #screen-family.active { display: flex; }
@@ -3364,7 +3421,7 @@ function drawEgg(el) { if (el.dataset.egg !== gameState.selectedDino) { el.datas
     trex:         ["🦷", "Mega Bite", "Every third hit is a double hit"],
     triceratops:  ["❤️", "Thick Skin", "20 more health"],
     pterodactyl:  ["🪽", "Wings", "Flies right over water"],
-    velociraptor: ["⚡", "Lightning Legs", "Runs 25% faster"],
+    velociraptor: ["⚡", "Lightning Legs", "The fastest runner of all"],
     spinosaurus:  ["🌊", "River Hunter", "Swims as fast as it runs"],
     ankylosaurus: ["🔨", "Hammer Tail", "Every hit knocks back all critters close by"]
   };
@@ -3602,6 +3659,7 @@ function showScreen(id) {
   const el = document.getElementById(id);
   if (el) el.classList.add("active");
   activeScreen = id;
+  document.body.classList.toggle("has-xp", XP_SCREENS.includes(id));
   syncTouch();
   music.update();
   lookForNew();
@@ -4460,6 +4518,7 @@ const atFinish = () => gameState.level >= FINISH_LEVEL && !gameState.finishedAt;
 function awardXP(amount, anchorEl) {
   if (arena) { arena.xp += amount; return; } // paid out at the end of the level
   if (city) return; // the dragon grows by taking cities
+  if (bankXP(amount)) { if (anchorEl) showFloatUp("+" + amount + " XP", anchorEl); return; }
   gameState.xp += amount;
   gameState.stats.totalXPEarned += amount;
   if (round) round.xpEarned += amount;
@@ -4599,6 +4658,7 @@ function wireSummaryContinue() {
    HUD UPDATE
    ────────────────────────────────────────────────────────────────────────── */
 function updateHud() {
+  drawXP();
   const xpNeed = GAME_DATA.xpToLevel(gameState.level);
   const xpPct = clamp((gameState.xp / xpNeed) * 100, 0, 100);
   const hpPct = clamp((gameState.hp / gameState.maxHp) * 100, 0, 100);
@@ -4979,7 +5039,7 @@ document.addEventListener("keydown", (e) => {
     }
   }
   const expected = typing.target.charAt(typing.typedIndex);
-  const hit = typing.exact ? raw === expected : key === expected.toLowerCase();
+  const hit = typing.exact ? letterFits(typing.target, typing.typedIndex, raw) : key === expected.toLowerCase();
   if (!hit && typing.exact && key === expected.toLowerCase()) { // the right key, only big or small is wrong: a nudge
     playWrong();
     if (typing.onWrong) typing.onWrong(raw);
@@ -4998,6 +5058,7 @@ document.addEventListener("keydown", (e) => {
     recordKey(expected, hit);
   }
   if (hit) {
+    if (!/[a-z]/.test(expected)) typing.shiftAt = performance.now();
     typing.typedIndex++;
     updateFingerGuide();
     playTick();
@@ -6664,15 +6725,17 @@ function endBattle(won) {
   document.getElementById("battle-evades").innerHTML = "";
   const { place, boss } = battle, mine = battle, dino = getDino();
   const first = won && !gameState.conqueredRegions.includes(place.id);
+  const prizeXP = (first ? 400 : 100) + (mine.xp || 0); // with everything typed in the battle
   if (won) {
     if (first) {
       gameState.conqueredRegions.push(place.id);
       gameState.maxHp += 10;
     }
-    awardXP(first ? 400 : 100);
+    awardXP(prizeXP);
   }
   gameState.hp = gameState.maxHp;
   saveGame();
+  updateHud();
   const acc = round.accCount ? Math.round(round.accSum / round.accCount) : 100;
   const levelUp = round.levelsGained.length ? `<p class="prize">⭐ Level up! You reached Level ${gameState.level}</p>` : "";
   setTimeout(() => {
@@ -6682,7 +6745,7 @@ function endBattle(won) {
     box.innerHTML = won
       ? `<div class="card"><h1>🏆 You beat ${boss.name}!</h1>
           <p>${place.name} belongs to ${dino.name} now.</p>
-          <p class="prize">+${first ? 400 : 100} XP${first ? " and +10 health, forever" : ""}</p>${levelUp}
+          <p class="prize">+${prizeXP} XP${first ? " and +10 health, forever" : ""}</p>${levelUp}
           <p>${round.wordsTyped} words · ${acc}% accuracy · best speed ${round.bestGwam || "–"}</p>
           <button class="btn success" id="battle-done">Keep Going! <kbd>ENTER</kbd></button></div>`
       : `<div class="card"><h1>💤 ${dino.name} needs a rest</h1>
@@ -6901,7 +6964,7 @@ let alsoMeant = [];
 // raw: the key as it came, for words where big and small letters count
 function routeKey(list, key, held, raw = key) {
   const cur = list.find(o => o.word === typing.target), now = performance.now();
-  const letter = (o, n) => o.exact ? o.word[n] === raw : (o.word[n] || "").toLowerCase() === key, fits = (o, n) => letter(o, n) && (o.mod ? held === o.mod : held !== "ctrl" && held !== "alt");
+  const letter = (o, n) => o.exact ? !!o.word[n] && letterFits(o.word, n, raw) : (o.word[n] || "").toLowerCase() === key, fits = (o, n) => letter(o, n) && (o.mod ? held === o.mod : held !== "ctrl" && held !== "alt");
   const going = alsoMeant.filter(a => a.o !== cur && list.includes(a.o) && a.o.word === a.word && fits(a.o, a.n)).map(a => ({ ...a, n: a.n + 1 }));
   const fresh = list.filter(o => o !== cur && !going.some(a => a.o === o)).map(o => { const at = typedOf(o); return { o, word: o.word, n: fits(o, at) ? at + 1 : at && fits(o, 0) ? 1 : 0, t: now }; }).filter(a => a.n)
     .sort((a, b) => ((b.o.mod || null) === held) - ((a.o.mod || null) === held));
@@ -6945,22 +7008,27 @@ const SKILLS = {
 // Every critter fights in its own way. reach: how close it comes before it attacks, zone: how big the red area is,
 // near: where it stops walking, fly: seconds from the jump to the landing
 const FOES = {
-  raptor:   { pic: "🦎", hp: 1, speed: 1.45, size: 1.05, faces: -1,  attack: "pounce", reach: 2.5, near: 1,    zone: 0.95, fly: 0.34, ouch: "🐾 Scratched!" }, // jumps on the spot where the player stands
-  snake:    { pic: "🐍", hp: 1, speed: 0.75, size: 1.1, faces: -1, attack: "spit", reach: 9, near: 0, zone: 1.4, fly: 0.95, bite: 1.4, ouch: "🟢 Yuck, poison!" }, // slow. Spits poison from far away, then moves to another place. Bites whoever comes close
-  scorpion: { pic: "🦂", hp: 2, speed: 1.3, size: 1.05, faces: 0,  attack: "spin",   reach: 1.15, near: 1.1, zone: 1.55, fly: 0.3,  ouch: "⚡ Stung!" }, // spins its tail all around itself
-  carno:    { pic: "🦖", hp: 3, speed: 1.1,  size: 1.45, faces: -1, attack: "charge", reach: 3.2, near: 1.35, zone: 0.8,  fly: 0.5,  ouch: "💥 Trampled!" }, // runs straight ahead and through
-  stalker:  { pic: "👻", hp: 1, speed: 1.15, size: 1.2, faces: -1, attack: "pounce", reach: 2.8, near: 1.1, zone: 1.05, fly: 0.3, stealth: true, ouch: "🗡️ Ambushed!" } // here one second, gone the next. Its word goes with it
+  raptor:   { pic: "🦎", hp: 1, speed: 2, size: 1.05, faces: -1,  attack: "pounce", reach: 2.5, near: 1,    zone: 0.95, fly: 0.34, ouch: "🐾 Scratched!" }, // jumps on the spot where the player stands
+  snake:    { pic: "🐍", hp: 1, speed: 0.65, size: 1.1, faces: -1, attack: "spit", reach: 9, near: 0, zone: 1.4, fly: 0.95, bite: 1.4, ouch: "🟢 Yuck, poison!" }, // slow. Spits poison from far away, then moves to another place. Bites whoever comes close
+  scorpion: { pic: "🦂", hp: 2, speed: 1.2, size: 1.05, faces: 0,  attack: "spin",   reach: 1.15, near: 1.1, zone: 1.55, fly: 0.3,  ouch: "⚡ Stung!" }, // spins its tail all around itself
+  carno:    { pic: "🦖", hp: 3, speed: 0.6,  size: 1.45, faces: -1, attack: "charge", reach: 3.2, near: 1.35, zone: 0.8,  fly: 0.6,  ouch: "💥 Trampled!" }, // runs straight ahead and through
+  stalker:  { pic: "👻", hp: 1, speed: 1.7, size: 1.2, faces: -1, attack: "pounce", reach: 2.8, near: 1.1, zone: 1.05, fly: 0.3, stealth: true, ouch: "🗡️ Ambushed!" }, // here one second, gone the next. Its word goes with it
+  // in the lagoon, see sea.js
+  shark:    { pic: "🦈", hp: 1, speed: 2.1, size: 1.35, faces: -1, attack: "pounce", reach: 2.9, near: 1, zone: 1.05, fly: 0.42, swim: "only", mark: "bite", ouch: "🦈 Chomped!" }, // fast. Jumps out of the water, also at someone on the shore
+  croc:     { pic: "🐊", hp: 3, speed: 0.8, size: 1.45, faces: -1, attack: "charge", reach: 3, near: 1.3, zone: 0.8, fly: 0.55, swim: "both", ouch: "🐊 Snapped!" }, // slow and tough. Comes on land too
+  eel:      { pic: "🐍", base: "snake", hp: 1, speed: 1.1, size: 1.2, faces: -1, attack: "spit", reach: 8, near: 0, zone: 1.4, fly: 0.7, bite: 1.4, swim: "only", mark: "zap", ouch: "⚡ Zapped!" } // shoots lightning from far away
 };
 // The elite waits at the end of a level, when all the others are beaten. It takes many words. At half its health it
 // gets mad: faster, and it calls for help or its armor grows back
 const elite = (base, more) => ({ ...FOES[base], base, elite: true, ...more });
 Object.assign(FOES, {
   razorclaw:  elite("raptor",   { name: "Razorclaw",  hp: 5,  size: 1.75, reach: 3.1, near: 1.5, zone: 1.3,  ouch: "🐾 Slashed!", help: ["raptor", "raptor"] }),
-  queenhiss:  elite("snake",    { name: "Queen Hiss", hp: 6,  size: 1.8,  speed: 0.9, zone: 1.9, bite: 2, help: ["snake", "snake"] }),
+  queenhiss:  elite("snake",    { name: "Queen Hiss", hp: 6,  size: 1.8,  speed: 0.75, zone: 1.9, bite: 2, help: ["snake", "snake"] }),
   stormtail:  elite("scorpion", { name: "Stormtail",  hp: 6,  size: 1.8,  reach: 1.9, near: 1.7, zone: 2.3, help: ["raptor", "scorpion"] }),
   stonehide:  elite("carno",    { name: "Stonehide",  hp: 7,  size: 2,    near: 1.7, zone: 1.15, armor: "rock" }),
   ironjaw:    elite("carno",    { name: "Ironjaw",    hp: 7,  size: 2,    near: 1.7, zone: 1.15, armor: "laser" }),
-  shadowfang: elite("raptor",   { name: "Shadowfang", hp: 9,  size: 1.9,  speed: 1.6, reach: 3.3, near: 1.5, zone: 1.4, ouch: "🌑 Slashed!", help: ["snake", "scorpion"] })
+  shadowfang: elite("raptor",   { name: "Shadowfang", hp: 9,  size: 1.9,  speed: 2.1, reach: 3.3, near: 1.5, zone: 1.4, ouch: "🌑 Slashed!", help: ["snake", "scorpion"] }),
+  deepmaw:    elite("shark",    { name: "Deepmaw",    base: "deepmaw", hp: 8, size: 2.2, speed: 1.5, reach: 3.6, near: 1.6, zone: 1.45, ouch: "🌊 Swallowed!", help: ["shark", "eel"] })
 });
 // A shell has to be cracked before the word can be typed
 const SHELLS = {
@@ -7047,6 +7115,19 @@ const STAGE = { name: "Wild Jungle", levels: [
           "E.....P.....E",
           "#..^.....^..#",
           "#############"] },
+  { id: "1-7", name: "Shark Lagoon", skill: "type", also: ["keys"], sea: true, max: 4, gap: 2.6, pace: 0.85, elite: "deepmaw", foes: ["shark", "eel", "shark", "croc", "shark", "eel", "croc", "shark", "eel", "shark", "croc", "eel", "shark", "shark", "croc", "eel", "shark", "croc", "shark", "eel", "croc", "shark"],
+    goal: "Water everywhere, and hungry hunters in it! Type fast and hop from island to island.",
+    words: [["fin", "fog", "net", "gulp", "hook", "pier", "blue", "ice"], ["reef", "gill", "bite", "coil", "kelp", "pool", "lobe", "jump"], ["river", "bubble", "otter", "turtle", "jelly", "inlet", "coil"], ["glimmer", "current", "piercing", "ripple", "tropic", "electric", "luring", "hunting"]],
+    how: [["Type", "Fins in the water? Type the word above them before they get to you!"], ["Islands", "You are fast on the sand and slow in the water. Hunters jump at you from the shore, so stay in the middle or keep moving."], ["W A S D", "Swim to the next island, or hide from the eels behind a rock. You can type while you swim!"]],
+    tips: [["Type", "Type the word above a fin."], ["Islands", "Fast on the sand, slow in the water. The shore is not safe!"], ["W A S D", "Swim, or hide from eels behind a rock."]],
+    map: ["#############",
+          "#~~~~~~~~~~~#",
+          "#~~..~~~..~~#",
+          "#~~~~~.~~~~~#",
+          "#~~~~.P.~~~~#",
+          "#~~~~~.~~~~~#",
+          "#~~..~~~..~~#",
+          "#############"] },
   { id: "1-B", name: "Boss: Bramblejaw", boss: "bramblejaw", skill: "type", also: ["keys"], bites: 8, foes: [],
     words: ["bite", "claw", "roar", "fang", "tail", "crash", "fight", "brave", "jump", "hunt", "blast"],
     goal: "Get away from its attacks. When it is dizzy, catch a rock thrower and type!",
@@ -7080,7 +7161,7 @@ const starsIn = (gs) => gs.stages ? Object.values(gs.stages.stars).reduce((a, b)
 const starTotal = () => starsIn(gameState);
 const allStars = STAGE.levels.length * 3;
 const levelIndex = (id) => STAGE.levels.findIndex(l => l.id === id);
-const levelOpen = (i) => i === 0 || (stageSave().stars[STAGE.levels[i - 1].id] || 0) > 0;
+const levelOpen = (i) => i === 0 || [i - 1, i].some(n => (stageSave().stars[STAGE.levels[n].id] || 0) > 0); // a level that was won stays open
 const nextLevel = () => STAGE.levels.find((l, i) => levelOpen(i) && !stageSave().stars[l.id]) || STAGE.levels.find(l => (stageSave().stars[l.id] || 0) < 3) || null;
 const starRow = (n, cls = "") => `<span class="stars ${cls}" aria-label="${n} of 3 stars">${[1, 2, 3].map(i => `<i class="${i <= n ? "on" : ""}">★</i>`).join("")}</span>`;
 function practiceSkill(id, n = 1) {
@@ -7094,7 +7175,7 @@ const heroPic = () => gameState.milestones.hatched ? dinoPic(getDino(), gameStat
   : `<span class="egg-hero">${eggArt(gameState.selectedDino, { feet: true, eyes: true })}</span>`;
 
 /* ───────── The level map: every player's home page ───────── */
-const NODES_FLAT = [[8, 88], [21, 77], [35, 89], [49, 77], [63, 89], [77, 77], [91, 87]], NODES_TALL = [[12, 84], [37, 78], [63, 82], [87, 72], [70, 42], [43, 46], [17, 34]]; // in percent of the picture; the top half is for the card. On a small screen the card is not in the picture
+const NODES_FLAT = [[7, 88], [19, 77], [31, 89], [43, 77], [55, 89], [67, 77], [79, 89], [92, 80]], NODES_TALL = [[12, 84], [37, 78], [63, 82], [87, 72], [82, 45], [58, 50], [35, 42], [13, 32]]; // in percent of the picture; the top half is for the card. On a small screen the card is not in the picture
 let NODES = NODES_FLAT;
 let chosenLevel = null, stoodAt = null;
 function showStages(pickId) {
@@ -7177,7 +7258,7 @@ const kThing = (cls, x, y, html = "", z = 0) => {
   kEl("k-things").appendChild(el);
   return el;
 };
-const kDrawing = (name) => { const [w, h, box, art] = SCENERY[name]; return `<svg style="width:${w}em;height:${h}em" viewBox="${box}">${ownIds(art())}</svg>`; };
+const kDrawing = (name, size = 1) => { const [w, h, box, art] = SCENERY[name]; return `<svg style="width:${w * size}em;height:${h * size}em" viewBox="${box}">${ownIds(art())}</svg>`; };
 
 /* ───────── A new layout every time ───────── */
 // Each shape says which tiles inside the outer wall are rock. r and b: the last column and row inside the wall
@@ -7206,6 +7287,7 @@ const near4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], some = (n) => Math.floor(Math.
 let lastShape = -1;
 function layOut(level) {
   if (level.boss) return level.map;
+  if (level.sea) return seaMap(level);
   const [WIDE, HIGH] = level.board ? [31, 15] : [29, 16]; // bigger than the screen: the view follows the dino
   const i = levelIndex(level.id), special = [...level.map.join("")].filter(c => c === "D" || c === "M");
   for (let round = 0; round < 300; round++) {
@@ -7277,7 +7359,7 @@ function startArena(id) {
   stageSave().at = id;
   if (isAdvanced() && !gameState.combos.set && !combosOn().length) Object.assign(gameState.combos, { shift: true, ctrl: true, alt: true, set: true }); // Advanced comes with the extra keys, until they are switched off
   arena = {
-    level, map: layOut(level), portals: [], pools: [], modIn: 1, traps: !level.boss && levelIndex(id) > 3 ? { have: 2, wait: TRAP_WAIT, set: [] } : null, state: "intro", solid: [], stations: [], caves: [], queue: list, defend: null, attackIn: 0, combo: 0, foes: [], drops: [], spells: [], buffs: {}, spellIn: 6, beaten: 0, total: list.length || level.bites, elite: level.elite || null, eliteOut: null, eliteIn: 2.2,
+    level, map: layOut(level), portals: [], pools: [], modIn: 1, traps: !level.boss && !level.sea && levelIndex(id) > 3 ? { have: 2, wait: TRAP_WAIT, set: [] } : null, state: "intro", solid: [], stations: [], caves: [], queue: list, defend: null, attackIn: 0, combo: 0, foes: [], drops: [], spells: [], buffs: {}, spellIn: 6, beaten: 0, total: list.length || level.bites, elite: level.elite || null, eliteOut: null, eliteIn: 2.2,
     hearts, maxHearts: hearts, hits: 0, safe: 0, job: null, path: [], then: null, spawnIn: 0.5, biteIn: 0, clock: 0, last: performance.now(), frame: 0, sayLeft: 0, xp: 0, learned: [], actions: 0,
     cool: { Q: 0, W: 0, E: 0, R: 0 }, fast: 0, mouse: null, lastWord: "", walked: 0, flowIn: 0,
     handsOff: 0, cam: null, me: { x: 6.5, y: 4.5, dir: "right", side: 1, walking: false, wet: false }
@@ -7291,9 +7373,10 @@ function startArena(id) {
     arena.solid.push(wall ? (c === "~" ? 2 : 1) : 0);
     if (c === "P") Object.assign(arena.me, { x: x + 0.5, y: y + 0.6 });
     if (c === "O") arena.portals.push({ x: x + 0.5, y: y + 0.55, el: kThing("k-portal", x + 0.5, y + 0.55, "<i></i>", -(y + 0.55) * 10 - 3) });
+    if (level.sea) { if (".PO^".includes(c)) sandTile(map, x, y); else if (c === "~") { glint(x, y); return; } }
     if (!wall) return;
     if (c === "~") { kThing("k-water", x, y, "", -y * 10 - 5); return; }
-    if (c === "^" || c === "R") { const n = c === "R" ? "rock" : level.boss ? ["bush", "fern", "tree"][(x * 3 + y) % 3] : "bush"; kThing("k-plant", x + 0.5 - SCENERY[n][0] / 2, y + 1, kDrawing(n)); return; }
+    if (c === "^" || c === "R" || c === "r") { const n = c !== "^" ? "rock" : level.sea ? "palm" : level.boss ? ["bush", "fern", "tree"][(x * 3 + y) % 3] : "bush"; const size = n === "palm" ? 0.7 : 1; kThing("k-plant", x + 0.5 - SCENERY[n][0] * size / 2, y + 1, kDrawing(n, size)); return; }
     const kind = { D: "rocks", M: "laser", Q: "launcher" }[c];
     if (c === "#" || c === "E" || c === "Q") kThing("k-cliff" + (c === "E" ? " cave" : "") + (/[#EQ]/.test((map[y + 1] || ".")[x]) ? " mid" : ""), x, y + 1, "", -4);
     if (c === "E") arena.caves.push([x, y]);
@@ -7440,8 +7523,8 @@ function face(dx, dy) {
 }
 const around = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 // Steps from one tile to every other tile that can be walked to
-function flood(tx, ty, wet = 0, shun = []) { // wet: how many steps a water tile counts for, 0 for no swimming. shun: tiles to stay off
-  const solid = (x, y) => { const w = solidAt(x, y); return (w && !(wet && w === 2)) || shun.some(p => Math.floor(p.x) === x && Math.floor(p.y) === y); };
+function flood(tx, ty, wet = 0, shun = [], sea = false) { // wet: how many steps a water tile counts for, 0 for no swimming. shun: tiles to stay off. sea: only through water
+  const solid = (x, y) => { const w = solidAt(x, y); if (sea) return w !== 2; return (w && !(wet && w === 2)) || shun.some(p => Math.floor(p.x) === x && Math.floor(p.y) === y); };
   const W = arena.w, steps = new Array(W * arena.h).fill(Infinity), rounds = [[[tx, ty]]], from = new Map();
   steps[ty * W + tx] = 0;
   for (let s = 0; s < rounds.length; s++) for (const [x, y] of rounds[s] || []) {
@@ -7493,7 +7576,9 @@ function getWet(o, wet) { // in or out of the water, for the player and for crit
   sweep(wet ? 520 : 300, wet ? 180 : 460, 0.18, 0.07);
   if (wet && (gameState.swims = (gameState.swims || 0) + 1) < 3) kSay("💦 In the water only critters that swim can bite you. Spit still can hit!");
 }
-const mySpeed = () => SPEED * (arena.fast > 0 ? 1.6 : 1) * (arena.slime > 0 ? 0.5 : 1) * (hasPerk("velociraptor") ? 1.25 : 1) * (hasTool("boots") ? 1.1 : 1) * (slowInWater() && inWater(arena.me) ? 0.5 : 1);
+const LEGS = { 1: 0.75, 2: 0.86, 3: 1, 4: 1.08, 5: 1.12 }; // the speed on its card: big ones are slow, light ones are fast
+const mySpeed = () => SPEED * (arena.fast > 0 ? 1.6 : 1) * (arena.slime > 0 ? 0.5 : 1) * (hasPerk("velociraptor") ? 1.2 : 1) * (hasTool("boots") ? 1.1 : 1) * (slowInWater() && inWater(arena.me) ? 0.5 : 1) * (gameState.milestones.hatched ? LEGS[getDino().stats.speed] || 1 : 1);
+const PICK_UP = 1.3, LOOT_REACH = 1.6; // tiles: hearts and spells, and the prize of the level. Both are bigger than the dino
 const gapTo = (f) => Math.hypot(f.x - arena.me.x, f.y - arena.me.y);
 
 function arenaTick(now) {
@@ -7504,6 +7589,7 @@ function arenaTick(now) {
   if (frozenAt || arena.state !== "play") return;
   const k = arena, { me } = k;
   k.clock += dt;
+  if (k.xp !== k.xpDrawn) { k.xpDrawn = k.xp; drawXP(); }
   k.biteIn -= dt;
   let moved = 0;
   if (k.pounce) { // waits until the critter is close enough
@@ -7572,7 +7658,7 @@ function arenaTick(now) {
   for (const st of k.stations) if (st.back > 0 && (st.back -= dt) <= 0) { st.full = true; st.el.classList.remove("empty"); }
   for (const d of [...k.drops]) {
     d.left -= dt;
-    const got = gapTo(d) < 0.85;
+    const got = gapTo(d) < PICK_UP;
     if (!got && d.left > 0) continue;
     d.el.remove(); k.drops.splice(k.drops.indexOf(d), 1);
     if (!got) continue;
@@ -7605,7 +7691,7 @@ function foeTick(dt) {
     if (k.eliteIn === 2.2) { playGrowl(); sweep(90, 50, 0.9, 0.16, 0.1, "triangle"); banner(`👹 ${FOES[k.elite.split("*")[0]].name}`, bossTeaser(k.elite.split("*")[0])); }
     if ((k.eliteIn -= dt) <= 0) { k.eliteOut = newFoe(k.elite); renderScore(); }
   }
-  if ((k.flowIn -= dt) <= 0) { k.flowIn = 0.15; k.flow = flood(Math.floor(me.x), Math.floor(me.y)).steps; k.swim = flood(Math.floor(me.x), Math.floor(me.y), 1).steps; }
+  if ((k.flowIn -= dt) <= 0) { k.flowIn = 0.15; k.flow = flood(Math.floor(me.x), Math.floor(me.y)).steps; k.swim = flood(Math.floor(me.x), Math.floor(me.y), 1).steps; if (k.level.sea) k.sea = seaFlow(); }
   for (const f of [...k.foes]) {
     const def = FOES[f.kind], gap = gapTo(f), hard = hardOf(f);
     let go = null, move = "";
@@ -7625,7 +7711,7 @@ function foeTick(dt) {
     trapped(f);
     f.biteIn = Math.max(0, (f.biteIn || 0) - dt);
     if (inWater(f) !== !!f.wet) getWet(f, !f.wet);
-    if ((f.mindIn = (f.mindIn || 0) - dt) <= 0) { f.mindIn = 4 + Math.random() * 4; f.swims = Math.random() < 0.5; } // through the water, or around it
+    if ((f.mindIn = (f.mindIn || 0) - dt) <= 0) { f.mindIn = 4 + Math.random() * 4; f.swims = !!def.swim || Math.random() < 0.5; } // through the water, or around it
     if (f.state === "enter") {
       const [x, y] = f.inside, d = Math.hypot(x - f.x, y - f.y);
       if (d < 0.05) f.state = "walk"; else go = [x, y];
@@ -7649,9 +7735,10 @@ function foeTick(dt) {
       else if ((f.idle = (f.idle || 0) - dt) <= 0) {
         f.idle = 0.6 + Math.random();
         const x = Math.floor(f.x), y = Math.floor(f.y);
-        f.stroll = pick(around.slice(0, 4).map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => !solidAt(a, b)).map(([a, b]) => [a + 0.5, b + 0.5]));
+        f.stroll = pick(around.slice(0, 4).map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => seaOnly(f) ? !shut(f, a, b) : !solidAt(a, b)).map(([a, b]) => [a + 0.5, b + 0.5]));
       }
-    } else {
+    } else if (seaOnly(f)) go = prowl(f, dt);
+    else {
       const x = Math.floor(f.x), y = Math.floor(f.y), swim = f.swims || f.wet, here = (swim ? k.swim : k.flow)[y * k.w + x];
       if (here <= 1) go = swim || !me.wet ? [me.x, me.y] : null; // the others wait on the shore
       else if (here < Infinity) go = downhill(x, y, swim ? k.swim : k.flow, swim);
@@ -7660,8 +7747,10 @@ function foeTick(dt) {
       else if (def.bite && (f.idle = Math.min(0.8, f.idle || 0) - dt) <= 0) { f.idle = 0.8; f.moveOn = {}; }
     }
     if (go && !f.push && !f.rush) {
-      const dx = go[0] - f.x, dy = go[1] - f.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, def.speed * (hard ? HARD_SPEED : 1) * (f.hidden ? 1.7 : 1) * (f.mod ? 1.35 : f.mad ? 1.25 : 1) * (f.state === "enter" ? Math.max(pace, 0.7) : hard ? Math.max(pace, 1.2) : pace) * (f.calm > 0 && f.state === "walk" ? 0.6 : 1) * (k.buffs.slow > 0 && f.state !== "enter" && !(hard && hard.immune.includes("slow")) ? 0.45 : 1) * (f.wet ? 0.5 : 1) * (f.word && !hard && typing.typedIndex && typing.target === f.word ? 0.3 : 1) * dt, hard ? 6 * dt : 99);
-      f.x += dx / d * v; f.y += dy / d * v;
+      const dx = go[0] - f.x, dy = go[1] - f.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, def.speed * (hard ? HARD_SPEED : 1) * (f.hidden ? 1.7 : 1) * (f.mod ? 1.35 : f.mad ? 1.25 : 1) * (f.state === "enter" ? Math.max(pace, 0.7) : hard ? Math.max(pace, 1.2) : pace) * (f.calm > 0 && f.state === "walk" ? 0.6 : 1) * (k.buffs.slow > 0 && f.state !== "enter" && !(hard && hard.immune.includes("slow")) ? 0.45 : 1) * (def.swim ? (f.wet ? 1 : 0.6) : f.wet ? 0.5 : 1) * (f.word && !hard && typing.typedIndex && typing.target === f.word ? 0.3 : 1) * dt, hard ? 6 * dt : 99);
+      const mx = dx / d * v, my = dy / d * v;
+      if (seaOnly(f) && f.state !== "enter" && shut(f, f.x + mx, f.y + my)) { nudge(f, mx, 0); nudge(f, 0, my); f.round = null; } // along the shore, never over a corner of the sand
+      else { f.x += mx; f.y += my; }
       if (Math.abs(dx) > 0.1) f.el.classList.toggle("flip", def.faces * dx < 0);
     }
     // side by side, never on top of each other
@@ -7683,25 +7772,25 @@ function foeTick(dt) {
 function slitherOn(f, dt) {
   const k = arena, m = f.moveOn, x = Math.floor(f.x), y = Math.floor(f.y);
   if (!m.steps) {
-    const swim = m.swim = f.swims || f.wet ? 1 : 0, { steps } = flood(x, y, swim), spots = [];
+    const only = seaOnly(f), swim = m.swim = only ? 2 : f.swims || f.wet ? 1 : 0, { steps } = flood(x, y, only ? 1 : swim, [], only), spots = [];
     steps.forEach((n, i) => {
       if (n < 3 || n > 7) return;
       const a = i % k.w + 0.5, b = Math.floor(i / k.w) + 0.5, d = Math.hypot(a - k.me.x, b - k.me.y);
-      if (d > 3.5 && d < 8.5 && k.foes.every(o => o === f || Math.hypot(o.x - a, o.y - b) > 1.5) && !solidAt(Math.floor(a), Math.floor(b)) && !offScreen(a, b) && clearTo(a, b, k.me.x, k.me.y) > d - 0.1) spots.push([a, b]);
+      if (d > 3.5 && d < 8.5 && k.foes.every(o => o === f || Math.hypot(o.x - a, o.y - b) > 1.5) && (only ? !shut(f, a, b) : !solidAt(Math.floor(a), Math.floor(b))) && !offScreen(a, b) && clearTo(a, b, k.me.x, k.me.y) > d - 0.1) spots.push([a, b]);
     });
     if (!spots.length) { f.moveOn = null; return null; }
-    m.to = pick(spots); m.left = 9; m.steps = flood(Math.floor(m.to[0]), Math.floor(m.to[1]), swim).steps;
+    m.to = pick(spots); m.left = 9; m.steps = flood(Math.floor(m.to[0]), Math.floor(m.to[1]), only ? 1 : swim, [], only).steps;
   }
   if ((m.left -= dt) <= 0 || Math.hypot(m.to[0] - f.x, m.to[1] - f.y) < 0.15) { f.moveOn = null; return null; }
   return m.steps[y * k.w + x] === 0 ? m.to : downhill(x, y, m.steps, m.swim);
 }
 // The next tile on the way to where the steps count down to 0. Null when none is closer
-function downhill(x, y, steps, swim = false) {
-  const w = arena.w, shut = (a, b) => { const s = solidAt(a, b); return s === 1 || (s === 2 && !swim); };
+function downhill(x, y, steps, swim = false) { // swim 2: only in the water
+  const w = arena.w, shut = (a, b) => { const s = solidAt(a, b); return s === 1 || (s === 2 && !swim) || (s === 0 && swim === 2); };
   const best = around.map(([dx, dy]) => [x + dx, y + dy, dx && dy && (shut(x + dx, y) || shut(x, y + dy))]).filter(([a, b, cut]) => !cut && !shut(a, b)).sort((a, b) => steps[a[1] * w + a[0]] - steps[b[1] * w + b[0]])[0];
   return best && steps[best[1] * w + best[0]] < steps[y * w + x] ? [best[0] + 0.5, best[1] + 0.5] : null;
 }
-const nudge = (f, dx, dy) => { if (solidAt(Math.floor(f.x + dx), Math.floor(f.y + dy)) !== 1) { f.x += dx; f.y += dy; } };
+const nudge = (f, dx, dy) => { if (!shut(f, f.x + dx, f.y + dy)) { f.x += dx; f.y += dy; } };
 // Big words across the screen for a moment
 function banner(big, small) {
   const el = document.createElement("div");
@@ -7722,13 +7811,14 @@ function newFoe(special) {
   const k = arena, next = special ? 0 : k.foes.some(f => f.shell) ? k.queue.findIndex(q => !q.includes("*")) : 0; // one hard shell at a time
   if (next < 0) { k.spawnIn = 0.6; return; }
   const [kind, shell] = (special || k.queue.splice(next, 1)[0]).split("*"), def = FOES[kind];
-  const cave = pick(k.caves.filter(c => c !== k.lastCave)), [x, y] = cave;
-  k.lastCave = cave;
-  const into = around.slice(0, 4).map(([dx, dy]) => [x + dx, y + dy]).find(([a, b]) => !solidAt(a, b));
+  const up = def.swim && seaSpot(), cave = up || pick(k.caves.filter(c => c !== k.lastCave)), [x, y] = cave;
+  if (!up) k.lastCave = cave;
+  const into = up || around.slice(0, 4).map(([dx, dy]) => [x + dx, y + dy]).find(([a, b]) => !solidAt(a, b));
   const f = { kind, shell, hp: shell && !def.elite ? Math.max(1, def.hp - 1) : def.hp, helper: !!k.eliteOut, x: x + 0.5, y: y + 0.6, inside: [into[0] + 0.5, into[1] + 0.5], state: "enter", stun: 0, wait: 0, calm: (k.level.calm || 0) * (isAdvanced() ? 0.4 : 1), tame: k.beaten + k.foes.length === 0 };
+  if (up) { Object.assign(f, { x: up[0], y: up[1], inside: up, swims: true, stun: 0.5 }); setTimeout(() => f.el.classList.remove("rising"), 620); }
   if (def.elite) { f.calm = 0.6; if (isSlow()) f.hp = Math.ceil(f.hp * 0.6); }
   f.max = f.hp;
-  f.el = kThing(`k-foe ${def.base || kind} ${def.elite ? "elite " + kind : ""} ${shell ? "shell" : ""}`, 0, 0, `<div class="k-beast" style="font-size:${def.size}em"><span class="critter beast-${def.base || kind}">${beastArt(kind)}</span></div><div class="k-tag" style="bottom:${def.size * 0.8}em"></div>`);
+  f.el = kThing(`k-foe ${def.base || kind} ${def.elite ? "elite " + kind : kind} ${shell ? "shell" : ""} ${def.swim ? "sea rising" : ""}`, 0, 0, `<div class="k-beast" style="font-size:${def.size}em"><span class="critter beast-${def.base || kind}">${beastArt(kind)}</span></div><div class="k-tag" style="bottom:${def.size * 0.8}em"></div>`);
   f.el.style.setProperty("--s", def.size);
   f.zone = document.createElement("div");
   f.zone.className = "k-zone";
@@ -7864,9 +7954,10 @@ function hurtMe(by, say = "") {
   k.hearts -= hard ? 2 : 1; k.hits++; k.safe = 1.6; // bosses hit harder in Advanced
   sweep(330, 150, 0.24, 0.09, 0, "triangle"); thump(0.09);
   const def = by && FOES[by.kind], how = by && attackOf(by);
-  showFloatUp(how === "bite" ? "🐍 Bitten!" : by && MOVES[by.mode] ? MOVES[by.mode].ouch : def ? def.ouch : say || "💥 Ouch!", k.me.el);
+  showFloatUp(how === "bite" ? (def.swim ? "⚡ Bitten!" : "🐍 Bitten!") : by && MOVES[by.mode] ? MOVES[by.mode].ouch : def ? def.ouch : say || "💥 Ouch!", k.me.el);
   renderScore();
-  if (how === "spit") { k.slime = 2.5; } // sticky feet
+  showHit(by, how);
+  if (how === "spit") { k.slime = def.mark === "zap" ? 1 : 2.5; } // sticky feet
   if (hard && by && k.hearts > 0 && (how === "charge" || hard.toss)) toss(k.me.x - by.x, k.me.y - by.y);
   else if (how === "charge") { // thrown to the side, and it runs on
     const { ux, uy } = by.lane, side = (k.me.x - by.x) * uy - (k.me.y - by.y) * ux >= 0 ? 1 : -1, a = slide(uy * side, -ux * side, 1.1), b = slide(-uy * side, ux * side, 1.1), to = a[2] >= 0.6 || a[2] >= b[2] ? a : b;
@@ -7914,7 +8005,7 @@ const attackGap = () => (2 + 8 * 12 / clamp(gameState.pace, 6, 60)) * (isAdvance
 function wayTo(f, x, y, more) {
   const dx = x - f.x, dy = y - f.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
   let len = 0;
-  const wet = inWater(f), stop = (s) => s === 1 || (s === 2 && !wet);
+  const wet = inWater(f), only = seaOnly(f), stop = (s) => s === 1 || (s === 2 && !wet) || (s === 0 && only);
   while (len < d + more && !stop(solidAt(Math.floor(f.x + ux * (len + 0.4)), Math.floor(f.y + uy * (len + 0.4))))) len += 0.1;
   return { x: f.x, y: f.y, ux, uy, len, d };
 }
@@ -7944,7 +8035,7 @@ function startAttack(f, mode = null) {
     Object.assign(f.mark.style, { width: lane.len + def.zone + "em", height: def.zone * 2 + "em", marginTop: -def.zone + "em", rotate: Math.atan2(lane.uy, lane.ux) + "rad" });
   } else if (how !== "spin" && how !== "bite") {
     const at = how === "howl" ? f : me, zone = how === "howl" ? HOWL : how === "blink" ? BLINK : def.zone;
-    f.mark = kThing("k-danger " + how, at.x, at.y, "<i></i>", -at.y * 10 - 3);
+    f.mark = kThing("k-danger " + how + (def.mark === "zap" ? " zap" : ""), at.x, at.y, "<i></i>", -at.y * 10 - 3);
     Object.assign(f.mark.style, { width: zone * 2 + "em", height: zone * 2 + "em", margin: -zone + "em" });
   }
   (f.mark || f.zone).style.setProperty("--wind", f.wait + "s");
@@ -7979,7 +8070,7 @@ function launch(f) {
   f.launched = true;
   const dx = spot.x - f.x, dy = spot.y - f.y, d = Math.hypot(dx, dy) || 1, side = f.el.classList.contains("flip") ? -1 : 1;
   const done = (fn) => setTimeout(() => { if (arena === k && f.air === air) { f.air = null; fn(); } }, ms);
-  const rushTo = (far) => { while (far > 0 && solidAt(Math.floor(f.x + dx / d * far), Math.floor(f.y + dy / d * far)) === 1) far -= 0.1; if (far > 0) f.rush = { x0: f.x, y0: f.y, x: f.x + dx / d * far, y: f.y + dy / d * far, t: 0 }; };
+  const rushTo = (far) => { while (far > 0 && shut(f, f.x + dx / d * far, f.y + dy / d * far)) far -= 0.1; if (far > 0) f.rush = { x0: f.x, y0: f.y, x: f.x + dx / d * far, y: f.y + dy / d * far, t: 0 }; };
   f.el.classList.add("launched"); setTimeout(() => f.el.classList.remove("launched"), ms + 60);
   if (kind === "bite") {
     const far = Math.max(0.2, gapTo(f) - 0.4), a = (me.x - f.x) / (gapTo(f) || 1) * far * (side < 0 ? -1 : 1), b = (me.y - f.y) / (gapTo(f) || 1) * far;
@@ -7987,18 +8078,20 @@ function launch(f) {
     done(() => { puff("k-claws", me.x, me.y - 0.3, CLAWS); tone(520, 0.08, "triangle", 0.1); thump(0.1); });
   } else if (kind === "pounce") {
     rushTo(d - 0.3);
-    beast.animate([{ transform: "scale(1.15, 0.75)" }, { transform: "translateY(-1.1em) scale(0.95, 1.15) rotate(-14deg)", offset: 0.5 }, { transform: "translateY(0) scale(1.2, 0.75)", offset: 0.9 }, { transform: "none" }], { duration: ms + 80, easing: "ease-out" });
+    const jump = f.rush ? Math.hypot(f.rush.x - f.x, f.rush.y - f.y) : 0;
+    if (seaOnly(f) && jump < d - 0.6) leap(f, beast, dx * (1 - jump / d), dy * (1 - jump / d), ms);
+    else beast.animate([{ transform: "scale(1.15, 0.75)" }, { transform: "translateY(-1.1em) scale(0.95, 1.15) rotate(-14deg)", offset: 0.5 }, { transform: "translateY(0) scale(1.2, 0.75)", offset: 0.9 }, { transform: "none" }], { duration: ms + 80, easing: "ease-out" });
     tone(420, 0.16, "triangle", 0.1); tone(900, 0.12, "triangle", 0.07, 0.06);
     done(() => { puff("k-claws", spot.x, spot.y - 0.3, CLAWS); puff("k-dust", spot.x, spot.y); thump(0.1); });
   } else if (kind === "spit") {
     beast.animate([{ transform: "scale(0.8, 1.2)" }, { transform: `translateX(${def.faces * 0.22}em) scale(1.3, 0.85)`, offset: 0.35 }, { transform: "none" }], 320);
     const flies = clearTo(f.x, f.y, spot.x, spot.y) / d, land = { x: f.x + dx * flies, y: f.y + dy * flies }; // cover in the way catches it
-    const glob = kThing("k-glob", f.x, f.y - 0.6, "<i></i>", 300), x = land.x - f.x, y = land.y - f.y + 0.6;
+    const zap = def.mark === "zap" ? " zap" : "", glob = kThing("k-glob" + zap, f.x, f.y - 0.6, "<i></i>", 300), x = land.x - f.x, y = land.y - f.y + 0.6;
     glob.animate([{ translate: "0 0" }, { translate: `${x}em ${y}em` }], { duration: ms, fill: "both" });
     glob.firstElementChild.animate([{ transform: "translateY(0) scale(0.6)" }, { transform: `translateY(${-1 - d * 0.22}em) scale(1.5)`, offset: 0.5 }, { transform: "translateY(0) scale(1.1)" }], { duration: ms, easing: "ease-in-out", fill: "both" });
     f.glob = glob; setTimeout(() => glob.remove(), ms);
     tone(900, 0.12, "sine", 0.1); tone(300, 0.18, "sine", 0.1, 0.06);
-    done(() => { puff("k-splat", land.x, land.y, SPLAT, 1100, flies < 0.99 ? 250 : -land.y * 10 - 2); if (flies > 0.99) pool(land.x, land.y);  tone(160, 0.12, "sine", 0.14); tone(110, 0.14, "triangle", 0.1, 0.05); });
+    done(() => { puff("k-splat" + zap, land.x, land.y, zap ? HIT_ART.zap : SPLAT, zap ? 500 : 1100, flies < 0.99 ? 250 : -land.y * 10 - 2); if (flies > 0.99 && !zap) pool(land.x, land.y);  tone(160, 0.12, "sine", 0.14); tone(110, 0.14, "triangle", 0.1, 0.05); });
   } else if (kind === "blink") dropIn(f, beast, ms, done);
   else if (kind === "howl") howl(f, ms);
   else if (kind === "spin") {
@@ -8159,7 +8252,7 @@ function modWord(mod) {
   const free = list.filter(c => !used.includes(c.toLowerCase())), a = pick(free.length ? free : list);
   return mod === "shift" && gameState.level >= 25 ? a + pick(list.filter(c => c !== a)) : a;
 }
-const nextWord = (f) => { f.exact = false; return f.mod ? modWord(f.mod) : hardOf(f) ? bossWord(f) : foeWord(); };
+const nextWord = (f) => { arena.oldWord = f.plain || ""; f.exact = false; return f.mod ? modWord(f.mod) : hardOf(f) ? bossWord(f) : foeWord(); };
 function plainFoes() { // a key was switched off in the settings
   if (!arena) return;
   for (const f of arena.foes) if (f.mod && !gameState.combos[f.mod]) { if (typing.target === f.word) typing.setTarget(""); f.mod = null; f.el.classList.remove("quick"); if (f.word) f.word = foeWord(); drawTag(f); }
@@ -8175,7 +8268,7 @@ function wakeRightHand(but) { // the others get new words, except one that is be
 function foeWord() {
   const { level, beaten, total } = arena, used = inUse(), steps = level.words, last = steps.length - 1;
   const step = isAdvanced() ? last : Math.min(last, Math.floor(beaten / total * 3) + (isFast() ? 1 : 0));
-  const free = (list) => list.filter(w => !used.includes(w[0]) && typable(w) && w !== arena.lastWord);
+  const free = (list) => list.filter(w => !used.includes(w[0]) && typable(w) && w !== arena.lastWord && w !== arena.oldWord); // never the same word twice in a row
   const list = [steps[step], ...steps.slice(0, step).reverse(), ...steps.slice(step + 1), [..."fjklghbnmuitcvz"]].map(free).find(l => l.length);
   if (mouseTime()) {
     const lists = [steps[step].filter(bothHands), TWO_HANDS[step], ...TWO_HANDS].map(free), two = lists.find(l => l.length > 1) || lists.find(l => l.length);
@@ -8207,7 +8300,7 @@ function startFighting() {
   const k = arena;
   typing.setTarget("");
   typing.onCorrect = () => { k.actions++; aimWords(); };
-  typing.onWrong = (key) => { if (typing.exact) sayExact(key); if (typing.mod) kSay(`Hold <kbd>${COMBOS[typing.mod].label}</kbd> and press <kbd>${typing.target[typing.typedIndex] || typing.target[0]}</kbd>.`); const f = k.foes.find(x => x.word === typing.target); if (f) { f.el.classList.remove("no"); void f.el.offsetWidth; f.el.classList.add("no"); } };
+  typing.onWrong = (key) => { if (typing.exact) sayExact(k.foes.find(x => x.word === typing.target)); if (typing.mod) kSay(`Hold <kbd>${COMBOS[typing.mod].label}</kbd> and press <kbd>${typing.target[typing.typedIndex] || typing.target[0]}</kbd>.`); const f = k.foes.find(x => x.word === typing.target); if (f) { f.el.classList.remove("no"); void f.el.offsetWidth; f.el.classList.add("no"); } };
   typing.onComplete = (ms, chars, errors) => {
     const word = typing.target;
     scoreWord(ms, chars, errors, null);
@@ -8228,7 +8321,7 @@ function attack(f) {
   if (k.level.roar || Math.hypot(dx, dy) > 2.6) { // too far to bite
     face(dx, dy); wave(f); sweep(170, 95, 0.28, 0.1, 0, "triangle"); } else lunge(dx, dy);
   whoosh();
-  f.word = null;
+  f.plain = f.exact ? f.word.toLowerCase().replace(/[^a-z]/g, "") : f.word; f.word = null;
   k.combo++;
   const bite = hasPerk("trex") && k.combo % 3 === 0, damage = k.fast > 0 || bite ? 2 : 1;
   if (bite && f.hp > 1) showFloatUp("🦷 MEGA BITE!", seen(f));
@@ -8328,7 +8421,7 @@ function spellTick(dt) {
   for (const s of [...k.spells]) {
     s.left -= dt;
     s.el.classList.toggle("going", s.left < 4);
-    const got = gapTo(s) < 0.85;
+    const got = gapTo(s) < PICK_UP;
     if (!got && s.left > 0) continue;
     s.el.remove(); k.spells.splice(k.spells.indexOf(s), 1);
     k.spellIn = 7 + Math.random() * 6;
@@ -8499,7 +8592,7 @@ function openTyping(st, label, count, done) {
     const twist = isAdvanced() && !onGlass() && arena.level.boss ? pick(["caps", "signs"]) : "", w = jobWord();
     typing.setTarget(twist ? twistWord(w, twist) : w); typing.exact = !!twist; draw(); };
   typing.onCorrect = () => { draw(); arena.actions++; };
-  typing.onWrong = (key) => { playClass("k-word", "wrong-flash", 200); if (typing.exact) sayExact(key); };
+  typing.onWrong = (key) => { playClass("k-word", "wrong-flash", 200); if (typing.exact) sayExact(); };
   typing.onComplete = (ms, chars, errors) => {
     scoreWord(ms, chars, errors, null);
     practiceSkill("type");
@@ -8725,10 +8818,11 @@ function endLevel(lost) {
   if (!save.stars[k.level.id]) delete save.stars[k.level.id];
   if (n > 0) save.at = (STAGE.levels[i + 1] || k.level).id;
   save.fails = { ...save.fails, [k.level.id]: n ? 0 : (save.fails || {})[k.level.id] + 1 || 1 };
-  const xp = Math.round(k.xp * (k.level.boss ? 1 : 0.55)) /* more critters, the same way up */ + n * 20 + (n ? k.level.bonus || 0 : 0), level = gameState.level;
+  const xp = n ? winXP(k) + n * 20 + (k.level.bonus || 0) : 0, level = gameState.level; // only a won level gives XP
+  k.missed = n ? 0 : winXP(k);
   arena = null; // points from here on go straight to the dino
   holdFinds = true; // shown together with the result
-  awardXP(xp);
+  if (xp) awardXP(xp); else updateHud();
   arena = k;
   saveGame();
   if (n) { playLevelUp(); k.me.el.classList.add("cheer"); } else k.me.el.classList.add("down");
@@ -8740,8 +8834,9 @@ function showResult(k, n, xp, oldLevel) {
   const i = levelIndex(k.level.id), next = STAGE.levels[i + 1], speed = Math.round(k.actions / Math.max(10, k.clock) * 60);
   const end = n && !next ? stageEnd() : null, skills = [...new Set([k.level.skill, ...(k.level.also || [])])], me = gameState.milestones.hatched ? getDino().name : "Your egg";
   kEl("k-result").innerHTML = `<div class="card k-card"><h1>${n ? (k.level.boss ? "You beat Bramblejaw!" : "Level cleared!") : "So close!"}</h1>${starRow(n, "huge")}
-    <p>${k.level.boss ? "" : `Beaten <b>${k.beaten} of ${k.total}</b>${k.eliteOut && k.eliteOut.gone ? ` and <b>${FOES[k.eliteOut.kind].name}</b>` : ""} · `}<b>${speed}</b> actions a minute · <b>+${xp} XP</b> · <b>+${(k.coins || 0)} ${COIN}</b></p>
+    <p>${k.level.boss ? "" : `Beaten <b>${k.beaten} of ${k.total}</b>${k.eliteOut && k.eliteOut.gone ? ` and <b>${FOES[k.eliteOut.kind].name}</b>` : ""} · `}<b>${speed}</b> actions a minute · <b>${n ? "+" + xp + " XP" : "no XP yet"}</b> · <b>+${(k.coins || 0)} ${COIN}</b></p>
     ${gameState.level > oldLevel ? `<p>⭐ ${me} reached level ${gameState.level}!</p>` : ""}
+    ${n || !k.missed ? "" : `<p class="k-use">⭐ Win the level to get your XP! <b>${k.missed} XP</b> was waiting for you.</p>`}
     <div class="k-skills">${skills.map(s => `<div><span>${SKILLS[s].icon} ${SKILLS[s].name}${k.learned.includes(s) ? " <b>Learned!</b>" : ""}</span><div class="bar xp"><div class="fill" style="width:${skillPercent(s)}%"></div></div></div>`).join("")}</div>
     ${k.loot && !k.loot.taken ? `<p class="k-use">🎁 The prize in the middle got away. Run to it next time!</p>` : ""}
     ${n && !next ? `<p>🏆 You finished Stage 1! ${starTotal() < allStars ? "Can you get 3 stars everywhere?" : "And every single star!"}</p>${end ? `<p class="k-use">${end.text}</p>` : ""}` : ""}
@@ -8783,6 +8878,7 @@ const HARD = {
   stormtail:  { twist: "caps",  moves: ["blink", "howl"], immune: ["slow", "push"], toss: true },
   stonehide:  { twist: "signs", moves: ["rush"], immune: ["rock", "push"] },
   ironjaw:    { twist: "caps",  moves: ["rush", "howl"], immune: ["trap", "slow"] },
+  deepmaw:    { twist: "caps",  moves: ["blink", "rush", "howl"], immune: ["slow", "push"], tease: "dives under you, bull rushes, blows your letters away" },
   shadowfang: { twist: "both",  moves: ["blink", "rush", "howl"], immune: ["slow", "trap", "roar"] }
 };
 const hardOf = (f) => isAdvanced() && HARD[f.kind] || null;
@@ -8793,7 +8889,7 @@ const MOVES = {
   rush:  { ouch: "🐂 Bull rush!", tease: "bull rushes" },
   howl:  { ouch: "", tease: "blows your letters away" }
 };
-const bossTeaser = (kind) => isAdvanced() ? "It " + HARD[kind].moves.map(m => MOVES[m].tease).join(", ") : "Elite boss!";
+const bossTeaser = (kind) => isAdvanced() ? "It " + (HARD[kind].tease || HARD[kind].moves.map(m => MOVES[m].tease).join(", ")) : "Elite boss!";
 function meetBoss(f) {
   if (!f.exact) return;
   kSay(HARD[f.kind].twist === "signs" ? "Type its word <b>exactly</b>, with the signs!" : "Type its word <b>exactly</b>: hold <kbd>Shift</kbd> for the big letters!");
@@ -8802,7 +8898,7 @@ function meetBoss(f) {
 function bossMove(f, gap, busy) {
   const k = arena, h = hardOf(f);
   if (!h || busy || k.dash || k.job || k.air > 0 || k.safe > 0 || k.attackIn > 0 || f.calm > 0) return "";
-  const can = h.moves.filter(m => m === "blink" ? reaches(f) && gap > 1.2 : m === "rush" ? gap < 9 && canAttack(f, "charge") : gap < HOWL && !behindCover(f));
+  const can = h.moves.filter(m => m === "blink" ? reaches(f) && gap > 1.2 && (!seaOnly(f) || inWater(k.me)) : m === "rush" ? gap < 9 && canAttack(f, "charge") : gap < HOWL && !behindCover(f));
   if (gap < FOES[f.kind].reach && canAttack(f)) can.push("base");
   const next = can.includes(f.next) ? f.next : pick(can.length > 1 ? can.filter(m => m !== f.lastMove) : can) || "";
   if (next) { f.lastMove = next; f.next = null; }
@@ -8834,11 +8930,13 @@ function twistWord(w, twist) {
     return a.join("");
   }
   // a big I and a small l look the same, so those two never show up
-  const free = a.map((c, i) => i).filter(i => a[i] !== "i" && a[i] !== "l");
-  const most = Math.max(1, Math.min(free.length, a.length - 1)), n = clamp(1 + some(Math.ceil(a.length * 0.6)), 1, most);
+  // two of the same letter in a row are both big or both small: nobody lets go of Shift that fast
+  const parts = a.map((c, i) => i).filter(i => a[i] !== a[i - 1]), free = parts.filter(i => a[i] !== "i" && a[i] !== "l");
+  const most = Math.max(1, Math.min(free.length, parts.length - 1)), n = clamp(1 + some(Math.ceil(a.length * 0.6)), 1, most);
   const big = new Set();
   while (free.length && big.size < n) big.add(pick(free));
   if (a.length > 2 && big.size === 1 && big.has(0)) { big.clear(); big.add(pick(free.filter(i => i)) ?? 0); } // not just a name
+  a.forEach((c, i) => { if (c === a[i - 1] && big.has(i - 1)) big.add(i); });
   return a.map((c, i) => c === "l" || big.has(i) ? c.toUpperCase() : c).join("");
 }
 function bossWord(f) {
@@ -8852,12 +8950,16 @@ function bossWord(f) {
 }
 // Big letters and signs stand out
 const showLetters = (s, exact) => exact ? [...s].map(c => /[a-z]/.test(c) ? c : `<em>${escapeHTML(c)}</em>`).join("") : escapeHTML(s);
-function sayExact() {
-  const c = typing.target[typing.typedIndex] || "";
+function sayExact(f) {
+  const c = typing.target[typing.typedIndex] || "", now = performance.now();
+  if (f && /[a-z]/i.test(c) && !(f.toldAt > now - 900)) { f.toldAt = now; showFloatUp(/[A-Z]/.test(c) ? `⇧ BIG ${c}!` : `small ${c}: let go of ⇧`, seen(f)); } // right where the player looks
   if (/[A-Z]/.test(c)) kSay(`A big one: <kbd>Shift</kbd> + <kbd>${c}</kbd>`);
   else if (/[a-z]/.test(c)) kSay(`A small <kbd>${c}</kbd>: let go of Shift, and Caps Lock off.`);
   else if (SIGN_KEY[c]) kSay(`<kbd>${escapeHTML(c)}</kbd> is <kbd>Shift</kbd> + <kbd>${escapeHTML(SIGN_KEY[c])}</kbd>`);
 }
+// A small letter right after a big one or a sign: Shift may still be down for a blink
+const LATE = 350;
+const letterFits = (word, n, raw) => word[n] === raw || (n > 0 && /[a-z]/.test(word[n]) && !/[a-z]/.test(word[n - 1]) && raw === word[n].toUpperCase() && performance.now() - (typing.shiftAt || 0) < LATE);
 /* ───────── The moves ───────── */
 function vanish(f) {
   puff("k-warp", f.x, f.y - 0.3, "", 420);
@@ -8867,7 +8969,8 @@ function dropIn(f, beast, ms, done) {
   f.px = f.x = f.spot.x; f.py = f.y = f.spot.y - 0.02;
   f.el.classList.remove("gone");
   puff("k-warp", f.x, f.y - 0.3, "", 420);
-  beast.animate([{ transform: "translateY(-3em) scale(0.8, 1.25)", opacity: 0.2 }, { transform: "translateY(0) scale(1.3, 0.65)", opacity: 1, offset: 0.8 }, { transform: "none" }], { duration: ms + 120, easing: "ease-in" });
+  if (seaOnly(f)) { puff("k-splash", f.x, f.y, "<i></i><i></i><i></i>", 450); beast.animate([{ transform: "translateY(0.9em) scale(0.8, 1.2)" }, { transform: "translateY(-0.35em) scale(1.15, 1.1)", offset: 0.75 }, { transform: "none" }], { duration: ms + 200, easing: "ease-out" }); } // up from below
+  else beast.animate([{ transform: "translateY(-3em) scale(0.8, 1.25)", opacity: 0.2 }, { transform: "translateY(0) scale(1.3, 0.65)", opacity: 1, offset: 0.8 }, { transform: "none" }], { duration: ms + 120, easing: "ease-in" });
   sweep(900, 200, 0.25, 0.1, 0, "triangle");
   done(() => { puff("k-claws", f.spot.x, f.spot.y - 0.3, CLAWS); puff("k-dust", f.spot.x, f.spot.y); thump(0.18); shake(); });
 }
@@ -9239,6 +9342,175 @@ function fireRock(st) {
   }, 620);
 }
 
+/* ────────────────────────────────────────────────────────────────────────────
+   THE LAGOON: a level that is mostly water. Small islands, rocks to hide behind, and hunters that
+   live in the water. swim: "only" never leaves the water, "both" also walks on land, but slowly
+   ────────────────────────────────────────────────────────────────────────── */
+Object.assign(BEAST_COLORS, { // a light, b dark, c far side, m marks, u belly, e eyes, x fins and spikes
+  shark:   ["#7d96a6", "#24343f", "#16232c", "#0d161c", "#e6ecea", "#ff2a1a", "#1b2a34"],
+  croc:    ["#6d8a3a", "#26381a", "#18240f", "#101a0a", "#d9cf94", "#ffd21f", "#131d0c"],
+  eel:     ["#22b8dc", "#0c2f66", "#0c2f66", "#071a3a", "#ffe23a", "#fff23a", "#071a3a"],
+  deepmaw: ["#2f7f8f", "#0a2233", "#07161f", "#04101a", "#c8ead8", "#ff4a1f", "#ff7a3a"]
+});
+{
+  const ink = "#0b0e14", o = `stroke="${ink}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+  const defs = `<defs><linearGradient id="fs1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="%a"/><stop offset="1" stop-color="%b"/></linearGradient><radialGradient id="fs2"><stop stop-color="#fff"/><stop offset=".35" stop-color="%e"/><stop offset="1" stop-color="%e" stop-opacity="0"/></radialGradient></defs>`;
+  // teeth along a line: n of them, h long, down or up
+  const teeth = (x0, y0, x1, y1, n, h) => { let d = `M${x0} ${y0}`; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n, b = (i + 1) / n, long = h * (i % 2 ? 0.75 : 1); d += `L${(x0 + (x1 - x0) * a).toFixed(1)} ${(y0 + (y1 - y0) * a + long).toFixed(1)}L${(x0 + (x1 - x0) * b).toFixed(1)} ${(y0 + (y1 - y0) * b).toFixed(1)}`; } return `<path d="${d}Z" fill="#fff" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`; };
+  const eye = (x, y, s, brow) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="21" fill="url(#fs2)"/><path d="M-20 -6L22 4C14 18 -12 16 -20 -6Z" fill="%e" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M0 -1L4 13L-4 12Z" fill="${ink}"/><path d="M-26 -14L28 1" stroke="${brow || ink}" stroke-width="9" stroke-linecap="round"/></g>`;
+  const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${defs}${body}</svg>`;
+  BEAST_ART.shark = svg(`
+    <g class="tail"><path d="M190 146C216 134 232 104 238 62C254 104 252 134 238 156C250 176 252 204 246 226C228 206 210 188 188 182Z" fill="%b" ${o}/></g>
+    <path d="M112 88C116 48 138 18 178 4C168 36 172 66 194 96Z" fill="%x" ${o}/><path d="M124 80C130 52 144 32 162 20" fill="none" stroke="%a" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+    <path d="M22 106L96 158L42 206C24 176 20 138 22 106Z" fill="#7a0d1a" ${o}/>
+    <g class="jaw"><path d="M104 152C92 186 62 212 28 214C24 200 28 190 38 184C58 184 76 170 86 150Z" fill="%u" ${o}/>${teeth(36, 188, 88, 158, 5, -17)}</g>
+    <path d="M8 98C34 66 86 50 130 62C182 74 220 112 236 158C214 202 168 226 122 222C98 218 88 198 92 176C94 166 98 160 102 154C72 134 34 126 8 98Z" fill="url(#fs1)" ${o}/>
+    <path d="M100 190C124 202 176 196 216 176C190 212 152 222 122 218C108 214 100 204 100 190Z" fill="%u"/>
+    ${teeth(24, 112, 100, 150, 7, 20)}
+    <path d="M136 122Q126 146 138 172M152 120Q142 146 154 172M168 120Q158 146 170 170" fill="none" stroke="%m" stroke-width="6" stroke-linecap="round"/>
+    <path d="M56 78L84 70M62 90L82 86M186 104L206 126M194 100L200 118" fill="none" stroke="#f3f7f6" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+    <path d="M150 188C146 214 130 238 104 250C146 252 182 232 194 194Z" fill="%x" ${o}/>${eye(86, 104, 0.95)}<circle cx="26" cy="98" r="4" fill="${ink}"/>`);
+  BEAST_ART.croc = svg(`
+    <g class="leg far"><path d="M118 184L108 224L90 234L132 234L142 190Z" fill="%c" ${o}/></g><g class="leg far"><path d="M196 184L200 222L184 234L224 234L220 184Z" fill="%c" ${o}/></g>
+    <g class="tail"><path d="M206 150C236 150 250 122 244 84C262 118 262 172 224 194Z" fill="%b" ${o}/><path d="M232 132L250 118L244 142ZM240 108L256 92L250 118Z" fill="%x"/></g>
+    <path d="M112 134L122 106L136 130L148 100L162 128L176 104L188 134L204 116L208 146Z" fill="%x" ${o}/>
+    <path d="M92 142C116 122 176 116 210 140C234 160 232 196 206 206C168 218 118 214 96 200C78 186 78 156 92 142Z" fill="url(#fs1)" ${o}/>
+    <path d="M100 194C130 208 184 208 212 194C190 212 124 214 100 194Z" fill="%u"/><path d="M124 144Q132 154 124 164M148 138Q156 150 148 162M172 140Q180 152 172 164M196 148Q202 158 196 168" fill="none" stroke="%m" stroke-width="6" stroke-linecap="round"/>
+    <path d="M12 150L104 158L22 186Z" fill="#7a0d1a"/>
+    <g class="jaw"><path d="M118 160C92 176 52 194 12 196C4 190 6 178 16 176C50 174 80 164 104 150Z" fill="%b" ${o}/>${teeth(20, 180, 96, 160, 7, -15)}</g>
+    <path d="M4 148C-2 134 8 124 22 128C46 124 68 116 82 104C90 88 114 88 120 104C134 118 134 146 118 162C84 162 36 162 4 148Z" fill="url(#fs1)" ${o}/>${teeth(10, 152, 104, 161, 9, 15)}
+    <path d="M36 134L44 140M54 128L62 136M22 132L20 140" stroke="%m" stroke-width="5" stroke-linecap="round"/>${eye(98, 110, 0.85)}
+    <g class="leg near"><path d="M102 186L84 224L62 236L112 236L128 196Z" fill="%b" ${o}/></g><g class="leg near"><path d="M178 192L176 224L156 236L204 236L206 190Z" fill="%b" ${o}/></g>`);
+  BEAST_ART.deepmaw = svg(`
+    <g class="tail"><path d="M188 146C214 142 226 112 220 74C214 44 190 38 178 56C202 52 200 92 176 106Z" fill="%b" ${o}/><path d="M178 56C164 42 172 18 198 14C190 30 196 40 214 52Z" fill="%x" ${o}/></g>
+    <path d="M94 92L100 38L124 78L136 22L156 76L176 36L182 92L206 70L202 122Z" fill="%x" ${o}/><path d="M104 60L108 84M138 46L140 76M172 58L168 86" stroke="${ink}" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+    <path d="M10 122L104 158L18 204C6 180 6 146 10 122Z" fill="#6a0a22"/>
+    <g class="jaw"><path d="M122 156C98 190 56 216 10 220C0 208 4 194 16 190C52 186 82 168 102 142Z" fill="%b" ${o}/>${teeth(18, 194, 100, 158, 7, -24)}</g>
+    <path d="M2 118C-4 100 8 86 26 90C48 72 78 64 96 66C140 60 194 88 224 146C228 196 178 226 130 222C104 218 98 194 110 164C78 160 30 150 2 118Z" fill="url(#fs1)" ${o}/>
+    <path d="M114 190C140 204 192 194 220 164C210 204 168 222 134 218C118 212 112 202 114 190Z" fill="%u"/>${teeth(10, 126, 108, 162, 8, 25)}
+    <path d="M140 110Q128 136 142 168M164 108Q152 138 166 172M188 116Q178 142 190 172" fill="none" stroke="%m" stroke-width="8" stroke-linecap="round"/><g fill="#7dffe4"><circle cx="128" cy="100" r="5"/><circle cx="152" cy="94" r="5"/><circle cx="176" cy="98" r="5"/><circle cx="198" cy="112" r="5"/></g>
+    <path d="M36 100L52 94M40 112L60 108" stroke="%m" stroke-width="6" stroke-linecap="round"/>${eye(84, 98, 1.2)}
+    <path d="M156 186C150 214 128 240 92 250C146 256 194 232 206 188Z" fill="%x" ${o}/>`);
+}
+/* ───────── The map: islands in the middle of the water ───────── */
+function seaMap(level) {
+  const W = 29, H = 16;
+  for (let round = 0; round < 300; round++) {
+    const g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => x < 1 || y < 1 || x > W - 2 || y > H - 2 ? "#" : "~")), at = (x, y) => (g[y] || [])[x] || "#";
+    const isles = [[12 + some(5), 7 + some(2), 2.1, 1.7]]; // the first one is home
+    for (let t = 0; t < 200 && isles.length < 7; t++) {
+      const x = 3 + some(W - 6), y = 3 + some(H - 6), rx = 1.1 + Math.random() * 1.2, ry = 1.05 + Math.random() * 0.6;
+      if (isles.every(([a, b, r]) => Math.hypot(a - x, (b - y) * 1.15) > r + rx + 2.2)) isles.push([x, y, rx, ry]);
+    }
+    if (isles.length < 5) continue;
+    for (const [cx, cy, rx, ry] of isles) for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) g[y][x] = ".";
+    const [px, py] = isles[0], land = (cx, cy, rx, ry) => { const l = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (at(x, y) === "." && Math.abs(x - cx) <= rx && Math.abs(y - cy) <= ry) l.push([x, y]); return l; };
+    g[py][px] = "P";
+    // a palm or two at the edge of the bigger islands, and two portals far from each other
+    const portals = [];
+    for (const isle of isles.slice(1)) {
+      const l = land(...isle);
+      if (portals.length < 2 && l.length > 3 && (!portals.length || Math.hypot(l[0][0] - portals[0][0], l[0][1] - portals[0][1]) > 10)) { const p = pick(l); g[p[1]][p[0]] = "O"; portals.push(p); }
+      else if (l.length > 4) { const p = pick(l); g[p[1]][p[0]] = "^"; }
+    }
+    if (portals.length < 2) continue;
+    // rocks in the water, to hide behind
+    let n = 7 + some(3);
+    for (let t = 0; t < 300 && n > 0; t++) {
+      const x = 2 + some(W - 4), y = 2 + some(H - 4), turn = some(2), one = [[x, y], turn ? [x + 1, y] : [x, y + 1]];
+      if (one.some(([a, b]) => at(a, b) !== "~" || around.some(([dx, dy]) => { const c = at(a + dx, b + dy); return c !== "~"; }))) continue;
+      one.forEach(([a, b]) => { g[b][a] = "r"; }); n--;
+    }
+    if (n > 3) continue;
+    // all the water is one big lake, and every bit of land is in reach
+    const start = [1, 1], seen = new Set([W + 1]), todo = [start];
+    while (todo.length) { const [x, y] = todo.pop(); for (const [dx, dy] of near4) { const k = (y + dy) * W + x + dx; if (at(x + dx, y + dy) === "~" && !seen.has(k)) { seen.add(k); todo.push([x + dx, y + dy]); } } }
+    if (seen.size !== g.flat().filter(c => c === "~").length) continue;
+    return g.map(row => row.join(""));
+  }
+  return level.map;
+}
+// Sand under everything that stands on an island, round at its corners
+function sandTile(map, x, y) {
+  const land = (dx, dy) => ".PO^".includes((map[y + dy] || "")[x + dx] || "~"), r = (a, b) => !land(a, 0) && !land(0, b) ? "0.42em" : "0";
+  const round = [r(-1, -1), r(1, -1), r(1, 1), r(-1, 1)].join(" ");
+  kThing("k-shore", x, y, "", -y * 10 - 9).style.borderRadius = round;
+  kThing("k-sand", x, y, "", -y * 10 - 8).style.borderRadius = round;
+}
+const glint = (x, y) => { if ((x * 7 + y * 5) % 9 === 0) kThing("k-glint", x, y, "", -y * 10 - 9).style.animationDelay = `${-(x * 13 + y * 29) % 26 / 10}s`; };
+/* ───────── Swimmers ───────── */
+const seaOnly = (f) => FOES[f.kind].swim === "only";
+const shut = (f, x, y) => { const s = solidAt(Math.floor(x), Math.floor(y)); return s === 1 || (s === 0 && seaOnly(f)); }; // where this critter can't go
+// Steps from every bit of water to the water that is closest to the player
+function seaFlow() {
+  const k = arena, { me } = k;
+  let best = null, near = Infinity;
+  for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) if (solidAt(x, y) === 2) { const d = Math.hypot(x + 0.5 - me.x, y + 0.5 - me.y); if (d < near) { near = d; best = [x, y]; } }
+  return best ? flood(best[0], best[1], 1, [], true).steps : [];
+}
+// Out of sight below, and up at a good distance from the player and from the others
+function seaSpot() {
+  const k = arena, spots = [], far = (x, y) => Math.hypot(x - k.me.x, y - k.me.y);
+  for (let y = 1; y < k.h - 1; y++) for (let x = 1; x < k.w - 1; x++) if (solidAt(x, y) === 2 && k.foes.every(f => Math.hypot(f.x - x - 0.5, f.y - y - 0.5) > 2.2)) spots.push([x + 0.5, y + 0.6]);
+  const good = spots.filter(([x, y]) => far(x, y) > 5.5 && far(x, y) < 9 && !offScreen(x, y));
+  return pick(good.length ? good : spots.sort((a, b) => far(...b) - far(...a)).slice(0, 12)) || [k.me.x, k.me.y];
+}
+function prowl(f, dt) {
+  const k = arena, { me } = k, def = FOES[f.kind], x = Math.floor(f.x), y = Math.floor(f.y), n = (k.sea || [])[y * k.w + x];
+  if (def.bite) { // an eel keeps away and looks for a clear shot
+    if ((f.idle = Math.min(0.8, f.idle || 0) - dt) <= 0) { f.idle = 0.8; f.moveOn = {}; }
+    return n > 6 && n < Infinity ? downhill(x, y, k.sea, 2) : null;
+  }
+  if (n > 1 && n < Infinity) { f.round = null; return downhill(x, y, k.sea, 2); }
+  if (inWater(me)) return [me.x, me.y];
+  // around the island, always close to the player
+  if (!f.round || Math.hypot(f.round[0] - f.x, f.round[1] - f.y) < 0.1 || (f.roundIn -= dt) <= 0) {
+    f.roundIn = 1.6;
+    f.round = pick(around.map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => solidAt(a, b) === 2 && solidAt(a, y) === 2 && solidAt(x, b) === 2 && k.sea[b * k.w + a] <= 3).map(([a, b]) => [a + 0.5, b + 0.5]));
+  }
+  return f.round;
+}
+// A hunter that stays in the water jumps at someone on land, and falls back in
+function leap(f, beast, dx, dy, ms) {
+  const s = FOES[f.kind].size, x = dx / s, y = dy / s;
+  puff("k-splash", f.x, f.y, "<i></i><i></i><i></i>", 450);
+  beast.animate([{ translate: "0 0" }, { translate: `${x * 0.5}em ${y * 0.5 - 0.6}em`, offset: 0.35 }, { translate: `${x * 0.85}em ${y * 0.85}em`, offset: 0.6 }, { translate: `${x * 0.7}em ${y * 0.7}em`, offset: 0.72 }, { translate: "0 0" }], { duration: ms * 1.66, easing: "ease-in-out" });
+  setTimeout(() => { if (arena && arena.foes.includes(f)) puff("k-splash", f.x, f.y, "<i></i><i></i><i></i>", 450); }, ms * 1.6);
+}
+/* ────────────────────────────────────────────────────────────────────────────
+   BEING HIT: everybody can see it, and what it was. Jaws snap shut, claws leave marks, poison turns
+   the dino green, a sting purple, and a shock makes it flicker
+   ────────────────────────────────────────────────────────────────────────── */
+const HIT_ART = (() => {
+  const row = (n, up) => { let d = up ? "M4 20" : "M4 30"; for (let i = 0; i < n; i++) { const x = 4 + 92 / n * i, w = 92 / n, long = i % 2 ? 22 : 30; d += up ? `L${x + w / 2} ${20 + long}L${x + w} 20` : `L${x + w / 2} ${30 - long}L${x + w} 30`; } return d + "Z"; };
+  const jaw = (up) => `<svg class="${up ? "top" : "low"}" viewBox="0 0 100 52"><path d="${up ? "M2 22V12Q50 -10 98 12V22Z" : "M2 28V40Q50 62 98 40V28Z"}" fill="#b3162a" stroke="#2a0508" stroke-width="4"/><path d="${row(6, up)}" fill="#fff" stroke="#2a0508" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+  const slash = `<svg viewBox="0 0 100 100"><g fill="#ff2a3a" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M30 2Q34 50 4 92Q50 56 30 2Z"/><path d="M60 0Q62 54 28 100Q82 58 60 0Z"/><path d="M90 6Q92 56 60 98Q108 62 90 6Z"/></g></svg>`;
+  const star = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -12L3.5 -4L12 -3.6L5.4 2L7.6 10.5L0 5.8L-7.6 10.5L-5.4 2L-12 -3.6L-3.5 -4Z" fill="${c}" stroke="#5a3a00" stroke-width="2"/>`;
+  return {
+    bite: jaw(true) + jaw(false),
+    claw: slash,
+    poison: `<i></i><i></i><i></i><i></i><i></i>`,
+    sting: `<svg viewBox="0 0 100 100"><path d="M50 2L60 34L96 22L68 48L98 72L62 66L54 98L42 66L6 80L34 52L4 28L40 36Z" fill="#c46bff" stroke="#3d0f66" stroke-width="5" stroke-linejoin="round"/><path d="M50 26L55 44L74 40L58 51L70 66L53 60L49 78L43 60L26 66L39 52L24 40L44 43Z" fill="#fff"/></svg>`,
+    zap: `<svg viewBox="0 0 100 100"><g fill="#fff23a" stroke="#0c2f66" stroke-width="4" stroke-linejoin="round"><path d="M34 0L10 46H28L16 96L52 36H32L48 0Z"/><path d="M82 6L58 44H74L62 88L96 38H78L94 6Z"/></g></svg>`,
+    bonk: `<svg viewBox="0 0 100 100">${star(50, 14, 1.5, "#ffe23a")}${star(16, 38, 1.1, "#fff")}${star(84, 36, 1.2, "#ffb52a")}${star(30, 66, 0.9, "#ffe23a")}${star(74, 70, 1, "#fff")}</svg>`
+  };
+})();
+const HIT_KIND = { bite: "bite", pounce: "claw", blink: "claw", charge: "bite", spit: "poison", spin: "sting" };
+const HIT_SECS = { poison: 2.5, sting: 1.6, zap: 0.9 }; // how long the colour stays
+function showHit(by, how) {
+  const k = arena, { me } = k, what = by ? how === "spit" || how === "pounce" ? FOES[by.kind].mark || HIT_KIND[how] : HIT_KIND[how] || "bonk" : "bonk";
+  const el = document.createElement("div"), red = document.createElement("div"), hero = me.el.querySelector(".k-hero");
+  el.className = "k-hit " + what; el.innerHTML = HIT_ART[what];
+  me.el.appendChild(el); setTimeout(() => el.remove(), 900);
+  red.className = "k-ouch " + what; kView.appendChild(red); setTimeout(() => red.remove(), 500);
+  for (const c of Object.keys(HIT_ART)) me.el.classList.remove("hit-" + c);
+  void me.el.offsetWidth;
+  me.el.classList.add("hit-" + what);
+  const mine = me.hitAt = {};
+  setTimeout(() => { if (me.hitAt === mine) me.el.classList.remove("hit-" + what); }, (HIT_SECS[what] || 0.6) * 1000);
+  hero.animate([{ scale: "1 1", rotate: "0deg" }, { scale: "1.25 0.7", rotate: "-9deg", offset: 0.2 }, { scale: "0.88 1.14", rotate: "8deg", offset: 0.5 }, { scale: "1 1", rotate: "0deg" }], 380);
+}
+
 paintOldCritters();
 /* ────────────────────────────────────────────────────────────────────────────
    FINDS: new gear and power-ups pop up one by one and ask whether to put them on
@@ -9516,10 +9788,10 @@ function dropLoot() {
   }
   if (!spots.length) return;
   const [x, y] = spots.sort((p, q) => p[2] - q[2])[0], what = lootKind(), it = what.boost && (ITEMS[what.boost] || SPELLS[what.boost]);
-  k.loot = { ...what, x, y, el: kThing("k-loot", x, y, `<i></i><span>${it ? it.icon : gearPic(getDino(), what.slot, what.name)}</span>`), way: kEl("k-lootway") };
+  k.loot = { ...what, x, y, el: kThing("k-loot", x, y, `<u></u><i></i><span>${it ? it.icon : gearPic(getDino(), what.slot, what.name)}</span>`), way: kEl("k-lootway") };
   fitArmorPics(k.loot.el);
   [700, 900, 1200, 1500].forEach((hz, i) => tone(hz, 0.16, "triangle", 0.09, i * 0.08));
-  kSay(`🎁 <b>A prize!</b> Run to the middle to get it.`);
+  kSay(k.level.sea ? "🎁 <b>A prize!</b> Swim over to the light to get it." : "🎁 <b>A prize!</b> Run to the middle to get it.");
 }
 function lootTick(dt) {
   const k = arena, l = k.loot;
@@ -9534,7 +9806,7 @@ function lootTick(dt) {
     l.way.firstElementChild.style.rotate = Math.atan2(y - b, x - a) + "rad";
   }
   if (k.closing !== undefined && (k.closing -= dt) <= 0) { endLevel(); return; }
-  if (k.job || k.dash || gapTo(l) > 0.95) return;
+  if (k.job || k.dash || gapTo(l) > LOOT_REACH) return;
   l.taken = true;
   l.el.remove(); l.way.classList.add("hidden");
   gameState.loots = (gameState.loots || 0) + 1;
@@ -9557,7 +9829,7 @@ function levelDone() {
   const k = arena;
   if (!k.loot || k.loot.taken) { endLevel(); return; }
   k.closing = LOOT_WAIT;
-  kSay("🎁 All clear! Get your prize in the middle.");
+  kSay(k.level.sea ? "🎁 All clear! Swim over to the light and get your prize." : "🎁 All clear! Get your prize in the middle.");
 }
 /* ────────────────────────────────────────────────────────────────────────────
    SPEED RUNS
@@ -9811,7 +10083,7 @@ function finishRun() {
   earnCoins(k.coins + prize);
   questDo("run");
   holdFinds = true;
-  awardXP(k.smashed * 5 + medal * 10);
+  awardXP((k.xp || 0) + k.smashed * 5 + medal * 10);
   saveGame();
   playLevelUp();
   k.timer = setTimeout(() => {
@@ -9870,7 +10142,7 @@ document.addEventListener("keydown", (e) => {
 const DINO_KEYS = ["phase", "level", "xp", "hp", "maxHp", "hunger", "feedRounds", "equipment", "unlockedEquipment", "decorations", "finishedAt", "milestones", "evolutionPath", "conqueredRegions", "stages", "loots"];
 const DINO_IDS = Object.keys(GAME_DATA.dinos);
 const dinoSave = (id) => id === gameState.selectedDino ? gameState : (gameState.dinos || {})[id];
-const levelsDone = (id) => { const s = dinoSave(id); return s && s.stages ? STAGE.levels.filter(l => s.stages.stars[l.id] > 0).length : 0; };
+const levelsDone = (id) => { const s = dinoSave(id); return s && s.stages ? STAGE.levels.filter(l => s.stages.stars[l.id] > 0 || (l.sea && s.stages.stars["1-B"] > 0)).length : 0; }; // the lagoon came later: whoever beat the boss before that is done
 const dinoFinished = (id) => levelsDone(id) === STAGE.levels.length;
 const finishedCount = () => DINO_IDS.filter(dinoFinished).length;
 const eggWon = () => finishedCount() === DINO_IDS.length || !!(gameState.world && gameState.world.open);
@@ -11091,6 +11363,68 @@ setTouch(coarse.matches);
 
 // Three different eggs on the title page
 document.querySelectorAll(".title-eggs span").forEach((el, i) => { el.innerHTML = eggArt(["spinosaurus", "trex", "ankylosaurus"][i]); });
+
+/* ────────────────────────────────────────────────────────────────────────────
+   XP BAR
+   One long bar along the bottom, in 20 parts. Purple is XP the dino has. The pale part is XP from
+   the level being played: it only turns into real XP when the level is won.
+   ────────────────────────────────────────────────────────────────────────── */
+const XP_SCREENS = ["screen-stages", "screen-arena", "screen-run", "screen-battle", "screen-incubation", "screen-feeding", "screen-my-home"];
+const winXP = (k) => Math.round(k.xp * (k.level.boss ? 1 : 0.55)); // more critters, the same way up
+// XP earned in what is being played now, but not won yet
+function xpWaiting() {
+  if (arena) return arena.state === "over" ? 0 : winXP(arena);
+  if (run && run.state !== "done" && run.state !== "over") return (run.xp || 0) + (run.smashed || 0) * 5;
+  if (battle && battle.phase !== "over") return battle.xp || 0;
+  return 0;
+}
+// Speed runs and map battles save up their XP like a level does. True when it was put aside
+function bankXP(amount) {
+  const game = run && run.state === "play" ? run : battle && battle.phase !== "over" ? battle : null;
+  if (!game) return false;
+  game.xp = (game.xp || 0) + amount;
+  drawXP();
+  return true;
+}
+document.body.insertAdjacentHTML("beforeend", `<div id="xpbar"><i class="wait"></i><i class="has"></i><u></u><b></b><span></span><em></em></div>`);
+const xpBar = document.getElementById("xpbar"), xpPart = (s) => xpBar.querySelector(s);
+let xpShown = null, xpClimb = 0; // the level on the bar right now
+function paintXP(level, xp, waiting) {
+  const need = GAME_DATA.xpToLevel(level), has = clamp(xp / need * 100, 0, 100);
+  xpPart(".has").style.width = has + "%";
+  xpPart(".wait").style.width = clamp((xp + waiting) / need * 100, 0, 100) + "%";
+  xpPart("b").textContent = "Level " + level;
+  xpPart("span").textContent = `${xp} / ${need} XP`;
+  xpPart("em").textContent = waiting ? `+${waiting} XP if you win` : "";
+}
+function drawXP() {
+  if (!gameState.selectedDino) return;
+  const who = getActiveProfileId() + gameState.selectedDino, { level, xp } = gameState;
+  if (xpClimb && xpShown.who === who) return; // it gets there by itself
+  clearTimeout(xpClimb); xpClimb = 0;
+  xpBar.classList.remove("full");
+  if (!xpShown || xpShown.who !== who || level <= xpShown.level) { xpShown = { who, level }; paintXP(level, xp, xpWaiting()); return; }
+  // new levels: fill up, flash, and start again from zero, once for every level
+  const step = clamp(2200 / (level - xpShown.level), 130, 600);
+  const up = () => {
+    const at = xpShown.level;
+    if (at >= gameState.level) { xpClimb = 0; xpBar.classList.remove("full"); drawXP(); return; }
+    const need = GAME_DATA.xpToLevel(at);
+    xpBar.style.setProperty("--fill", step * 0.7 + "ms");
+    paintXP(at, need, 0);
+    xpBar.classList.add("full");
+    xpClimb = setTimeout(() => {
+      xpShown.level++;
+      xpBar.style.setProperty("--fill", "0ms");
+      paintXP(xpShown.level, 0, 0);
+      xpBar.classList.remove("full");
+      void xpBar.offsetWidth;
+      xpBar.style.removeProperty("--fill");
+      up();
+    }, step);
+  };
+  up();
+}
 
 /* ────────────────────────────────────────────────────────────────────────────
    NEW VERSIONS: a page that was left open keeps playing the old game. So between levels the game
