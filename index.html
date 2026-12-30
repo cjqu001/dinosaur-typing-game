@@ -226,10 +226,10 @@ body.small .k-moves { padding: 0; margin: 0; border: 0; background: none; } body
 #screen-guide { display: none; position: fixed; top: 0; right: 0; left: auto; height: 100vh; width: min(1040px, 96vw); background: linear-gradient(180deg, var(--color-panel), var(--color-panel-light)); z-index: 60; padding: 16px 20px; flex-direction: column; box-shadow: -8px 0 24px rgba(0,0,0,0.5); overflow-y: auto; align-items: stretch; justify-content: flex-start; box-sizing: border-box; }
 #screen-guide.active { display: flex; } #screen-guide .panel-header { flex: none; }
 .g-tabs { display: flex; gap: 8px; flex: none; margin: 4px 0 12px; } .g-tabs button { font: 600 20px 'Fredoka', cursive; padding: 9px 22px; border-radius: 12px; border: 3px solid transparent; background: rgba(0,0,0,0.3); color: var(--color-text); cursor: pointer; } .g-tabs .on { border-color: var(--color-xp); color: var(--color-xp); }
-#screen-guide button, .mh-fam button { font-family: 'Nunito', sans-serif; } #screen-guide :is(.btn, .g-tabs button) { font-family: 'Fredoka', cursive; }
+#screen-guide button { font-family: 'Nunito', sans-serif; } #screen-guide :is(.btn, .g-tabs button) { font-family: 'Fredoka', cursive; }
 .g-body { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 16px; align-items: start; }
 .g-list { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 0; } .g-list button { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 5px 10px; border-radius: 12px; border: 3px solid transparent; background: rgba(0,0,0,0.28); color: var(--color-text); text-align: left; cursor: pointer; }
-.g-list button:hover, .g-best button:hover, .g-levels button:hover, .mh-fam button:hover { background: rgba(0,0,0,0.5); } .g-list .on { border-color: var(--color-xp); } .g-list b { display: block; font: 600 17px/1.15 'Fredoka', cursive; } .g-list small { color: var(--color-text-dim); font-size: 14px; } .g-list i { width: 34px; flex: none; text-align: center; font: 600 24px 'Fredoka', cursive; color: var(--color-xp); } .g-list .stars { font-size: 15px; }
+.g-list button:hover, .g-best button:hover, .g-levels button:hover { background: rgba(0,0,0,0.5); } .g-list .on { border-color: var(--color-xp); } .g-list b { display: block; font: 600 17px/1.15 'Fredoka', cursive; } .g-list small { color: var(--color-text-dim); font-size: 14px; } .g-list i { width: 34px; flex: none; text-align: center; font: 600 24px 'Fredoka', cursive; color: var(--color-xp); } .g-list .stars { font-size: 15px; }
 .g-small { width: 48px; height: 44px; flex: none; display: grid; place-items: center; font-size: 40px; line-height: 1; }
 .g-page { font-size: 17px; line-height: 1.35; } .g-page h2 { font-size: 34px; line-height: 1.1; color: var(--color-xp); margin: 0 0 2px; } .g-page h3 { font-size: 20px; color: var(--color-xp); margin: 0 0 6px; } .g-page p { margin: 4px 0; } .g-page ul, .g-page ol { margin: 0; padding: 0; list-style: none; } .g-page li { padding: 3px 0; } .g-page section { margin-top: 10px; padding: 12px 16px; border-radius: 16px; background: rgba(0,0,0,0.26); } .g-page .btn { font-size: 19px; padding: 10px 20px; margin-top: 8px; }
 .g-top { display: flex; align-items: center; gap: 20px; } .g-pic { width: 190px; height: 165px; flex: none; display: grid; place-items: center; font-size: 150px; line-height: 1; border-radius: 20px; background: radial-gradient(circle at 50% 40%, rgba(255,210,77,0.35), rgba(0,0,0,0.25) 70%); } .g-kind { font-weight: 700; color: var(--color-text-dim); } .g-now { color: #8fe08f; }
@@ -241,10 +241,30 @@ body.small .k-moves { padding: 0; margin: 0; border: 0; background: none; } body
 .g-foes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .g-foes > div, .g-elite { display: flex; align-items: center; gap: 12px; } .g-foes .critter { width: 74px; font-size: 74px; line-height: 1; flex: none; } .g-foes em { font-style: normal; font-size: 14px; padding: 1px 8px; border-radius: 8px; background: #fff8e8; color: #2d1b10; white-space: nowrap; font-weight: 700; } .g-elite .critter { width: 150px; font-size: 150px; line-height: 1; flex: none; } .g-foes p { font-size: 16px; }
 .g-page .g-boss { background: linear-gradient(90deg, rgba(232,72,85,0.28), rgba(0,0,0,0.26)); } .g-tree { width: min(100%, 420px); margin: 0 auto; } .g-tree svg { display: block; width: 100%; height: auto; }
 .g-best button { flex: 1 1 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; border: 3px solid transparent; background: rgba(0,0,0,0.26); color: var(--color-text); cursor: pointer; } .g-best .here { border-color: var(--color-xp); } .g-tip { font-size: 15px; color: var(--color-text-dim); }
-.mh-fam { background: rgba(45,27,16,0.88); border-radius: 20px; padding: 10px 22px 12px; } .mh-fam h2 { font-size: 23px; margin: 0 0 6px; } .mh-fam h2 small { font: 700 16px 'Nunito', sans-serif; color: var(--color-xp); margin-left: 8px; } .mh-fam > div { display: flex; gap: 10px; } .mh-fam button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 12px; border: 3px solid transparent; background: rgba(0,0,0,0.26); color: var(--color-text); cursor: pointer; } .mh-fam .here { border-color: var(--color-xp); } .mh-fam .g-bar { flex: none; width: 100%; min-width: 0; height: 10px; } .mh-fam button small { font-size: 14px; font-weight: 700; }
 .st-more { display: block; margin: 8px auto 0; background: none; border: 0; color: #ffe9b8; font: 700 16px 'Nunito', sans-serif; text-decoration: underline; cursor: pointer; }
 body.small #screen-guide { width: 100vw; height: 100%; padding: 10px 12px; } body.small .g-body { display: block; } body.small .g-list { position: static; flex-direction: row; overflow-x: auto; margin-bottom: 10px; padding-bottom: 4px; } body.small .g-list button { flex: none; flex-direction: column; gap: 2px; min-width: 84px; text-align: center; padding: 4px 8px; } body.small .g-list b { font-size: 13px; }
-body.small .g-two, body.small .g-foes { grid-template-columns: 1fr; } body.small .g-pic { width: 110px; height: 104px; font-size: 92px; } body.small .g-top { gap: 12px; } body.small .g-page h2 { font-size: 26px; } body.small .g-tabs button { flex: 1; font-size: 17px; padding: 8px 6px; } body.small .g-elite .critter { width: 96px; font-size: 96px; } body.small .g-page { font-size: 16px; } body.small .mh-fam > div { flex-wrap: wrap; } body.small .mh-fam button { flex: 1 1 28%; }
+body.small .g-two, body.small .g-foes { grid-template-columns: 1fr; } body.small .g-pic { width: 110px; height: 104px; font-size: 92px; } body.small .g-top { gap: 12px; } body.small .g-page h2 { font-size: 26px; } body.small .g-tabs button { flex: 1; font-size: 17px; padding: 8px 6px; } body.small .g-elite .critter { width: 96px; font-size: 96px; } body.small .g-page { font-size: 16px; }
+/* ───────── My characters on the 📖 page ───────── */
+body #screen-my-home > * { width: min(1160px, 100%); } body #screen-my-home > .home-done { width: auto; } body #screen-my-home .mh-top { padding: 6px 22px; } body #screen-my-home .mh-art { font-size: 74px; } #st-pic, #st-name, #st-level { cursor: pointer; }
+.mh-fam { background: #1a1016; border-radius: 20px; overflow: hidden; border: 3px solid #d8b25a; box-shadow: 0 8px 26px rgba(0,0,0,0.45); box-sizing: border-box; }
+.h-head { display: flex; align-items: baseline; gap: 14px; padding: 8px 18px 2px; } .h-head h2 { font-size: 24px; margin: 0; color: var(--color-xp); } .h-head small { font: 700 16px 'Nunito', sans-serif; color: var(--color-text-dim); } .h-keys { margin-left: auto; font-size: 15px; font-weight: 700; color: var(--color-text-dim); } .h-keys kbd { font-size: 13px; padding: 2px 8px; }
+.h-tabs { display: flex; gap: 6px; padding: 6px 14px 0; } .h-tabs button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 12px 12px 0 0; background: rgba(255,245,225,0.08); color: var(--color-text); font-family: 'Nunito', sans-serif; text-align: left; cursor: pointer; }
+.h-tabs button:hover { background: rgba(255,245,225,0.18); } .h-tabs .on, .h-tabs .on:hover { background: #d8b25a; color: #24150c; } .h-tabs b { display: block; font: 600 18px/1.1 'Fredoka', cursive; } .h-tabs small { font-size: 14px; font-weight: 700; opacity: 0.85; white-space: nowrap; }
+.h-stage { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1.1fr) minmax(0, 1fr); padding: 12px 18px 16px; border-top: 3px solid #d8b25a; overflow: hidden; }
+.h-lair { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; } .h-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(8,4,12,0.8), rgba(8,4,12,0.2) 36%, rgba(8,4,12,0.2) 64%, rgba(8,4,12,0.8)), linear-gradient(rgba(8,4,12,0.6), transparent 30%); }
+.h-stage header { grid-column: 1 / 4; display: flex; align-items: center; gap: 22px; text-shadow: 0 2px 4px #000; } .h-stage h2 { font-size: 36px; line-height: 1; color: var(--glow); margin: 0; } .h-stage header p { font-size: 18px; font-weight: 700; margin: 2px 0 0; } .h-stage header > div + div { padding-left: 22px; border-left: 2px solid rgba(255,255,255,0.25); } .h-stage header b { font: 600 20px 'Fredoka', cursive; color: var(--color-xp); margin-right: 16px; white-space: nowrap; } .h-stage header small { display: block; font-size: 16px; font-weight: 700; }
+.h-stage .h-go { margin-left: auto; border: 0 !important; padding: 0 !important; flex: none; } .h-stage .h-go .g-now { font: 700 16px 'Nunito', sans-serif; color: #a5eba5; margin: 0; } .h-go .btn { font-size: 20px; padding: 10px 20px; }
+.h-side { position: relative; z-index: 1; pointer-events: none; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; padding: 10px 0; } .h-slot { display: flex; align-items: center; gap: 12px; padding: 2px; border: 0; border-radius: 8px; background: none; color: #fff; text-align: left; font-family: 'Nunito', sans-serif; text-shadow: 0 1px 3px #000, 0 0 6px #000; } button.h-slot { cursor: pointer; pointer-events: auto; } button.h-slot:hover { background: rgba(255,255,255,0.14); } .right .h-slot { flex-direction: row-reverse; text-align: right; }
+.h-slot .art { flex: none; width: 62px; height: 62px; display: grid; place-items: center; font-size: 34px; border: 3px solid var(--t, #6d6470); border-radius: 6px; background: linear-gradient(145deg, rgba(60,45,40,0.95), rgba(18,12,16,0.95)); box-shadow: 0 0 12px -2px var(--t, transparent); } .h-slot .art i { font-style: normal; opacity: 0.4; filter: grayscale(1); } .h-slot .armor-pic { width: 56px; height: 56px; }
+.h-slot b { display: block; font: 600 19px/1.15 'Fredoka', cursive; color: var(--t, #b5aab4); } .h-slot small { font-size: 15px; font-weight: 700; } .h-slot u { text-decoration: none; color: #ffe08a; margin-right: 4px; } .h-slot.common { --t: #7fe07f; } .h-slot.rare { --t: #69b8ff; } .h-slot.epic { --t: #cf9bff; }
+.h-pic { display: grid; place-items: end center; --h: clamp(270px, 40vh, 380px); height: var(--h); padding-bottom: 6px; font-size: calc(var(--h) * 0.93); line-height: 1; } .h-pic > * { animation: h-breathe 3.6s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--glow) 60%, transparent)); } .h-pic .egg-pic { font-size: calc(var(--h) * 0.74); } @keyframes h-breathe { 50% { transform: scale(1.012, 1.028); } }
+.h-fly { position: absolute; z-index: -1; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 10px 3px var(--glow); animation: h-fly 6s ease-in-out infinite; } @keyframes h-fly { 0%, 100% { transform: none; opacity: 0; } 30%, 70% { opacity: 0.85; } 50% { transform: translate(26px, -40px); } }
+.h-stats { list-style: none; margin: 0; padding: 12px 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 16px; background: linear-gradient(#120b12, #1d1218); } .h-stats li { display: flex; align-items: center; gap: 12px; } .h-stats i { flex: none; width: 46px; height: 46px; box-sizing: border-box; display: grid; place-items: center; font-size: 22px; font-style: normal; border: 3px solid var(--c); border-radius: 50%; background: rgba(0,0,0,0.4); } .h-stats b { display: block; font: 600 21px/1.1 'Fredoka', cursive; color: var(--c); } .h-stats small { font-size: 15px; font-weight: 700; }
+.h-foot { display: flex; align-items: center; gap: 14px; padding: 8px 22px 12px; background: #1d1218; border-top: 1px solid rgba(255,245,225,0.14); } .h-foot .g-icon { width: 56px; height: 56px; } .h-foot p { flex: 1; font-size: 17px; line-height: 1.3; } .h-foot p b { color: var(--color-xp); } .h-foot .btn { flex: none; font-size: 17px; padding: 9px 16px; }
+@media (max-width: 900px) { .h-slot { gap: 8px; } .h-slot b { font-size: 16px; } .h-slot small { font-size: 14px; } .h-slot .art { width: 50px; height: 50px; } .h-slot .armor-pic { width: 44px; height: 44px; } .h-pic { --h: 270px; } .h-stage { grid-template-columns: minmax(0, 1fr) 250px minmax(0, 1fr); } .h-stage header { flex-wrap: wrap; gap: 8px 18px; } }
+body.small .h-keys { display: none; } body.small .h-head { padding: 6px 12px 0; gap: 8px; } body.small .h-head > * { white-space: nowrap; } body.small .h-head h2 { font-size: 19px; } body.small .h-head small { font-size: 13px; } body.small .h-tabs { scrollbar-width: none; } body.small .h-tabs { overflow-x: auto; padding: 6px 10px 0; } body.small .h-tabs button { flex: none; flex-direction: column; gap: 0; min-width: 84px; text-align: center; padding: 4px 6px; } body.small .h-tabs b { font-size: 16px; }
+body.small .h-foot { flex-wrap: wrap; padding: 8px 12px 12px; } body.small .h-foot p { flex: 1 1 60%; font-size: 16px; } body.small .h-foot .btn { flex: 1; }
+@media (max-width: 640px) { body #screen-my-home .mh-top { padding: 8px 14px 12px; gap: 4px 14px; } body #screen-my-home .mh-art { font-size: 64px; } .mh-top .mh-who h1 { font-size: 26px; } .mh-top .mh-who p { font-size: 15px; } .mh-top .btn { width: 100%; } .h-stage { grid-template-columns: 1fr 1fr; padding: 10px 10px 14px; } .h-stage header { grid-column: 1 / 3; } .h-stage h2 { font-size: 28px; } .h-stage header > div + div { padding-left: 0; border: 0; } .h-stage .h-go { margin: 0; width: 100%; } .h-pic { grid-column: 1 / 3; grid-row: 2; --h: 235px; } .h-stage .h-lair { height: 330px; } .h-stage { background: #0d0a12; } .h-side { gap: 10px; justify-content: flex-start; } .h-slot b { font-size: 15px; } .h-stats { grid-template-columns: 1fr 1fr; padding: 12px; gap: 10px; } }
 </style>
 <style>
 /*
@@ -2592,8 +2612,8 @@ body.small #w-score { order: 4; margin-left: auto; }
     </div>
     <button class="btn success" id="mh-play">🗺️ Level Map <kbd>ENTER</kbd></button>
   </div>
-  <div class="mh-path" id="mh-path"></div>
   <div class="mh-fam" id="mh-fam"></div>
+  <div class="mh-path" id="mh-path"></div>
   <div class="mh-cards">
     <section class="mh-card"><h2>✅ What I've done</h2><ul id="mh-did"></ul></section>
     <section class="mh-card"><h2>➡️ What's next</h2><ul id="mh-next"></ul></section>
@@ -5941,6 +5961,7 @@ function refreshLook() {
   if (activeScreen === "screen-my-home") {
     const dino = getDino();
     document.getElementById("mh-art").innerHTML = dinoPic(dino, gameState.level, getCurrentEvolution(dino).emoji, gameState.equipment);
+    drawHomeFamily();
   } else updateHud();
 }
 
@@ -7420,7 +7441,7 @@ const critters = (level) => (isAdvanced() && !level.foes.includes("stalker") && 
 function startArena(id) {
   cleanupArena();
   typing.stop();
-  const level = STAGE.levels[levelIndex(id)], list = critters(level), hearts = 5 + (hasPerk("triceratops") ? 1 : 0) + (hasTool("stone") ? 1 : 0) + Math.min(3, Math.round(getDamageReduction() * 4)); // armor gives extra hearts
+  const level = STAGE.levels[levelIndex(id)], list = critters(level), hearts = myHearts(); // armor gives extra hearts
   stageSave().at = id;
   if (isAdvanced() && !gameState.combos.set && !combosOn().length) Object.assign(gameState.combos, { shift: true, ctrl: true, alt: true, set: true }); // Advanced comes with the extra keys, until they are switched off
   arena = {
@@ -7589,6 +7610,7 @@ window.addEventListener("resize", sizeArena);
 
 const heroFaces = () => -1; // the drawings look left
 function drawHero() { kEl("k-hero").classList.toggle("flip", arena.me.side !== heroFaces()); }
+const myHearts = () => 5 + (hasPerk("triceratops") ? 1 : 0) + (hasTool("stone") ? 1 : 0) + Math.min(3, Math.round(getDamageReduction() * 4));
 const HEART = 20; // points on the health bar for each heart
 function renderScore() {
   const k = arena;
@@ -9903,7 +9925,7 @@ function renderEquipPanel() {
   };
   const cards = Object.keys(GEAR).filter(slot => !bagSlot || slot === bagSlot).flatMap(slot => dino.equipment[GEAR[slot].items].map((name, tier) => ({ slot, name, tier })))
     .filter(c => bagSlot || gameState.unlockedEquipment.includes(c.name)).map(c => card(c.slot, c.name, c.tier)).join("");
-  const hearts = 5 + (hasPerk("triceratops") ? 1 : 0) + (hasTool("stone") ? 1 : 0) + Math.min(3, Math.round(getDamageReduction() * 4)), perk = dino.perk;
+  const hearts = myHearts(), perk = dino.perk;
   body.innerHTML = `<div class="cs-doll"><div class="cs-side">${["helm", "shoulders", "back", "armor"].map(slotBox).join("")}</div>
     <div class="cs-mid"><h3>${escapeHTML((getProfiles()[getActiveProfileId()] || {}).name || "Me")}</h3><small>Level ${gameState.level} · ${hatched ? evo.name : "Mystery Egg"}</small>
       <div class="gear-preview">${dinoPic(dino, gameState.level, "", eq)}</div>
@@ -10685,12 +10707,102 @@ kEl("screen-guide").addEventListener("click", (e) => {
 });
 kEl("st-guide").addEventListener("click", toggleGuide);
 
-// On the 📖 page: all six in a row
-function drawHomeFamily() {
-  kEl("mh-fam").innerHTML = `<h2>🦖 My dinosaurs <small>${gamePercent()}% of the whole game done</small></h2><div>${DINO_IDS.map(id => `<button data-dino-page="${id}" class="${id === gameState.selectedDino ? "here" : ""}" title="${GAME_DATA.dinos[id].fullName}"><span class="g-small">${dinoLook(id)}</span>${percentBar(dinoPercent(id))}<small>${dinoPercent(id)}%</small></button>`).join("")}</div>`;
-  fitArmorPics(kEl("mh-fam"));
+/* ────────────────────────────────────────────────────────────────────────────
+   MY CHARACTERS, on the 📖 page: one dinosaur at a time, big, in its own place, with its gear around it
+   ────────────────────────────────────────────────────────────────────────── */
+let heroId = null; // the one on the stage, or null for the one you play
+// Run something as if this dinosaur was the one being played. Nothing is changed or saved
+function asDino(id, fn) {
+  const mine = gameState, his = dinoSave(id);
+  if (his === mine) return fn();
+  const fresh = createInitialState();
+  gameState = { ...mine, ...Object.fromEntries(DINO_KEYS.map(k => [k, fresh[k]])), ...his, selectedDino: id };
+  try { return fn(); } finally { gameState = mine; }
 }
-kEl("mh-fam").addEventListener("click", (e) => { const b = e.target.closest("[data-dino-page]"); if (b) openGuide("dinos", b.dataset.dinoPage); });
+const GEAR_TIERS = ["common", "rare", "epic"];
+const gearTier = (dino, slot, name) => Math.max(0, dino.equipment[GEAR[slot].items].indexOf(name));
+const gearLevel = (dino, eq) => Math.round(Object.keys(GEAR).reduce((n, slot) => n + (eq[slot] ? (gearTier(dino, slot, eq[slot]) + 1) * 10 : 0), 0) / Object.keys(GEAR).length);
+function heroTitle(id) { // earned by playing
+  const s = dinoSave(id), stars = s && s.stages ? s.stages.stars : {};
+  if (!s || !s.milestones.hatched) return "Not hatched yet";
+  if (s.finishedAt && dinoStars(id) === allStars) return "the Legend";
+  if (dinoStars(id) === allStars) return "the Star Collector";
+  if (s.finishedAt) return "the Mighty";
+  if (stars["1-B"]) return "the Treebreaker";
+  if (stars["1-4"]) return "the Rock Thrower";
+  if (stars["1-2"]) return "the Quick Clicker";
+  return stars["1-1"] ? "the Brave" : "the Hatchling";
+}
+
+/* Where each one lives: two sky colors, the color of its light, and what stands far behind it */
+const LAIRS = {
+  trex:         { sky: ["#2a0d1c", "#7c2320"], glow: "#ff7a3a", far: '<path d="M0 400L150 372 300 392 1000 330 1200 372V600H0Z" fill="#2c0f16"/><path d="M120 480Q250 400 316 236L384 236Q440 390 590 480Z" fill="#5b2220"/><path d="M384 236Q440 390 590 480H420Q400 340 350 236Z" fill="#3c1519"/><ellipse cx="350" cy="236" rx="34" ry="8" fill="#ffb23a"/><circle cx="350" cy="226" r="80" fill="#ff7a2a" opacity=".2"/><g fill="none" stroke="#ff8a2e" stroke-width="7" stroke-linecap="round"><path d="M336 240Q330 300 304 346"/><path d="M356 240Q362 310 384 376"/><path d="M346 240Q344 270 338 300"/></g>' },
+  triceratops:  { sky: ["#08231c", "#2c6b3f"], glow: "#a6e85a", far: '<g fill="#0b2a1c"><path d="M90 600V250H122V600ZM330 600V200H356V600ZM840 600V210H870V600ZM1080 600V260H1112V600Z"/><ellipse cx="106" cy="220" rx="130" ry="90"/><ellipse cx="343" cy="160" rx="120" ry="80"/><ellipse cx="855" cy="170" rx="128" ry="86"/><ellipse cx="1096" cy="230" rx="130" ry="92"/></g>' },
+  pterodactyl:  { sky: ["#0c1c44", "#3f7cc0"], glow: "#9fe0ff", far: '<circle cx="880" cy="130" r="62" fill="#f4f1d8"/><g fill="#142c5c"><path d="M70 330H330L292 380 250 470 214 390 150 440 112 372Z"/><path d="M820 370H1130L1080 420 1030 540 980 430 900 470 862 410Z"/></g><g fill="#fff" opacity=".22"><ellipse cx="260" cy="180" rx="120" ry="20"/><ellipse cx="650" cy="250" rx="150" ry="18"/><ellipse cx="1050" cy="250" rx="110" ry="16"/></g>' },
+  velociraptor: { sky: ["#2b1430", "#c0602c"], glow: "#ffc04a", far: '<circle cx="850" cy="190" r="60" fill="#ffd27a"/><g fill="#4a1d2b"><path d="M0 390H90L110 250H250L275 390H420V600H0Z"/><path d="M700 420H800L822 210H880L890 180H960L985 420H1200V600H700Z"/></g>' },
+  spinosaurus:  { sky: ["#062236", "#13707a"], glow: "#5df0dc", far: '<circle cx="850" cy="180" r="50" fill="#e8f7e4"/><path d="M0 330Q200 290 420 326T860 320 1200 312V600H0Z" fill="#0a3f52"/><g stroke="#8ff5e6" stroke-width="5" stroke-linecap="round" opacity=".5"><path d="M810 352H890M826 374H874M790 396H910M240 360H340M330 392H400M140 402H200"/></g><g fill="#052a35"><path d="M1040 330Q1050 240 1020 190 1080 200 1066 330Z"/><path d="M1024 196Q960 160 930 196 980 184 1024 196 1010 150 960 132 1020 140 1032 190 1050 130 1110 130 1062 150 1036 194 1090 176 1130 210 1080 194 1028 200Z"/></g>' },
+  ankylosaurus: { sky: ["#160f33", "#4a3590"], glow: "#c79bff", far: '<path d="M0 0H1200V90L1120 170 1070 80 960 200 900 70 760 110 640 50 520 120 400 60 300 190 240 80 130 180 70 90 0 150Z" fill="#0e0924"/><g fill="#8f6be8"><path d="M130 430L160 280 196 430ZM180 440L226 330 250 440Z"/><path d="M950 440L990 250 1030 440ZM1020 440L1064 330 1092 440Z"/></g><g fill="#d9c4ff"><path d="M150 430L160 280 168 430ZM976 440L990 250 1000 440Z"/></g><path d="M0 420Q300 380 600 410T1200 400V600H0Z" fill="#120b2c"/>' }
+};
+function lairArt(id) {
+  const l = LAIRS[id], fern = (x, s, d = 1) => `<g transform="translate(${x} 560) scale(${s * d} ${s})"><path d="M0 40Q-8 -40 -70 -80 -20 -60 2 -8 0 -70 -30 -120 14 -80 12 -10 34 -70 80 -84 34 -40 20 40Z"/></g>`;
+  return `<svg class="h-lair" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="hl-sky" x2="0" y2="1"><stop stop-color="${l.sky[0]}"/><stop offset="1" stop-color="${l.sky[1]}"/></linearGradient><linearGradient id="hl-beam" x2="0" y2="1"><stop stop-color="${l.glow}" stop-opacity=".5"/><stop offset="1" stop-color="${l.glow}" stop-opacity="0"/></linearGradient><radialGradient id="hl-spot"><stop stop-color="${l.glow}" stop-opacity=".75"/><stop offset="1" stop-color="${l.glow}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1200" height="600" fill="url(#hl-sky)"/>${l.far}<path d="M520 0H680L800 540H400Z" fill="url(#hl-beam)"/>
+    <path d="M0 490Q300 440 600 470T1200 480V600H0Z" fill="#0d0a12"/><ellipse cx="600" cy="530" rx="330" ry="62" fill="url(#hl-spot)"/>
+    <ellipse cx="600" cy="532" rx="216" ry="40" fill="#2b2533"/><ellipse cx="600" cy="524" rx="216" ry="40" fill="#4b4358"/><ellipse cx="600" cy="524" rx="186" ry="32" fill="none" stroke="${l.glow}" stroke-width="4" stroke-dasharray="34 14" opacity=".9"/><ellipse cx="600" cy="524" rx="130" ry="21" fill="none" stroke="${l.glow}" stroke-width="2" opacity=".5"/>
+    <g fill="#08060c">${fern(60, 1.1)}${fern(190, 0.8, -1)}${fern(1140, 1.15, -1)}${fern(1010, 0.8)}</g></svg>${Array.from({ length: 9 }, (_, i) => `<i class="h-fly" style="left:${(i * 37 + 9) % 92 + 4}%;top:${(i * 23) % 56 + 14}%;background:${l.glow};animation-delay:${-i * 0.7}s"></i>`).join("")}`;
+}
+
+function heroCard(id, begun) {
+  const dino = GAME_DATA.dinos[id], s = begun && gameState, here = !heroId, out = begun && s.milestones.hatched, eq = s && s.equipment || {}, evo = getCurrentEvolution(dino);
+  const name = (slot) => slot === "back" && id === "pterodactyl" ? "Wings" : GEAR[slot].title;
+  const slotRow = (slot) => {
+    const it = eq[slot], tier = it ? gearTier(dino, slot, it) : -1, tag = here ? "button" : "div";
+    return `<${tag} class="h-slot ${it ? GEAR_TIERS[tier] : "none"}" ${here ? `data-hero-slot="${slot}" title="Change it"` : ""}><span class="art">${it ? gearPic(dino, slot, it) : `<i>${GEAR[slot].icon}</i>`}</span><span><b>${it || name(slot)}</b><small>${it ? `<u>${(tier + 1) * 10}</u> ${describeBonus(GAME_DATA.equipmentBonuses[it])}` : "Empty"}</small></span></${tag}>`;
+  };
+  const stat = (icon, color, value, label) => `<li style="--c:${color}"><i>${icon}</i><span><b>${value}</b><small>${label}</small></span></li>`, d = dino.stats, all = dino.equipment, m = CLASS_MOVES[id];
+  const found = s ? (s.unlockedEquipment || []).length : 0, pieces = Object.values(GEAR).reduce((n, g) => n + all[g.items].length, 0);
+  return `<div class="h-stage" style="--glow:${LAIRS[id].glow}">${lairArt(id)}
+    <header><div><h2>${dino.fullName}</h2><p>${heroTitle(id)}</p></div><div><b title="All stars in all levels">★ ${dinoStars(id)} of ${allStars}</b><b title="Better gear makes this number go up. The best is 30">⚔️ Gear level ${gearLevel(dino, eq)}</b><small>${s ? "Level " + s.level + " · " : ""}${out ? evo.name : "Egg"} · ${dino.type}</small></div>
+      <div class="h-go">${here ? `<b class="g-now">✔ You are playing this one</b>` : `<button class="btn success" data-hero-play>${s ? "Play as " + (out ? dino.name : "this egg") : "Hatch this egg"} ▶</button>`}</div></header>
+    <div class="h-side">${["helm", "shoulders", "back", "armor"].map(slotRow).join("")}</div><div class="h-pic">${dinoLook(id)}</div><div class="h-side right">${["weapon", "claws", "tail", "accessory"].map(slotRow).join("")}</div></div>
+    <ul class="h-stats">${stat("❤️", "#ff6b74", myHearts() * HEART, "Health")}${stat("🛡️", "#7fc4ff", Math.round(getDamageReduction() * 100) + "%", "Damage blocked")}${stat("⭐", "#ffd84d", "+" + Math.round((getEquippedWeaponXPBonus() + getEquippedAccessoryXPBonus()) * 100) + "%", "Extra XP")}${stat("🎒", "#c99bff", `${found} of ${pieces}`, "Gear found")}
+      ${stat("💪", "#ff9a55", d.power + " of 5", "Power")}${stat("💨", "#7fe3c4", d.speed + " of 5", "Speed")}${stat("🪨", "#c9bba8", d.defense + " of 5", "Defense")}${stat("🗺️", "#9be08f", `${levelsDone(id)} of ${STAGE.levels.length}`, "Levels done")}</ul>
+    <div class="h-foot"><span class="g-icon">${ownIds(m.art)}<kbd>1</kbd></span><p><b>${m.name}.</b> ${m.text}</p><button class="btn secondary" data-hero-more>📚 More</button>${here ? `<button class="btn secondary" data-hero-slot="">🗡️ Change gear</button>` : ""}</div>`;
+}
+function drawHomeFamily() {
+  if (heroId === gameState.selectedDino) heroId = null;
+  const box = kEl("mh-fam"), id = heroId || gameState.selectedDino, begun = !!dinoSave(id);
+  box.innerHTML = `<div class="h-head"><h2>🦖 My characters</h2><small>${gamePercent()}% of the whole game done</small><span class="h-keys"><kbd>◀</kbd> <kbd>▶</kbd> next one</span></div>
+    <div class="h-tabs">${DINO_IDS.map(d => `<button data-hero="${d}" class="${d === id ? "on" : ""}" aria-pressed="${d === id}"><span class="g-small">${dinoLook(d)}</span><span><b>${GAME_DATA.dinos[d].name}</b><small>${dinoPercent(d)}% done</small></span></button>`).join("")}${dragonHatched() ? `<button data-hero-dragon><span class="g-small">${dragonArt()}</span><span><b>Dragon</b><small>World map</small></span></button>` : ""}</div>${asDino(id, () => heroCard(id, begun))}`;
+  fitArmorPics(box);
+}
+function showHero(id) {
+  const focus = kEl("mh-fam").contains(document.activeElement);
+  heroId = id === gameState.selectedDino ? null : id;
+  drawHomeFamily();
+  const tab = kEl("mh-fam").querySelector(".h-tabs .on");
+  if (focus) tab.focus({ preventScroll: true });
+  const row = tab.parentElement; // on a phone the row is wider than the screen
+  row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+}
+kEl("mh-fam").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const { hero, heroSlot } = b.dataset, id = heroId || gameState.selectedDino;
+  if (hero) return showHero(hero);
+  if ("heroDragon" in b.dataset) return goDragon();
+  if ("heroMore" in b.dataset) return openGuide("dinos", id);
+  if ("heroPlay" in b.dataset) { heroId = null; return switchDino(id); }
+  if (heroSlot !== undefined) { bagSlot = heroSlot || null; showPanel("screen-equipment"); renderEquipPanel(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (activeScreen !== "screen-my-home" || panelOpen() || !["ArrowLeft", "ArrowRight"].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.target.closest("input, textarea")) return;
+  e.preventDefault();
+  const n = DINO_IDS.length, at = DINO_IDS.indexOf(heroId || gameState.selectedDino);
+  showHero(DINO_IDS[(at + (e.key === "ArrowRight" ? 1 : n - 1)) % n]);
+});
+kEl("st-name").parentElement.title = "My characters";
+kEl("st-name").parentElement.addEventListener("click", showMyHome);
 /* ────────────────────────────────────────────────────────────────────────────
    THE WORLD: countries, capitals and words, for the dragon's journey.
    The outlines were drawn for this game, point by point (longitude, latitude), and are simplified
@@ -12133,8 +12245,10 @@ function showMyHome() {
     + (practice ? li("Keys to practice", `<span>${practice}</span>`) : ""));
   document.querySelectorAll("#mh-next [data-battle]").forEach(b => b.addEventListener("click", () => { ensureAudio(); startBattle(b.dataset.battle); }));
   document.getElementById("home-done").classList.add("hidden");
-  drawHomeFamily();
+  heroId = null;
   showScreen("screen-my-home");
+  drawHomeFamily(); // now that it can be measured
+  drawXP();
   document.getElementById("mh-play").focus({ preventScroll: true }); // Enter starts playing
 }
 document.getElementById("mh-play").addEventListener("click", () => { ensureAudio(); resumeGame(); });
