@@ -1679,6 +1679,8 @@ button.btn.success   { background: var(--color-success); }
 .play-settings [type="checkbox"]:checked + span b::before { content: "☑ "; color: var(--color-xp); }
 .play-settings small { font-size: 14px; color: var(--color-text-dim); }
 .home-save small.hs-badge { display: inline-block; margin: 3px 8px 0 0; color: var(--color-xp); }
+.pause-overlay .pause-go { display: flex; gap: 12px; } .pause-overlay .pause-go .btn { flex: 1; padding-left: 10px; padding-right: 10px; } .pause-overlay #pause-note { margin: 8px 0 14px; } .pause-overlay .small-btns .btn { font-size: 16px; line-height: 1.2; }
+#pause-overlay .card { max-height: 98vh; overflow-y: auto; box-sizing: border-box; padding-top: 18px; padding-bottom: 18px; }
 .pause-overlay .hint { font-size: 14px; color: var(--color-text-dim); margin: 16px 0 0; }
 .all-frozen :is(#screen-incubation, #screen-feeding, #screen-battle, #screen-arena, #screen-run, #screen-city) :is(*, *::before, *::after) { animation-play-state: paused !important; }
 .battle-buttons { flex: none; display: flex; flex-direction: column; gap: 10px; }
@@ -2984,12 +2986,12 @@ body.small #w-score { order: 4; margin-left: auto; }
   <div class="card">
     <h1>⏸️ Paused</h1>
     <p>✅ Saved as <b class="saved-name" id="pause-name"></b> <button class="link-btn" id="pause-rename" title="Change the name">✏️</button><br>It's safe to stop here.</p>
+    <button class="btn success" id="pause-resume">Keep Playing</button>
+    <div class="pause-go"><button class="btn secondary" id="pause-home">🏠 Home</button><button class="btn secondary" id="pause-quit">🗺️ Level Map</button></div>
+    <p class="hint" id="pause-note">If you leave now, this level starts over next time.</p>
     <div class="play-settings" id="pause-settings"></div>
     <button class="btn secondary" data-music="label">🎵 Music on</button>
-    <button class="btn secondary" data-touch-keys>⌨️ Keys on the screen</button>
-    <button class="btn secondary" data-add-songs>💿 Add my own songs</button>
-    <button class="btn success" id="pause-resume">Keep Playing</button>
-    <button class="btn secondary" id="pause-quit">Save and Quit</button>
+    <div class="pause-go small-btns"><button class="btn secondary" data-touch-keys>⌨️ Keys on the screen</button><button class="btn secondary" data-add-songs>💿 Add my own songs</button></div>
     <p class="hint">Esc also pauses and unpauses</p>
   </div>
 </div>
@@ -3838,6 +3840,7 @@ document.getElementById("pause-rename").addEventListener("click", () => {
 document.querySelectorAll("[data-pause]").forEach(b => b.addEventListener("click", pauseGame));
 document.getElementById("pause-resume").addEventListener("click", () => setPaused(false));
 document.getElementById("pause-quit").addEventListener("click", goToMyHome);
+document.getElementById("pause-home").addEventListener("click", () => { goToMyHome(); showMyHome(); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.repeat) return;
   if (panelOpen()) showPanel();
@@ -5088,10 +5091,18 @@ for (const [box, item] of [["inc-predator-track", ".predator"], ["feed-field", "
   });
 }
 
-// Pressing and letting go of Alt by itself would open the browser's menu
-const guardAlt = (e) => { if (e.key === "Alt" && typing.active && !frozenAt && gameState.combos.alt) e.preventDefault(); };
-document.addEventListener("keydown", guardAlt);
-document.addEventListener("keyup", guardAlt);
+// While playing, the shortcuts of the browser are off: Alt+D would jump to the address bar, Alt+E open the menu,
+// Alt+Left leave the game, Ctrl+D make a bookmark. A finger that slips, or walks with D while Alt is down, does nothing.
+// Still working: Alt+F4, refresh, zoom, copy and paste. Listens last, so the game has seen the key already.
+const PLAY_SCREENS = ["screen-incubation", "screen-feeding", "screen-battle", "screen-milestone", "screen-arena", "screen-run", "screen-city"];
+function guardKeys(e) {
+  if (paused || panelOpen() || !PLAY_SCREENS.includes(activeScreen) || e.metaKey) return;
+  const alt = (e.key === "Alt" || e.altKey) && !e.ctrlKey && e.key !== "F4";
+  const ctrl = e.ctrlKey && !e.altKey && !e.shiftKey && /^Key[ABDEFGHJKLOPSU]$/.test(e.code) && !e.target.closest("input, textarea");
+  if (alt || ctrl) e.preventDefault();
+}
+window.addEventListener("keydown", guardKeys);
+window.addEventListener("keyup", guardKeys);
 
 document.addEventListener("keydown", (e) => {
   if (!typing.active || frozenAt || arenaKey(e) || runKey(e) || cityKey(e)) return;
